@@ -7,7 +7,7 @@ import GoogleAnalytics from '@/components/GoogleAnalytics'
 import './globals.css'
 
 export const metadata: Metadata = {
-  metadataBase: new URL('https://soldiertomillionaire.com'),
+  metadataBase: new URL('https://www.soldiertomillionaire.com'),
   title: {
     default: 'Soldier to Millionaire — Financial Freedom for Those Who Serve',
     template: '%s | Soldier to Millionaire',
@@ -22,7 +22,7 @@ export const metadata: Metadata = {
   openGraph: {
     type: 'website',
     locale: 'en_US',
-    url: 'https://soldiertomillionaire.com',
+    url: 'https://www.soldiertomillionaire.com',
     siteName: 'Soldier to Millionaire',
     title: 'Soldier to Millionaire — Financial Freedom for Those Who Serve',
     description: 'From $0 to $750K on an Army salary. I\'ll show you exactly how.',

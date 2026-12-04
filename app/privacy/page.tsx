@@ -5,7 +5,7 @@ export const metadata: Metadata = {
   title: 'Privacy Policy',
   description:
     'What Soldier to Millionaire collects, why, who processes it, and how to get your data removed. Plain English, no legalese.',
-  alternates: { canonical: 'https://soldiertomillionaire.com/privacy' },
+  alternates: { canonical: 'https://www.soldiertomillionaire.com/privacy' },
 }
 
 const LAST_UPDATED = 'September 13, 2026'

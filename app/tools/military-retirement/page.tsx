@@ -19,7 +19,7 @@ export const metadata: Metadata = {
     'state tax military retirement',
   ],
   alternates: {
-    canonical: 'https://soldiertomillionaire.com/tools/military-retirement',
+    canonical: 'https://www.soldiertomillionaire.com/tools/military-retirement',
   },
 }
 

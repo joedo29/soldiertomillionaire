@@ -14,7 +14,7 @@ export const metadata: Metadata = {
     'federal contracting tools',
     'military financial tools',
   ],
-  alternates: { canonical: 'https://soldiertomillionaire.com/tools' },
+  alternates: { canonical: 'https://www.soldiertomillionaire.com/tools' },
 }
 
 export default function ToolsPage() {

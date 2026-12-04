@@ -2,7 +2,7 @@ import type { MetadataRoute } from 'next'
 import { client } from '@/lib/sanity'
 import { tools } from '@/lib/tools'
 
-const BASE = 'https://soldiertomillionaire.com'
+const BASE = 'https://www.soldiertomillionaire.com'
 
 const staticRoutes = [
   '',

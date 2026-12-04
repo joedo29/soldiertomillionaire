@@ -18,7 +18,7 @@ export const metadata: Metadata = {
     'E5 E6 promotion points',
   ],
   alternates: {
-    canonical: 'https://soldiertomillionaire.com/tools/army-promotion-points',
+    canonical: 'https://www.soldiertomillionaire.com/tools/army-promotion-points',
   },
 }
 

@@ -16,7 +16,7 @@ export const metadata: Metadata = {
     'military mortgage calculator',
   ],
   alternates: {
-    canonical: 'https://soldiertomillionaire.com/tools/mortgage-payoff',
+    canonical: 'https://www.soldiertomillionaire.com/tools/mortgage-payoff',
   },
 }
 

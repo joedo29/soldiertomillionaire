@@ -16,7 +16,7 @@ export const metadata: Metadata = {
     'service disabled veteran owned small business',
   ],
   alternates: {
-    canonical: 'https://soldiertomillionaire.com/tools/federal-contracting-readiness',
+    canonical: 'https://www.soldiertomillionaire.com/tools/federal-contracting-readiness',
   },
 }
 

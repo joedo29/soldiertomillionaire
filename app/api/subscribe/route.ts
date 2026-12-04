@@ -44,7 +44,7 @@ const welcomeHtml = (unsubscribeUrl: string) => `
         <table cellpadding="0" cellspacing="0" style="margin:0 0 32px;">
           <tr>
             <td style="background:#C9A84C;border-radius:8px;padding:14px 28px;">
-              <a href="https://soldiertomillionaire.com/downloads/military-financial-freedom-playbook.pdf"
+              <a href="https://www.soldiertomillionaire.com/downloads/military-financial-freedom-playbook.pdf"
                  style="color:#2D4A1E;font-size:15px;font-weight:700;text-decoration:none;display:block;">
                 Download the Free 5-Step Plan →
               </a>
@@ -97,7 +97,7 @@ const welcomeHtml = (unsubscribeUrl: string) => `
       <td style="padding:20px 32px;text-align:center;">
         <p style="margin:0;font-size:12px;color:#9A9A8A;line-height:1.6;">
           You're receiving this because you signed up at
-          <a href="https://soldiertomillionaire.com" style="color:#2D4A1E;">soldiertomillionaire.com</a>.<br/>
+          <a href="https://www.soldiertomillionaire.com" style="color:#2D4A1E;">soldiertomillionaire.com</a>.<br/>
           I am not a licensed financial advisor. This guide is educational, based on personal experience.<br/>
           <a href="${unsubscribeUrl}" style="color:#9A9A8A;">Unsubscribe</a>
         </p>

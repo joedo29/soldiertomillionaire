@@ -16,7 +16,7 @@ export const metadata: Metadata = {
     'military separation leave',
   ],
   alternates: {
-    canonical: 'https://soldiertomillionaire.com/tools/terminal-leave',
+    canonical: 'https://www.soldiertomillionaire.com/tools/terminal-leave',
   },
 }
 

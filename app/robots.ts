@@ -7,6 +7,6 @@ export default function robots(): MetadataRoute.Robots {
       allow: '/',
       disallow: ['/studio', '/api/', '/about-mockup', '/military-wealth-path/report'],
     },
-    sitemap: 'https://soldiertomillionaire.com/sitemap.xml',
+    sitemap: 'https://www.soldiertomillionaire.com/sitemap.xml',
   }
 }

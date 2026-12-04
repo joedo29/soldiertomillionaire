@@ -17,7 +17,7 @@ export const metadata: Metadata = {
     'how does VA combine ratings',
   ],
   alternates: {
-    canonical: 'https://soldiertomillionaire.com/tools/va-disability-rating',
+    canonical: 'https://www.soldiertomillionaire.com/tools/va-disability-rating',
   },
 }
 
