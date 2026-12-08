@@ -70,7 +70,7 @@ export default function AboutMockupPage() {
 
         <div className="about-mockup-photo">
           <Image
-            src="/og-image.jpg"
+            src="/og-image.png"
             alt="Joe Do, founder of Soldier to Millionaire"
             width={1200}
             height={630}

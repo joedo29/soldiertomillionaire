@@ -231,7 +231,7 @@ export default async function HomePage() {
             <h2 className="section-title">From the Field</h2>
             <div className="blog-editor-byline">
               <Image
-                src="/hero-image.jpg"
+                src="/hero-image.png"
                 alt="Joe Do"
                 width={36}
                 height={36}

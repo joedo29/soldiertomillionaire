@@ -28,9 +28,9 @@ export const metadata: Metadata = {
     description: 'From $0 to $750K on an Army salary. I\'ll show you exactly how.',
     images: [
       {
-        url: '/og-image.jpg',
-        width: 1200,
-        height: 630,
+        url: '/og-image.png',
+        width: 1729,
+        height: 910,
         alt: 'Joe Do — US Army soldier and founder of Soldier to Millionaire',
       },
     ],
