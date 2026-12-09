@@ -50,7 +50,7 @@ export default function Footer() {
 
       <div className="footer-copy">
         © {new Date().getFullYear()} Soldier2Millionaire · soldiertomillionaire.com ·{' '}
-        <Link href="/privacy">Privacy</Link>
+        <Link href="/privacy">Privacy</Link> · <Link href="/terms">Terms</Link>
       </div>
     </footer>
   )

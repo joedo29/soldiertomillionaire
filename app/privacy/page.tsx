@@ -8,7 +8,7 @@ export const metadata: Metadata = {
   alternates: { canonical: 'https://www.soldiertomillionaire.com/privacy' },
 }
 
-const LAST_UPDATED = 'September 13, 2026'
+const LAST_UPDATED = 'December 9, 2026'
 
 export default function PrivacyPage() {
   return (
@@ -133,6 +133,22 @@ export default function PrivacyPage() {
             cookies once you are on its site. Links to WhatsApp, Instagram, TikTok, YouTube,
             Facebook, X, LinkedIn and government websites take you to services with their own
             privacy policies, which apply once you leave this site.
+          </p>
+
+          <h2>S2M Poster (my publishing tool)</h2>
+          <p>
+            S2M Poster is a tool I use to publish my own videos to my Facebook Page, Instagram,
+            YouTube, and TikTok accounts. It signs in only to accounts I own, through each
+            platform&apos;s official login. It uses that access to upload and publish my videos and
+            to read basic account details such as the account name. It does not collect
+            information about viewers or anyone else, and nobody else can sign in to it.
+          </p>
+          <p>
+            Its login tokens are kept on my own computer and as encrypted secrets in my GitHub and
+            Vercel accounts. Videos waiting for a scheduled time are stored in my Vercel Blob
+            storage and deleted after they are posted. To disconnect it, I remove its access in
+            each platform&apos;s app settings.{' '}
+            <Link href="/terms">The Terms of Service</Link> cover how the tool is used.
           </p>
 
           <h2>Who processes your information</h2>

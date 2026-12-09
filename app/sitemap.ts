@@ -21,6 +21,7 @@ const staticRoutes = [
   '/book',
   '/contact',
   '/privacy',
+  '/terms',
 ]
 
 const sitemapPostsQuery = `*[_type == "post" && defined(slug.current)]{ "slug": slug.current, publishedAt }`
