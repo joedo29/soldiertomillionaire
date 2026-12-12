@@ -9,6 +9,7 @@ import CountUp from '@/components/CountUp'
 export const revalidate = 3600
 
 export const metadata: Metadata = {
+  alternates: { canonical: 'https://www.soldiertomillionaire.com' },
   title: 'Soldier to Millionaire — Financial Freedom for Those Who Serve',
   description:
     'A Vietnamese immigrant and US Army soldier who went from 3 jobs & zero savings to $750K net worth. Free military finance tracker, benefits guide, and 1-on-1 coaching.',

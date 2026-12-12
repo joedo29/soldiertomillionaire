@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 
 export const metadata: Metadata = {
+  alternates: { canonical: 'https://www.soldiertomillionaire.com/books' },
   title: 'Books That Shaped My Journey — Joe Do\'s Reading List',
   description:
     'The books that took Joe Do from broke and working 3 jobs to $750K net worth. Honest recommendations on money, investing, and mindset — with Amazon affiliate links.',

@@ -4532,6 +4532,23 @@ a.tip-source:hover { color: var(--gold-light); }
 .post-cta .btn { margin-top: 8px; }
 .post-cta-note { font-size: 11px; color: rgba(255,255,255,0.34); }
 
+/* Read next */
+.post-related { padding-top: 28px; border-top: 1px solid var(--border); }
+.post-related h2 {
+  font-family: 'DM Serif Display', serif;
+  font-size: 26px; line-height: 1.2; margin-bottom: 18px;
+}
+.post-related ul {
+  list-style: none; margin: 0; padding: 0;
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px 28px;
+}
+.post-related a { font-weight: 600; color: var(--army); line-height: 1.4; }
+.post-related a:hover { text-decoration: underline; }
+.post-related p {
+  margin-top: 6px; font-size: 14px; line-height: 1.6; color: var(--muted);
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+
 /* Tags footer */
 .post-tags-footer {
   display: flex; align-items: center; flex-wrap: wrap; gap: 8px;

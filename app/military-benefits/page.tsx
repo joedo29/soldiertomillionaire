@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 
 export const metadata: Metadata = {
+  alternates: { canonical: 'https://www.soldiertomillionaire.com/military-benefits' },
   title: 'Military Benefits Guide — Money Soldiers Leave on the Table',
   description:
     'Comprehensive guide to military financial benefits: TSP matching, BRS pension, VA Home Loan, SCRA, Roth IRA combat zone exclusion, SDP, SGLI, MyCAA, tuition assistance, and more.',

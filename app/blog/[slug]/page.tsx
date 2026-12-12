@@ -5,6 +5,7 @@ import Script from 'next/script'
 import { notFound } from 'next/navigation'
 import { PortableText } from '@portabletext/react'
 import { client, postBySlugQuery, allPostsQuery, urlFor } from '@/lib/sanity'
+import { relatedPosts } from '@/lib/related-posts'
 import type { Post } from '@/lib/types'
 
 export const revalidate = 60
@@ -19,9 +20,24 @@ export async function generateMetadata(
 ): Promise<Metadata> {
   const { slug } = await params
   const post: Post | null = await client.fetch(postBySlugQuery, { slug }).catch(() => null)
+  if (!post) return { title: 'Post not found' }
+
+  const url = `https://www.soldiertomillionaire.com/blog/${post.slug.current}`
   return {
-    title: post?.title ?? 'Post not found',
-    description: post?.excerpt,
+    title: post.title,
+    description: post.excerpt,
+    alternates: { canonical: url },
+    // Without this, posts inherit the homepage's og:url and og:title from the root
+    // layout. The image comes from opengraph-image.tsx.
+    openGraph: {
+      type: 'article',
+      locale: 'en_US',
+      siteName: 'Soldier to Millionaire',
+      url,
+      title: post.title,
+      description: post.excerpt,
+      publishedTime: post.publishedAt,
+    },
   }
 }
 
@@ -85,8 +101,13 @@ export default async function PostPage(
   { params }: { params: Promise<{ slug: string }> }
 ) {
   const { slug } = await params
-  const post: Post | null = await client.fetch(postBySlugQuery, { slug }).catch(() => null)
+  const [post, allPosts]: [Post | null, Post[]] = await Promise.all([
+    client.fetch(postBySlugQuery, { slug }).catch(() => null),
+    client.fetch(allPostsQuery).catch(() => []),
+  ])
   if (!post) notFound()
+
+  const related = relatedPosts(post, allPosts)
 
   const date = post.publishedAt
     ? new Date(post.publishedAt).toLocaleDateString('en-US', {
@@ -163,6 +184,20 @@ export default async function PostPage(
               <span>Filed under:</span>
               {post.tags.map((t) => <span key={t} className="tag">{t}</span>)}
             </div>
+          )}
+
+          {related.length > 0 && (
+            <nav className="post-related" aria-labelledby="post-related-title">
+              <h2 id="post-related-title">Read next</h2>
+              <ul>
+                {related.map((p) => (
+                  <li key={p._id}>
+                    <Link href={`/blog/${p.slug.current}`}>{p.title}</Link>
+                    {p.excerpt && <p>{p.excerpt}</p>}
+                  </li>
+                ))}
+              </ul>
+            </nav>
           )}
 
           {/* ── Comments ── */}

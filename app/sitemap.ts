@@ -7,7 +7,6 @@ const BASE = 'https://www.soldiertomillionaire.com'
 const staticRoutes = [
   '',
   '/about',
-  '/my-story',
   '/net-worth',
   '/strategy',
   '/resources',
@@ -27,8 +26,6 @@ const staticRoutes = [
 const sitemapPostsQuery = `*[_type == "post" && defined(slug.current)]{ "slug": slug.current, publishedAt }`
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const now = new Date()
-
   const posts: { slug: string; publishedAt?: string }[] = await client
     .fetch(sitemapPostsQuery)
     .catch(() => [])
@@ -40,19 +37,17 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   return [
     ...staticRoutes.map((route) => ({
       url: `${BASE}${route}`,
-      lastModified: now,
       changeFrequency: 'weekly' as const,
       priority: route === '' ? 1 : 0.8,
     })),
     ...toolRoutes.map((route) => ({
       url: `${BASE}${route}`,
-      lastModified: now,
       changeFrequency: 'monthly' as const,
       priority: 0.8,
     })),
     ...posts.map((post) => ({
       url: `${BASE}/blog/${post.slug}`,
-      lastModified: post.publishedAt ? new Date(post.publishedAt) : now,
+      lastModified: post.publishedAt ? new Date(post.publishedAt) : undefined,
       changeFrequency: 'monthly' as const,
       priority: 0.7,
     })),

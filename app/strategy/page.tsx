@@ -3,6 +3,7 @@ import Link from 'next/link'
 import EmailCapture from '@/components/EmailCapture'
 
 export const metadata: Metadata = {
+  alternates: { canonical: 'https://www.soldiertomillionaire.com/strategy' },
   title: 'The Strategy — How I Built $750K on an Army Salary',
   description:
     'The exact five-step financial freedom strategy I used: become debt free, save aggressively, max tax-advantaged accounts, invest in S&P 500, and pay off your home fast.',

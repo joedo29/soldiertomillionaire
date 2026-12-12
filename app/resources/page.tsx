@@ -3,6 +3,7 @@ import Link from 'next/link'
 import EmailCapture from '@/components/EmailCapture'
 
 export const metadata: Metadata = {
+  alternates: { canonical: 'https://www.soldiertomillionaire.com/resources' },
   title: 'Resources',
   description:
     'Practical Soldier to Millionaire resources for military personal finance, investing, military benefits, books, and real soldier results.',

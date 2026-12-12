@@ -5,6 +5,7 @@ import type { Testimonial } from '@/lib/types'
 export const revalidate = 3600
 
 export const metadata: Metadata = {
+  alternates: { canonical: 'https://www.soldiertomillionaire.com/book' },
   title: 'Book a Free Session',
   description:
     'Book a free 30-minute financial strategy session with Joe Do — a US Army soldier who built $750K net worth. Get a personalized military financial freedom plan.',

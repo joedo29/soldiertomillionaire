@@ -4,6 +4,7 @@ import Link from 'next/link'
 import CountUp from '@/components/CountUp'
 
 export const metadata: Metadata = {
+  alternates: { canonical: 'https://www.soldiertomillionaire.com/about' },
   title: 'About Joe Do — Soldier, Investor, Battle Buddy',
   description:
     'From Vietnam to $750K net worth in 8 years. Joe Do is a US Army soldier who went from 3 jobs and $20 in his pocket to financial freedom — and now helps soldiers build theirs.',

@@ -7,6 +7,7 @@ import type { Testimonial } from '@/lib/types'
 export const revalidate = 3600
 
 export const metadata: Metadata = {
+  alternates: { canonical: 'https://www.soldiertomillionaire.com/soldiers' },
   title: 'Soldier Stories — Real Results from Real Soldiers',
   description:
     'Hear directly from US Army soldiers who took control of their financial future after one conversation with Joe Do. Real stories. Real steps. Real results.',

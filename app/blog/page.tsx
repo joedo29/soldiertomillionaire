@@ -6,6 +6,7 @@ import type { Post } from '@/lib/types'
 export const revalidate = 60
 
 export const metadata: Metadata = {
+  alternates: { canonical: 'https://www.soldiertomillionaire.com/blog' },
   title: 'Blog — Military Finance, Investing & Freedom',
   description:
     'Honest, practical articles on military personal finance, TSP investing, S&P 500 strategy, military benefits, and building wealth on an Army salary.',

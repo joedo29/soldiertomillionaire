@@ -8,6 +8,7 @@ import NetWorthGrid from './NetWorthGrid'
 export const revalidate = 60
 
 export const metadata: Metadata = {
+  alternates: { canonical: 'https://www.soldiertomillionaire.com/net-worth' },
   title: 'Our Real Net Worth',
   description:
     'The real numbers behind Soldier to Millionaire, updated monthly with account screenshots — every dollar, verified, no projections.',
