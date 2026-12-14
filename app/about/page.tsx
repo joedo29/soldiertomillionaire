@@ -2,6 +2,8 @@ import type { Metadata } from 'next'
 import Image from 'next/image'
 import Link from 'next/link'
 import CountUp from '@/components/CountUp'
+import Timeline, { type TimelineItem } from '@/components/Timeline'
+import RevealGroup from '@/components/RevealGroup'
 
 export const metadata: Metadata = {
   alternates: { canonical: 'https://www.soldiertomillionaire.com/about' },
@@ -14,46 +16,46 @@ export const metadata: Metadata = {
   ],
 }
 
-const timeline = [
+const timeline: TimelineItem[] = [
   {
-    icon: '✈️',
-    year: '2008 · Age 20',
+    when: '2008',
+    tag: 'Age 20',
     title: 'Arrived in America from Vietnam',
     body: 'No money. Limited English. No network. Worked three jobs while going to school for Computer Science. Lived paycheck to paycheck for nearly a decade.',
   },
   {
-    icon: '💻',
-    year: 'Seattle Years',
+    when: 'Seattle',
+    tag: 'The Seattle years',
     title: 'Software Developer — Building Digital Products',
     body: 'Built websites and mobile apps at Ratio. Learned how to architect systems that work — a mindset I later applied directly to personal finance.',
   },
   {
-    icon: '🦷',
-    year: 'Hands-On Work',
+    when: 'Hands-On',
+    tag: 'Work',
     title: 'Dental Lab & Restaurant',
     body: 'Worked hands-on jobs while surviving and learning the value of every dollar earned. No job was beneath me — every shift was an investment in my future.',
   },
   {
-    icon: '📊',
-    year: 'Bellevue, Washington',
+    when: 'Bellevue',
+    tag: 'Washington',
     title: 'Data Analyst',
     body: 'Learned to see patterns in numbers — a skill that transformed how I looked at my own finances. Data doesn\'t lie. Emotion does.',
   },
   {
-    icon: '🤝',
-    year: 'Nonprofit Service',
+    when: 'Nonprofit',
+    tag: 'Service',
     title: 'Open Doors for Multicultural Families',
     body: 'Served families and people with developmental and intellectual disabilities. Taught me compassion, patience, and what it means to truly help someone.',
   },
   {
-    icon: '🏥',
-    year: '2022 — North Carolina',
+    when: '2022',
+    tag: 'North Carolina',
     title: 'Duke University — Healthcare IT',
     body: 'Worked with large-scale healthcare data and discovered how evidence-based decisions improve patient care and drug discovery. Applied that same discipline to investing.',
   },
   {
-    icon: '🎖️',
-    year: 'January 2026',
+    when: '2026',
+    tag: 'January',
     title: 'Enlisted in the U.S. Army',
     body: 'Reached financial freedom and chose to serve. Since Basic Combat Training, I have shared my financial system with 29+ soldiers. This website is how I reach thousands more.',
     highlight: true,
@@ -221,21 +223,10 @@ export default function AboutPage() {
           4. TIMELINE
       ══════════════════════════════════════ */}
       <section className="about-timeline-section">
-        <div className="container-prose">
+        <div className="container">
           <div className="section-tag">The Journey</div>
           <h2 className="section-title">Every Chapter<br />Prepared Me for This</h2>
-          <div className="about-timeline">
-            {timeline.map((t, i) => (
-              <div key={i} className={`tl-item${t.highlight ? ' tl-highlight' : ''}`}>
-                <div className="tl-dot">{t.icon}</div>
-                <div className="tl-content">
-                  <div className="tl-year">{t.year}</div>
-                  <div className="tl-title">{t.title}</div>
-                  <p className="tl-body">{t.body}</p>
-                </div>
-              </div>
-            ))}
-          </div>
+          <Timeline items={timeline} theme="light" />
         </div>
       </section>
 
@@ -246,7 +237,7 @@ export default function AboutPage() {
         <div className="container">
           <div className="section-tag gold">The Foundation</div>
           <h2 className="section-title white">What Every Career<br />Taught Me</h2>
-          <div className="shaped-grid">
+          <RevealGroup className="shaped-grid">
             {shaped.map(s => (
               <div key={s.title} className="shaped-card">
                 <div className="shaped-icon">{s.icon}</div>
@@ -254,7 +245,7 @@ export default function AboutPage() {
                 <p className="shaped-body">{s.body}</p>
               </div>
             ))}
-          </div>
+          </RevealGroup>
         </div>
       </section>
 
@@ -340,7 +331,7 @@ export default function AboutPage() {
           <div>
             <div className="section-tag">Family &amp; Freedom</div>
             <h2 className="section-title" style={{ marginBottom: 20 }}>The Real Reason<br />Behind All of It</h2>
-            <div className="family-pillars">
+            <RevealGroup className="family-pillars">
               {familyPillars.map(p => (
                 <div key={p.title} className="fp-card">
                   <div className="fp-icon">{p.icon}</div>
@@ -348,7 +339,7 @@ export default function AboutPage() {
                   <p className="fp-body">{p.body}</p>
                 </div>
               ))}
-            </div>
+            </RevealGroup>
           </div>
         </div>
       </section>

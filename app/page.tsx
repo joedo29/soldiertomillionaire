@@ -4,7 +4,9 @@ import Image from 'next/image'
 import { client, recentPostsQuery, allTestimonialsQuery, urlFor } from '@/lib/sanity'
 import type { Post, Testimonial } from '@/lib/types'
 import EmailCapture from '@/components/EmailCapture'
-import CountUp from '@/components/CountUp'
+import SwingTag from '@/components/SwingTag'
+import Timeline, { type TimelineItem } from '@/components/Timeline'
+import RevealGroup from '@/components/RevealGroup'
 
 export const revalidate = 3600
 
@@ -67,37 +69,32 @@ function BlogImgFallback({ tag, title }: { tag?: string; title: string }) {
   )
 }
 
-const journey = [
+const journey: TimelineItem[] = [
   {
-    icon: '✈️',
-    year: '2008 · Age 20',
+    when: '2008',
+    tag: 'Age 20',
     title: 'Arrived in America',
-    desc: 'Came from Vietnam with nothing. Worked 3 jobs. Lived paycheck to paycheck for nearly a decade.',
-    amount: null,
-    highlight: false,
+    body: 'Came from Vietnam with nothing. Worked 3 jobs. Lived paycheck to paycheck for nearly a decade.',
   },
   {
-    icon: '📖',
-    year: '2018 · Age 30',
+    when: '2018',
+    tag: 'Age 30',
     title: 'The Wake-Up Call',
-    desc: 'Hawaii trip with $20 in my pocket. Read The Intelligent Investor. Opened my first tax-advantaged account. Started investing in the S&P 500.',
-    amount: null,
-    highlight: false,
+    body: 'Hawaii trip with $20 in my pocket. Read The Intelligent Investor. Opened my first tax-advantaged account. Started investing in the S&P 500.',
   },
   {
-    icon: '📈',
-    year: '2022 · Age 35',
+    when: '2022',
+    tag: 'Age 35',
     title: 'First $100K',
-    desc: 'Hit the hardest milestone. Proof that discipline beats income every time.',
-    amount: '$100,000',
-    highlight: false,
+    body: 'Hit the hardest milestone. Proof that discipline beats income every time.',
+    stat: 100000,
   },
   {
-    icon: '🏆',
-    year: '2025 · Age 38',
+    when: '2025',
+    tag: 'Age 38',
     title: 'Financial Freedom',
-    desc: 'Reached $750K through seven years of disciplined saving and investing. Enlisted in the US Army in January 2026 and began teaching fellow soldiers to build the same wealth.',
-    amount: '$750,000',
+    body: 'Reached $750K through seven years of disciplined saving and investing. Enlisted in the US Army in January 2026 and began teaching fellow soldiers to build the same wealth.',
+    stat: 750000,
     highlight: true,
   },
 ]
@@ -131,6 +128,8 @@ export default async function HomePage() {
     <main>
       {/* ── Hero ── */}
       <section className="hero" aria-label="Hero">
+        <div className="hero-grid">
+        <div className="hero-copy">
         <div className="hero-badge">★&nbsp; From Basic Training to $750K</div>
         <h1 className="hero-headline">
           From<br />Broke<br /><em>To Free.</em>
@@ -143,19 +142,25 @@ export default async function HomePage() {
           <Link href="/book"     className="btn btn-gold">Start Your Plan</Link>
           <Link href="/about" className="btn btn-outline">About Joe</Link>
         </div>
-        <div className="hero-stats" role="list">
-          <div className="stat" role="listitem">
-            <div className="stat-num"><CountUp from={100} to={869} prefix="$" suffix="K" /></div>
-            <div className="stat-label">Net Worth</div>
-          </div>
-          <div className="stat" role="listitem">
-            <div className="stat-num">8 yrs</div>
-            <div className="stat-label">To Freedom</div>
-          </div>
-          <div className="stat" role="listitem">
-            <div className="stat-num"><CountUp from={1} to={29} suffix="+" /></div>
-            <div className="stat-label">Soldiers Helped</div>
-          </div>
+        </div>
+
+        <div className="tag-stage">
+          <SwingTag>
+            <span className="tag-chain" aria-hidden="true"><i /><i /></span>
+            <div className="dogtag">
+              <span className="dogtag-hole" aria-hidden="true" />
+              <p className="dogtag-label">Net Worth</p>
+              <p className="dogtag-price"><span className="cur">$</span>869K</p>
+              <ul className="dogtag-list">
+                <li>8 years to freedom</li>
+                <li>29+ soldiers helped</li>
+                <li>House paid off in 2Y 9M</li>
+                <li>U.S. Army, enlisted 2026</li>
+              </ul>
+              <Link href="/net-worth" className="btn btn-army btn-full dogtag-cta">See the Real Numbers</Link>
+            </div>
+          </SwingTag>
+        </div>
         </div>
       </section>
 
@@ -174,19 +179,7 @@ export default async function HomePage() {
         <div className="section-tag">The Journey</div>
         <h2 className="section-title">From Zero<br />to $750,000</h2>
         <p className="section-sub">Real milestones. Real numbers. No shortcuts — just a proven system.</p>
-        <div className="journey">
-          {journey.map(j => (
-            <div key={j.year} className={`j-card${j.highlight ? ' highlight' : ''}`}>
-              <div className={`j-icon${j.highlight ? ' green' : ''}`}>{j.icon}</div>
-              <div>
-                <div className="j-year">{j.year}</div>
-                <div className="j-title">{j.title}</div>
-                <p className="j-desc">{j.desc}</p>
-                {j.amount && <div className="j-amount">{j.amount}</div>}
-              </div>
-            </div>
-          ))}
-        </div>
+        <Timeline items={journey} theme="light" />
       </section>
 
       {/* ── 4 Pillars ── */}
@@ -194,7 +187,7 @@ export default async function HomePage() {
         <div className="section-tag gold">The Framework</div>
         <h2 className="section-title white">4 Pillars of<br />a Fulfilled Life</h2>
         <p className="section-sub muted">Wealth is just one piece. Here&apos;s the full mission.</p>
-        <div className="pillar-grid">
+        <RevealGroup className="pillar-grid">
           {pillars.map(p => (
             <div key={p.num} className="pillar">
               <div className="pillar-num">{p.num}</div>
@@ -202,7 +195,7 @@ export default async function HomePage() {
               <p className="pillar-desc">{p.desc}</p>
             </div>
           ))}
-        </div>
+        </RevealGroup>
       </section>
 
       {/* ── Military benefits preview ── */}
@@ -210,7 +203,7 @@ export default async function HomePage() {
         <div className="section-tag">For Soldiers</div>
         <h2 className="section-title">Military Benefits<br />You&apos;re Leaving on<br />the Table</h2>
         <p className="section-sub">Most soldiers don&apos;t know about these. I didn&apos;t either — until I dug in.</p>
-        <div className="benefit-list">
+        <RevealGroup className="benefit-list">
           {benefits.map(b => (
             <div key={b.text} className="b-item">
               <div className="b-dot" />
@@ -218,7 +211,7 @@ export default async function HomePage() {
               <span className="b-tag">{b.tag}</span>
             </div>
           ))}
-        </div>
+        </RevealGroup>
         <div className="benefits-cta mt-4">
           <Link href="/military-benefits">See all benefits →</Link>
         </div>
