@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import EmailCapture from '@/components/EmailCapture'
+import RevealGroup from '@/components/RevealGroup'
 
 export const metadata: Metadata = {
   alternates: { canonical: 'https://www.soldiertomillionaire.com/strategy' },
@@ -88,73 +89,102 @@ const faqs = [
   },
 ]
 
+// Paragraphs may hold a numbered list ("1. ..." lines); render those as a stacked list.
+function Body({ text }: { text: string }) {
+  const lines = text.split('\n')
+  const items = lines.filter(l => /^\d+\.\s/.test(l))
+  if (items.length === 0) return <p>{text}</p>
+  const lead = lines.filter(l => !/^\d+\.\s/.test(l)).join(' ').trim()
+  return (
+    <>
+      {lead && <p>{lead}</p>}
+      <ol className="sx-list">
+        {items.map((l, i) => {
+          const body = l.replace(/^\d+\.\s/, '')
+          const cut = body.indexOf(' — ')
+          return (
+            <li key={i} style={{ ['--i' as string]: i }}>
+              <span className="sx-list-n">{i + 1}</span>
+              <span>{cut > 0 ? <><b>{body.slice(0, cut)}</b>{body.slice(cut)}</> : body}</span>
+            </li>
+          )
+        })}
+      </ol>
+    </>
+  )
+}
+
+const SHORT: Record<string, string> = { '01': 'Debt free', '02': 'Save 50%', '03': 'Tax accounts', '04': 'Index funds', '05': 'Pay off home' }
+
 export default function StrategyPage() {
   return (
-    <main>
-      <div className="page-hero">
-        <div className="section-tag gold">The Strategy</div>
-        <h1>How I Built<br />$750K on an<br />Army Salary</h1>
-        <p>Five steps. No shortcuts. Repeatable by anyone in uniform.</p>
-      </div>
-
-      <section style={{ padding: '40px 20px 16px' }}>
-        <div className="container-prose">
-          <p style={{ fontFamily: 'DM Serif Display, serif', fontStyle: 'italic', fontSize: 17, color: 'var(--text-light)', lineHeight: 1.65, marginBottom: 8 }}>
-            This is the exact playbook I used. Not theory — I applied every word of this
-            between 2018 and 2025 and went from $0 to $750K. It works because it&apos;s simple
-            enough to actually do.
-          </p>
-        </div>
-      </section>
-
-      <section style={{ padding: '16px 20px 40px' }}>
-        <div className="container-prose">
-          {strategies.map((s, i) => (
-            <div key={s.num} className="strategy-card">
-              <div className="strategy-num">{s.num}</div>
-              <div style={{ display: 'inline-block', fontSize: 10, letterSpacing: 2, textTransform: 'uppercase', color: 'var(--army-light)', fontWeight: 600, marginBottom: 8 }}>
-                {s.tag}
-              </div>
-              <h2 className="strategy-title">{s.title}</h2>
-              {s.body.map((p, j) => (
-                <p key={j} className="strategy-desc" style={{ marginBottom: j < s.body.length - 1 ? 14 : 0, whiteSpace: 'pre-line' }}>{p}</p>
-              ))}
-              <div style={{ background: 'var(--army-dim)', border: '1px solid rgba(45,74,30,0.2)', borderRadius: 8, padding: '12px 16px', marginTop: 16 }}>
-                <p style={{ fontSize: 13, color: 'var(--army)', fontWeight: 600 }}>📌 {s.callout}</p>
-              </div>
-            </div>
+    <main className="rx px sx">
+      <header className="rx-hero">
+        <p className="rx-eyebrow">The Strategy</p>
+        <h1 className="rx-title">How I built $750K on an Army salary.</h1>
+        <p className="rx-lead">Five steps. No shortcuts. Repeatable by anyone in uniform.</p>
+        <nav className="sx-jump" aria-label="Jump to a step">
+          {strategies.map(s => (
+            <a key={s.num} href={`#step-${s.num}`}>
+              <span className="sx-jump-n">{Number(s.num)}</span>
+              <span className="sx-jump-t">{SHORT[s.num]}</span>
+            </a>
           ))}
-        </div>
+        </nav>
+      </header>
+
+      <section className="hx-quote px-quote-sm">
+        <blockquote>
+          This is the exact playbook I used. Not theory — I applied every word of this
+          between 2018 and 2025 and went from $0 to <span>$750K</span>. It works because it&apos;s simple
+          enough to actually do.
+        </blockquote>
       </section>
 
-      {/* ── Email Capture ── */}
+      <RevealGroup className="rx-stack">
+        {strategies.map((s, i) => (
+          <section key={s.num} id={`step-${s.num}`} className={`rx-wide sx-step ${i % 2 === 0 ? 'sx-dark' : 'sx-cream'}`}>
+            <div className="sx-side">
+              <span className="sx-num">{s.num}</span>
+              <p className="rx-kicker">{s.tag}</p>
+              <h2>{s.title}</h2>
+              <p className="sx-callout">{s.callout}</p>
+            </div>
+            <div className="sx-body">
+              {s.body.map((p, j) => <Body key={j} text={p} />)}
+            </div>
+          </section>
+        ))}
+      </RevealGroup>
+
       <EmailCapture />
 
-      {/* FAQ */}
-      <section style={{ background: 'var(--bg-2)', padding: '40px 20px' }}>
-        <div className="container-prose">
-          <div className="section-tag">Common Questions</div>
-          <h2 className="section-title" style={{ marginBottom: 24 }}>Soldiers Ask Me This</h2>
+      <section className="hx-section sx-faq">
+        <header className="hx-head">
+          <p className="rx-eyebrow">Common Questions</p>
+          <h2 className="hx-title">Soldiers ask me this.</h2>
+        </header>
+        <div className="sx-faq-list">
           {faqs.map((f, i) => (
-            <div key={i} style={{ borderBottom: '1px solid var(--border)', paddingBottom: 20, marginBottom: 20 }}>
-              <h3 style={{ fontSize: 15, fontWeight: 600, color: 'var(--text)', marginBottom: 8 }}>{f.q}</h3>
-              <p style={{ fontSize: 14, color: 'var(--text-light)', lineHeight: 1.65 }}>{f.a}</p>
-            </div>
+            <details key={i} className="sx-q" open={i === 0}>
+              <summary>{f.q}</summary>
+              <p>{f.a}</p>
+            </details>
           ))}
         </div>
       </section>
 
-      {/* CTA */}
-      <section className="booking-section">
-        <div className="booking-icon">🗓️</div>
-        <h2 className="booking-title">Want Me to Build<br />Your Personal Plan?</h2>
-        <p className="booking-sub">
-          Every soldier&apos;s situation is different. Book a free 30-minute session and
-          I&apos;ll walk you through exactly what to do with your specific pay, benefits, and goals.
-        </p>
-        <Link href="/book" className="btn btn-gold btn-full btn-lg">Book a Free Session</Link>
-        <p className="booking-small">We pick which of the five steps you start with.</p>
-      </section>
+      <div className="hx-book-wrap">
+        <section className="rx-tile rx-dark hx-book">
+          <h2>Want me to build<br />your personal plan?</h2>
+          <p>
+            Every soldier&apos;s situation is different. Book a free 30-minute session and
+            I&apos;ll walk you through exactly what to do with your specific pay, benefits, and goals.
+          </p>
+          <div className="rx-links"><Link href="/book" className="rx-pill rx-pill-gold hx-book-btn">Book a free session</Link></div>
+          <p className="hx-book-small">We pick which of the five steps you start with.</p>
+        </section>
+      </div>
     </main>
   )
 }
