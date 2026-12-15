@@ -33,8 +33,9 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'Missing slug.' }, { status: 400 })
   }
 
+  // Prefer the 1080x1350 portrait made for social feeds; older posts only have the landscape mainImage.
   const post = await client.fetch(
-    `*[_type == "post" && slug.current == $slug][0]{title, excerpt, socialCopy, "imageUrl": mainImage.asset->url}`,
+    `*[_type == "post" && slug.current == $slug][0]{title, excerpt, socialCopy, "imageUrl": coalesce(socialImage.asset->url, mainImage.asset->url)}`,
     { slug }
   ).catch(() => null)
 
