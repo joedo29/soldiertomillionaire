@@ -1,6 +1,10 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import EmailCapture from '@/components/EmailCapture'
+import RevealGroup from '@/components/RevealGroup'
+import CountUp from '@/components/CountUp'
+import ToolIcon from '@/components/ToolIcons'
+import { tools } from '@/lib/tools'
 
 export const metadata: Metadata = {
   alternates: { canonical: 'https://www.soldiertomillionaire.com/resources' },
@@ -10,152 +14,199 @@ export const metadata: Metadata = {
   keywords: ['military finance resources', 'soldier financial freedom', 'TSP investing', 'military benefits', 'finance books for soldiers'],
 }
 
-function Icon({ path }: { path: string }) {
-  return (
-    <svg
-      className="res-icon"
-      width="22"
-      height="22"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.8"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d={path} />
-    </svg>
-  )
+// Calculators shown on the shelf (the Wealth Path and tracker have their own panels).
+const shelf = tools.filter((t) => t.href.startsWith('/tools/'))
+const shortName: Record<string, string> = {
+  '/tools/federal-contracting-readiness': 'Federal Contracting Readiness',
+  '/tools/terminal-leave': 'Terminal Leave vs. Sell-Back',
+  '/tools/army-promotion-points': 'Army Promotion Points',
+  '/tools/va-disability-rating': 'VA Combined Rating',
+  '/tools/military-retirement': 'Military Retirement Planner',
+  '/tools/mortgage-payoff': 'Mortgage Payoff',
 }
 
-const icons = {
-  target: 'M12 12m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0 M12 12m-6 0a6 6 0 1 0 12 0a6 6 0 1 0 -12 0 M12 12m-10 0a10 10 0 1 0 20 0a10 10 0 1 0 -20 0',
-  chart: 'M4 19l4 -6l4 2l4 -5l4 4 M4 5v14h16',
-  download: 'M12 4v12 M7 12l5 5l5 -5 M4 20h16',
-  notes: 'M5 4h14v16h-14z M9 8h6 M9 12h6 M9 16h4',
-  shield: 'M12 3l7 3v6c0 4.5 -3 7.5 -7 9c-4 -1.5 -7 -4.5 -7 -9v-6z M9 12l2 2l4 -4',
-  book: 'M4 5a2 2 0 0 1 2 -2h5v18h-5a2 2 0 0 1 -2 -2z M20 5a2 2 0 0 0 -2 -2h-5v18h5a2 2 0 0 0 2 -2z',
-}
-
-const freeTools = [
-  {
-    href: '/tools',
-    icon: icons.target,
-    title: 'All Free Tools',
-    body: 'Contracting readiness, wealth projection, and net worth tracking — in one place.',
-    action: 'Browse the tools',
-  },
-  {
-    href: '/tracker',
-    icon: icons.chart,
-    title: 'Net Worth Tracker',
-    body: 'The exact app Joe updates every month to track his own numbers.',
-    action: 'Open the tracker',
-  },
-  {
-    href: '#playbook',
-    icon: icons.download,
-    title: 'Free 5-Step Playbook',
-    body: 'The printable PDF that starts every soldier’s plan.',
-    action: 'Get the free PDF',
-  },
+const jump = [
+  { href: '#wealth-path', label: 'Wealth Path', icon: 'wealthPath' as const },
+  { href: '#tracker', label: 'Tracker', icon: 'ledger' as const },
+  { href: '#calculators', label: 'Calculators', icon: 'combinedRating' as const },
+  { href: '#learn', label: 'Learn', icon: 'retirement' as const },
+  { href: '#playbook', label: 'Playbook', icon: 'contracting' as const },
 ]
 
-const learn = [
-  {
-    href: '/blog',
-    icon: icons.notes,
-    title: 'Blog',
-    body: 'Three new posts weekly — searchable by topic.',
-  },
-  {
-    href: '/military-benefits',
-    icon: icons.shield,
-    title: 'Military Benefits',
-    body: 'TSP, VA loan, SCRA and more — in plain English.',
-  },
-  {
-    href: '/books',
-    icon: icons.book,
-    title: 'Books',
-    body: 'The 7 books that shaped the journey.',
-  },
-  {
-    href: '/net-worth',
-    icon: icons.chart,
-    title: 'Our Real Net Worth',
-    body: 'Every account, every balance, with screenshots — updated monthly.',
-  },
+const topics = ['TSP', 'Roth IRA', 'VA Loan', 'Budgeting', 'Index Funds', 'BAH', 'Debt', 'Retirement', 'Real Estate', 'Mindset']
+const spines = [
+  { t: 'The Intelligent Investor', c: '#2D4A1E' },
+  { t: 'The Simple Path to Wealth', c: '#C9A84C' },
+  { t: 'Atomic Habits', c: '#1A1F14' },
+  { t: "Man's Search for Meaning", c: '#6B7565' },
+  { t: 'Naked Statistics', c: '#3D6429' },
 ]
 
 export default function ResourcesPage() {
   return (
-    <main>
-      <div className="page-hero resources-hero">
-        <div className="section-tag gold">Resources</div>
-        <h1>Your Mission<br />Toolkit</h1>
-        <p>Every tool, guide, and story on this site — organized by what you need right now.</p>
-      </div>
+    <main className="rx">
+      {/* ── Hero ── */}
+      <header className="rx-hero">
+        <p className="rx-eyebrow">Resources</p>
+        <h1 className="rx-title">Your mission toolkit.</h1>
+        <p className="rx-lead">Every free tool, guide and story on this site, organized by what you need right now.</p>
+        <nav className="rx-jump" aria-label="Jump to a section">
+          {jump.map((j) => (
+            <a key={j.href} href={j.href}>
+              <span className="rx-jump-icon"><ToolIcon name={j.icon} size={26} /></span>
+              {j.label}
+            </a>
+          ))}
+        </nav>
+      </header>
 
-      <section className="resources-section">
-        <div className="container">
-
-          {/* ── Start here ── */}
-          <div className="res-label gold">Start Here</div>
-          <Link href="/military-wealth-path" className="res-featured">
-            <div className="res-featured-icon"><Icon path={icons.target} /></div>
-            <div className="res-featured-body">
-              <h2>Military Wealth Path</h2>
-              <p>Enter three numbers, see your dates to each milestone — free, 30 seconds.</p>
-              <div className="res-chips">
-                <span>$100K</span>
-                <span>$500K</span>
-                <span>$1M</span>
-              </div>
-              <span className="res-featured-btn">Run Your Free Projection →</span>
+      <RevealGroup className="rx-stack">
+        {/* ── Wealth Path ── */}
+        <section id="wealth-path" className="rx-tile rx-dark rx-wide">
+          <div className="rx-copy">
+            <p className="rx-kicker">Start here</p>
+            <h2>Military Wealth Path</h2>
+            <p>Enter three numbers and see the year you reach $100K, $500K and $1M.</p>
+            <div className="rx-links">
+              <Link href="/military-wealth-path" className="rx-pill">Run your free projection</Link>
+              <Link href="/military-wealth-path" className="rx-more">Takes 30 seconds</Link>
             </div>
-          </Link>
+          </div>
+          <svg className="rx-curve" viewBox="0 0 600 260" aria-hidden="true">
+            <defs>
+              <linearGradient id="rx-fill" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stopColor="#C9A84C" stopOpacity=".35" />
+                <stop offset="1" stopColor="#C9A84C" stopOpacity="0" />
+              </linearGradient>
+            </defs>
+            <path className="rx-area" d="M10 240 C160 236 280 214 370 170 S520 60 590 18 L590 250 L10 250 Z" fill="url(#rx-fill)" />
+            <path className="rx-line" pathLength={1} d="M10 240 C160 236 280 214 370 170 S520 60 590 18" />
+            {[
+              { x: 250, y: 219, l: '$100K' },
+              { x: 450, y: 118, l: '$500K' },
+              { x: 586, y: 21, l: '$1M' },
+            ].map((m, i) => (
+              <g key={m.l} className="rx-mile" style={{ ['--i' as string]: i }}>
+                <circle cx={m.x} cy={m.y} r="7" />
+                <text x={m.x - 8} y={m.y - 16} textAnchor="end">{m.l}</text>
+              </g>
+            ))}
+          </svg>
+        </section>
 
-          {/* ── Free tools ── */}
-          <div className="res-label">Free Tools</div>
-          <div className="res-grid res-grid-3">
-            {freeTools.map(item => (
-              <Link key={item.href} href={item.href} className="res-card">
-                <Icon path={item.icon} />
-                <h3>{item.title}</h3>
-                <p>{item.body}</p>
-                <span>{item.action} →</span>
+        {/* ── Tracker + Net worth ── */}
+        <section id="tracker" className="rx-tile rx-cream">
+          <div className="rx-copy">
+            <h2>Net Worth Tracker</h2>
+            <p>The same app I update every month to track my own numbers.</p>
+            <div className="rx-links">
+              <Link href="/tracker" className="rx-pill">Open the tracker</Link>
+            </div>
+          </div>
+          <div className="rx-bars" aria-hidden="true">
+            {[22, 30, 27, 41, 48, 57, 66, 74, 88, 100].map((h, i) => (
+              <i key={i} style={{ ['--h' as string]: `${h}%`, ['--i' as string]: i }} />
+            ))}
+          </div>
+        </section>
+
+        <section className="rx-tile rx-army">
+          <div className="rx-copy">
+            <h2>My real net worth</h2>
+            <p>Every account and balance, with screenshots. Updated monthly.</p>
+          </div>
+          <p className="rx-big"><CountUp from={100} to={869} prefix="$" suffix="K" /></p>
+          <div className="rx-links">
+            <Link href="/net-worth" className="rx-pill rx-pill-gold">See the numbers</Link>
+          </div>
+        </section>
+
+        {/* ── Calculator shelf ── */}
+        <section id="calculators" className="rx-shelf-wrap rx-wide">
+          <div className="rx-shelf-head">
+            <h2>More free calculators.</h2>
+            <Link href="/tools" className="rx-more">See all tools</Link>
+          </div>
+          <div className="rx-shelf">
+            {shelf.map((t) => (
+              <Link key={t.href} href={t.href} className="rx-chip">
+                <span className="rx-chip-icon"><ToolIcon name={t.icon} size={34} /></span>
+                <span className="rx-chip-aud">{t.audience}</span>
+                <span className="rx-chip-name">{shortName[t.href] ?? t.title}</span>
+                <span className="rx-more">{t.action}</span>
               </Link>
             ))}
           </div>
+        </section>
 
-          {/* ── Learn the system ── */}
-          <div className="res-label">Learn the System</div>
-          <div className="res-grid res-grid-4">
-            {learn.map(item => (
-              <Link key={item.href} href={item.href} className="res-card">
-                <Icon path={item.icon} />
-                <h3>{item.title}</h3>
-                <p>{item.body}</p>
-              </Link>
+        {/* ── Learn the system ── */}
+        <h2 id="learn" className="rx-section-title rx-wide">Learn the system.</h2>
+
+        <section className="rx-tile rx-cream rx-blog">
+          <div className="rx-copy">
+            <h2>The blog</h2>
+            <p>Three new posts a week, searchable by topic.</p>
+            <div className="rx-links"><Link href="/blog" className="rx-pill">Read the latest</Link></div>
+          </div>
+          <div className="rx-marquee" aria-hidden="true">
+            <div className="rx-marquee-track">
+              {[...topics, ...topics].map((t, i) => <span key={i}>{t}</span>)}
+            </div>
+          </div>
+        </section>
+
+        <section className="rx-tile rx-dark">
+          <div className="rx-copy">
+            <h2>Military benefits</h2>
+            <p>TSP matching, the VA loan, SCRA and more, in plain English.</p>
+            <div className="rx-links"><Link href="/military-benefits" className="rx-pill rx-pill-gold">See the benefits</Link></div>
+          </div>
+          <ul className="rx-checks" aria-hidden="true">
+            {['TSP match', 'VA home loan', 'SCRA rate cap', 'Tuition assistance'].map((b, i) => (
+              <li key={b} style={{ ['--i' as string]: i }}>{b}</li>
+            ))}
+          </ul>
+        </section>
+
+        <section className="rx-tile rx-cream">
+          <div className="rx-copy">
+            <h2>Books</h2>
+            <p>The books that shaped how I think about money.</p>
+            <div className="rx-links"><Link href="/books" className="rx-pill">Browse the list</Link></div>
+          </div>
+          <div className="rx-books" aria-hidden="true">
+            {spines.map((b, i) => (
+              <span key={b.t} style={{ ['--c' as string]: b.c, ['--i' as string]: i }}>{b.t}</span>
             ))}
           </div>
+        </section>
 
-          {/* ── Proof ── */}
-          <Link href="/soldiers" className="res-proof">
-            <span className="res-proof-num">29+</span>
-            <span className="res-proof-text">
-              <strong>Soldiers already running the system</strong>
-              Real stories, real TSP changes, real debt paid off.
-            </span>
-            <span className="res-proof-action">See results →</span>
-          </Link>
+        <section className="rx-tile rx-army">
+          <div className="rx-copy">
+            <h2>Free 5-step playbook</h2>
+            <p>The printable PDF that starts every soldier&apos;s plan.</p>
+            <div className="rx-links"><a href="#playbook" className="rx-pill rx-pill-gold">Get the free PDF</a></div>
+          </div>
+          <div className="rx-doc" aria-hidden="true">
+            <p className="rx-doc-brand">SOLDIER<b>2</b>MILLIONAIRE</p>
+            <p className="rx-doc-title">5-Step Financial Freedom Plan</p>
+            <ol>
+              {['Start free', 'Save 50%', 'Max tax accounts', 'Index funds', 'Never sell'].map((t, i) => (
+                <li key={t} style={{ ['--i' as string]: i }}><span>{i + 1}</span>{t}</li>
+              ))}
+            </ol>
+          </div>
+        </section>
 
-        </div>
-      </section>
+        {/* ── Proof ── */}
+        <Link href="/soldiers" className="rx-tile rx-proof rx-wide">
+          <p className="rx-big"><CountUp from={1} to={29} suffix="+" /></p>
+          <h2>Soldiers already running the system.</h2>
+          <p>Real stories, real TSP changes, real debt paid off.</p>
+          <span className="rx-more">Read their stories</span>
+        </Link>
+      </RevealGroup>
 
-      {/* ── Playbook email capture ── */}
       <div id="playbook">
         <EmailCapture />
       </div>

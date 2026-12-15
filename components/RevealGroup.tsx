@@ -12,8 +12,9 @@ export default function RevealGroup({ className = '', children }: { className?: 
     const root = ref.current
     if (!root || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
     const items = Array.from(root.children) as HTMLElement[]
-    const waiting = items.filter((el) => el.getBoundingClientRect().top > window.innerHeight)
-    waiting.forEach((el) => { el.dataset.rv = 'wait' })
+    // On screen at load: no entrance, but graphics inside (data-rv set) still play.
+    items.forEach((el) => { el.dataset.rv = el.getBoundingClientRect().top > window.innerHeight ? 'wait' : 'now' })
+    const waiting = items.filter((el) => el.dataset.rv === 'wait')
 
     const io = new IntersectionObserver(
       (entries) => {
