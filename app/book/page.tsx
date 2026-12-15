@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import { client, allTestimonialsQuery } from '@/lib/sanity'
+import RevealGroup from '@/components/RevealGroup'
 import type { Testimonial } from '@/lib/types'
 
 export const revalidate = 3600
@@ -11,6 +12,8 @@ export const metadata: Metadata = {
     'Book a free 30-minute financial strategy session with Joe Do — a US Army soldier who built $750K net worth. Get a personalized military financial freedom plan.',
   keywords: ['military financial coaching', 'free financial planning soldiers', 'army financial advisor', 'military wealth coaching'],
 }
+
+const CAL = 'https://cal.com/soldiertomillionaire/30min'
 
 const features = [
   { icon: '🎯', title: 'Personalized to your situation', desc: 'Your rank, pay, benefits, and goals — not generic advice.' },
@@ -29,93 +32,66 @@ export default async function BookPage() {
     : null
 
   return (
-    <main>
-      <div className="page-hero">
-        <div className="section-tag gold">Free Coaching</div>
-        <h1>Let&apos;s Build<br />Your Plan.</h1>
-        <p>30 minutes. Your rank, your pay, your goals. We leave with a written action plan.</p>
-      </div>
-
-      <section className="book-page">
-        <div className="container-prose">
-
-          {/* What we cover */}
-          <div className="section-tag" style={{ marginBottom: 16 }}>What We Cover</div>
-          <div className="book-card">
-            {features.map(f => (
-              <div key={f.title} className="book-feature">
-                <div className="book-feature-icon">{f.icon}</div>
-                <div className="book-feature-text">
-                  <h4>{f.title}</h4>
-                  <p>{f.desc}</p>
-                </div>
-              </div>
-            ))}
-          </div>
-
-          {/* Booking CTA */}
-          <div style={{
-            background: 'var(--bg-2)', border: '1px solid var(--border)',
-            borderRadius: 14, padding: '32px 24px', textAlign: 'center', marginBottom: 24,
-          }}>
-            <div style={{ fontSize: 48, marginBottom: 16 }}>🗓️</div>
-            <h2 style={{ fontFamily: 'DM Serif Display, serif', fontSize: 22, marginBottom: 10 }}>
-              Pick a Time That Works
-            </h2>
-            <p style={{ fontSize: 14, color: 'var(--text-light)', marginBottom: 24, lineHeight: 1.6 }}>
-              Sessions are available evenings and weekends. All time zones welcome —
-              I work around your duty schedule.
-            </p>
-            <a
-              href="https://cal.com/soldiertomillionaire/30min"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="btn btn-gold btn-full btn-lg"
-            >
-              Choose a Time →
-            </a>
-            <p style={{ fontSize: 11, color: 'var(--muted)', marginTop: 12 }}>
-              Opens in a new tab · Free · No account required to book
-            </p>
-          </div>
-
-          {/* Social proof — pulled from Sanity */}
-          {featured && (
-            <div style={{ background: 'var(--army)', borderRadius: 14, padding: '24px 20px' }}>
-              <div className="section-tag gold" style={{ marginBottom: 16 }}>What Soldiers Say</div>
-
-              {/* Before */}
-              <div style={{ marginBottom: 16 }}>
-                <p style={{ fontSize: 10, letterSpacing: 2, textTransform: 'uppercase', color: 'rgba(255,255,255,0.4)', marginBottom: 6 }}>Before</p>
-                <p style={{ fontSize: 14, color: 'rgba(255,255,255,0.75)', lineHeight: 1.65 }}>
-                  &ldquo;{featured.challenge}&rdquo;
-                </p>
-              </div>
-
-              {/* After */}
-              <div style={{ marginBottom: 16 }}>
-                <p style={{ fontSize: 10, letterSpacing: 2, textTransform: 'uppercase', color: 'rgba(255,255,255,0.4)', marginBottom: 6 }}>After</p>
-                <p style={{ fontSize: 14, color: 'rgba(255,255,255,0.75)', lineHeight: 1.65 }}>
-                  &ldquo;{featured.breakthrough}&rdquo;
-                </p>
-              </div>
-
-              {/* Standout quote — advice */}
-              <blockquote style={{ fontFamily: 'DM Serif Display, serif', fontStyle: 'italic', fontSize: 18, color: '#fff', lineHeight: 1.6, borderLeft: '3px solid var(--gold)', paddingLeft: 16, marginBottom: 14 }}>
-                &ldquo;{featured.advice}&rdquo;
-              </blockquote>
-              <p style={{ fontSize: 12, color: 'rgba(255,255,255,0.45)' }}>
-                — {featured.name}, {featured.branch}
-              </p>
-            </div>
-          )}
-
-          <p style={{ fontSize: 12, color: 'var(--muted)', textAlign: 'center', marginTop: 24, lineHeight: 1.6 }}>
-            I am not a licensed financial advisor. Sessions are educational and based on my personal
-            experience. Please consult a licensed professional for personalized financial advice.
-          </p>
+    <main className="rx px">
+      <header className="rx-hero">
+        <p className="rx-eyebrow">Free Coaching</p>
+        <h1 className="rx-title">Let&apos;s build your plan.</h1>
+        <p className="rx-lead">30 minutes. Your rank, your pay, your goals. We leave with a written action plan.</p>
+        <div className="rx-links">
+          <a href={CAL} target="_blank" rel="noopener noreferrer" className="rx-pill rx-pill-gold px-big-pill">Choose a time</a>
+          <a href="#cover" className="rx-more">What we cover</a>
         </div>
-      </section>
+      </header>
+
+      <RevealGroup className="rx-stack">
+        <header id="cover" className="hx-head rx-wide">
+          <h2 className="hx-title">What we cover.</h2>
+        </header>
+        <div className="px-grid3 rx-wide">
+          {features.map(f => (
+            <section key={f.title} className="px-card">
+              <span className="px-emoji" aria-hidden="true">{f.icon}</span>
+              <h3>{f.title}</h3>
+              <p>{f.desc}</p>
+            </section>
+          ))}
+        </div>
+
+        <section className="rx-tile rx-dark rx-wide hx-book">
+          <h2>Pick a time that works.</h2>
+          <p>
+            Sessions are available evenings and weekends. All time zones welcome —
+            I work around your duty schedule.
+          </p>
+          <div className="rx-links">
+            <a href={CAL} target="_blank" rel="noopener noreferrer" className="rx-pill rx-pill-gold hx-book-btn">Choose a time</a>
+          </div>
+          <p className="hx-book-small">Opens in a new tab · Free · No account required to book</p>
+        </section>
+
+        {featured && (
+          <section className="rx-tile rx-army rx-wide px-quote-tile">
+            <p className="rx-kicker">What Soldiers Say</p>
+            <div className="px-ba">
+              <div>
+                <p className="px-ba-label">Before</p>
+                <p>&ldquo;{featured.challenge}&rdquo;</p>
+              </div>
+              <div>
+                <p className="px-ba-label">After</p>
+                <p>&ldquo;{featured.breakthrough}&rdquo;</p>
+              </div>
+            </div>
+            <blockquote>&ldquo;{featured.advice}&rdquo;</blockquote>
+            <p className="px-cite">{featured.name}, {featured.branch}</p>
+          </section>
+        )}
+
+        <p className="px-fine rx-wide">
+          I am not a licensed financial advisor. Sessions are educational and based on my personal
+          experience. Please consult a licensed professional for personalized financial advice.
+        </p>
+      </RevealGroup>
     </main>
   )
 }

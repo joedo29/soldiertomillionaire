@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import RevealGroup from '@/components/RevealGroup'
 
 export const metadata: Metadata = {
   alternates: { canonical: 'https://www.soldiertomillionaire.com/military-benefits' },
@@ -126,60 +127,68 @@ const categories = [
   },
 ]
 
+const slug = (c: string) => c.toLowerCase().replace(/[^a-z]+/g, '-').replace(/^-|-$/g, '')
+
 export default function MilitaryBenefitsPage() {
   return (
-    <main>
-      <div className="page-hero">
-        <div className="section-tag gold">For Soldiers</div>
-        <h1>Military Benefits<br />You&apos;re Leaving<br />on the Table</h1>
-        <p>Most soldiers use less than half their benefits. Here&apos;s the complete guide — every program I found, applied for, and used.</p>
-      </div>
+    <main className="rx px">
+      <header className="rx-hero">
+        <p className="rx-eyebrow">For Soldiers</p>
+        <h1 className="rx-title">Military benefits you&apos;re leaving on the table.</h1>
+        <p className="rx-lead">Most soldiers use less than half their benefits. Here&apos;s the complete guide — every program I found, applied for, and used.</p>
+        <nav className="rx-jump" aria-label="Jump to a category">
+          {categories.map(c => (
+            <a key={c.cat} href={`#${slug(c.cat)}`}>
+              <span className="rx-jump-icon px-jump-emoji" aria-hidden="true">{c.icon}</span>
+              {c.cat}
+            </a>
+          ))}
+        </nav>
+      </header>
 
-      <section style={{ background: 'var(--army)', padding: '24px 20px' }}>
-        <div className="container-prose">
-          <p style={{ fontFamily: 'DM Serif Display, serif', fontStyle: 'italic', color: '#fff', fontSize: 16, lineHeight: 1.6 }}>
-            &ldquo;I didn&apos;t know about most of these when I enlisted. I found them by reading, asking, and digging.
-            This page is everything I wish someone had handed me on day one.&rdquo;
-          </p>
-          <p style={{ fontSize: 12, color: 'rgba(255,255,255,0.4)', marginTop: 10 }}>— Joe Do, US Army</p>
-        </div>
+      <section className="hx-quote px-quote-sm">
+        <blockquote>
+          &ldquo;I didn&apos;t know about most of these when I enlisted. I found them by reading, asking, and digging.
+          This page is everything I wish someone had handed me on day one.&rdquo;
+        </blockquote>
+        <p className="hx-attr">Joe Do, US Army</p>
       </section>
 
       {categories.map(cat => (
-        <section key={cat.cat} className="benefits-page-section">
-          <div className="container-prose">
-            <div style={{ display: 'flex', alignItems: 'center', gap: 10, margin: '32px 0 20px' }}>
-              <span style={{ fontSize: 24 }}>{cat.icon}</span>
-              <h2 style={{ fontFamily: 'DM Serif Display, serif', fontSize: 26, color: 'var(--text)' }}>{cat.cat}</h2>
-            </div>
-            {cat.items.map(item => (
-              <div key={item.name} className="benefit-card">
-                <div className="benefit-card-header">
-                  <div className="benefit-icon">{item.icon}</div>
-                  <div className="benefit-name">{item.name}</div>
-                  <span className="benefit-tag">{item.tag}</span>
+        <section key={cat.cat} id={slug(cat.cat)} className="px-cat">
+          <header className="hx-head">
+            <p className="rx-eyebrow">{cat.icon}&nbsp; {cat.items.length} {cat.items.length === 1 ? 'benefit' : 'benefits'}</p>
+            <h2 className="hx-title">{cat.cat}.</h2>
+          </header>
+          <RevealGroup className="px-benefits">
+            {cat.items.map((item, i) => (
+              <article key={item.name} className={`px-benefit ${i % 3 === 0 ? 'px-benefit-dark' : ''}`}>
+                <div className="px-benefit-top">
+                  <span className="px-emoji" aria-hidden="true">{item.icon}</span>
+                  <span className="px-tag">{item.tag}</span>
                 </div>
-                <p className="benefit-desc">{item.body}</p>
-                <div className="benefit-action">→ {item.action}</div>
-              </div>
+                <h3>{item.name}</h3>
+                <p>{item.body}</p>
+                <div className="px-action"><b>Do this</b>{item.action}</div>
+              </article>
             ))}
-          </div>
+          </RevealGroup>
         </section>
       ))}
 
-      <section className="booking-section">
-        <div className="booking-icon">🗓️</div>
-        <h2 className="booking-title">Not Sure Which<br />Benefits Apply to You?</h2>
-        <p className="booking-sub">
-          Book a free 30-minute session and I&apos;ll walk you through exactly which
-          benefits you&apos;re eligible for based on your rank, situation, and goals.
-        </p>
-        <Link href="/book" className="btn btn-gold btn-full btn-lg">Book a Free Session</Link>
-        <p className="booking-small">
-          Prefer to just ask?{' '}
-          <Link href="/contact" style={{ color: 'inherit', textDecoration: 'underline' }}>Send me a message</Link>.
-        </p>
-      </section>
+      <div className="hx-book-wrap">
+        <section className="rx-tile rx-dark hx-book">
+          <h2>Not sure which benefits<br />apply to you?</h2>
+          <p>
+            Book a free 30-minute session and I&apos;ll walk you through exactly which
+            benefits you&apos;re eligible for based on your rank, situation, and goals.
+          </p>
+          <div className="rx-links"><Link href="/book" className="rx-pill rx-pill-gold hx-book-btn">Book a free session</Link></div>
+          <p className="hx-book-small">
+            Prefer to just ask? <Link href="/contact" className="px-ul">Send me a message</Link>.
+          </p>
+        </section>
+      </div>
     </main>
   )
 }

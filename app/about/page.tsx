@@ -105,261 +105,198 @@ const whyStats = [
   'Now sharing the system — soldier to soldier',
 ]
 
+const trust = [
+  { label: 'Net Worth Built', countFrom: 100, countTo: 869, prefix: '$', suffix: 'K' },
+  { label: 'House Paid Off', text: '2Y 9M' },
+  { label: 'Soldiers Helped', countFrom: 1, countTo: 29, suffix: '+' },
+  { label: 'U.S. Army, Enlisted 2026', text: 'Active' },
+]
+
 export default function AboutPage() {
   return (
-    <main>
-
-      {/* ══════════════════════════════════════
-          1. HERO
-      ══════════════════════════════════════ */}
-      <section className="about-hero">
-        <div className="about-hero-inner container">
-
-          <div className="about-hero-text">
-            <div className="about-badge">🎖️&nbsp; US Army · Active Duty</div>
-            <h1 className="about-hero-headline">
-              I&apos;m Not a<br />
-              Financial Guru.<br />
-              <em>I&apos;m Your Battle<br />Buddy.</em>
-            </h1>
-            <p className="about-hero-sub">
-              I went from working three jobs, living paycheck to paycheck, and having
-              $20 in my pocket — to building a $750,000 net worth, paying off my house
-              in under three years, and now helping soldiers build their own path to
-              financial freedom.
-            </p>
-            <div className="about-hero-ctas">
-              <Link href="/book" className="btn btn-gold btn-lg">Start Your Financial Freedom Plan</Link>
-              <Link href="/strategy" className="btn btn-outline btn-lg">See the 5-Step System →</Link>
-            </div>
-          </div>
-
-          <div className="about-hero-photo">
-            <Image
-              src="/hero-image.png"
-              alt="Joe Do — US Army soldier, arms crossed in front of American flag at sunset"
-              width={520}
-              height={680}
-              priority
-              style={{ objectFit: 'cover', objectPosition: 'center 15%' }}
-            />
-            <div className="photo-tag">★ $0 → $750K · 8 Years</div>
-          </div>
-
+    <main className="rx px">
+      {/* Hero */}
+      <header className="rx-hero">
+        <p className="rx-eyebrow">US Army · Active Duty</p>
+        <h1 className="rx-title">I&apos;m not a financial guru. <span className="px-gold">I&apos;m your battle buddy.</span></h1>
+        <p className="rx-lead">
+          I went from working three jobs, living paycheck to paycheck, and having
+          $20 in my pocket — to building a $750,000 net worth, paying off my house
+          in under three years, and now helping soldiers build their own path to
+          financial freedom.
+        </p>
+        <div className="rx-links">
+          <Link href="/book" className="rx-pill rx-pill-gold px-big-pill">Start your plan</Link>
+          <Link href="/strategy" className="rx-more">See the 5-step system</Link>
         </div>
-      </section>
+      </header>
 
-      {/* ══════════════════════════════════════
-          2. TRUST SNAPSHOT
-      ══════════════════════════════════════ */}
-      <section className="trust-section">
-        <div className="trust-grid">
-          {[
-            { num: '$869K',  label: 'Net Worth Built',   prefix: '$', suffix: 'K', countFrom: 100, countTo: 869 },
-            { num: '2Y 9M', label: 'House Paid Off' },
-            { num: '29+',   label: 'Soldiers Helped',                suffix: '+', countFrom: 1,   countTo: 29  },
-            { num: 'Active',label: 'U.S. Army, Enlisted 2026' },
-          ].map(s => (
-            <div key={s.label} className="trust-card">
-              <div className="trust-num">
-                {s.countTo != null
-                  ? <CountUp from={s.countFrom!} to={s.countTo} prefix={s.prefix} suffix={s.suffix} />
-                  : s.num}
-              </div>
-              <div className="trust-label">{s.label}</div>
+      <RevealGroup className="rx-stack">
+        <section className="rx-wide px-photo">
+          <Image
+            src="/hero-image.png"
+            alt="Joe Do — US Army soldier, arms crossed in front of American flag at sunset"
+            width={1023}
+            height={1537}
+            priority
+            sizes="(min-width: 1200px) 1152px, 100vw"
+          />
+          <span className="px-photo-tag">★ $0 → $750K · 8 Years</span>
+        </section>
+
+        <div className="px-stats rx-wide">
+          {trust.map(t => (
+            <div key={t.label} className="px-stat">
+              <p className="px-stat-num">
+                {t.countTo != null
+                  ? <CountUp from={t.countFrom!} to={t.countTo} prefix={t.prefix} suffix={t.suffix} />
+                  : t.text}
+              </p>
+              <p className="px-stat-label">{t.label}</p>
             </div>
           ))}
         </div>
-      </section>
+      </RevealGroup>
 
-      {/* ══════════════════════════════════════
-          3. WHO IS JOE
-      ══════════════════════════════════════ */}
-      <section className="about-intro">
-        <div className="about-intro-inner container">
-          <div>
-            <div className="section-tag">In His Own Words</div>
-            <blockquote className="intro-quote">
-              &ldquo;I am not here to impress you with my net worth. I am here because
-              I know what it feels like to have nothing — and I found the system that
-              changes everything.&rdquo;
-              <cite>— Joe Do, US Army &amp; Founder</cite>
-            </blockquote>
-          </div>
-          <div className="intro-body">
-            <p>
-              My name is Joe Do. I came to America from Vietnam in 2008 at 20 years old
-              with no money, limited English, and no network. I worked three jobs, went to
-              school for Computer Science, and spent years surviving — not building.
-            </p>
-            <p>
-              I worked in software development, data analytics, nonprofit service, and
-              healthcare IT at Duke University. Each chapter of my career gave me something
-              different: systems thinking, compassion, evidence-based decision making. None
-              of it made me rich. <strong>Discipline and a simple financial system did.</strong>
-            </p>
-            <p>
-              In January 2026, at 38, I enlisted in the U.S. Army — not because I needed
-              to, but because I wanted to serve and because I saw an opportunity to help
-              young soldiers who reminded me of who I used to be.
-            </p>
-            <a
-              href="https://www.linkedin.com/in/joedo29/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="linkedin-connect"
-            >
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="#0A66C2" aria-hidden="true">
-                <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 0 1-2.063-2.065 2.064 2.064 0 1 1 2.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/>
-              </svg>
-              Connect with Joe on LinkedIn
-              <span className="linkedin-connect-label">↗</span>
-            </a>
-          </div>
-        </div>
+      {/* In his own words */}
+      <section className="hx-quote px-quote-sm">
+        <p className="rx-eyebrow">In His Own Words</p>
+        <blockquote>
+          &ldquo;I am not here to impress you with my net worth. I am here because
+          I know what it feels like to have nothing — and I found the system that
+          changes everything.&rdquo;
+        </blockquote>
+        <p className="hx-attr">Joe Do, US Army &amp; Founder</p>
       </section>
+      <div className="px-prose">
+        <p>
+          My name is Joe Do. I came to America from Vietnam in 2008 at 20 years old
+          with no money, limited English, and no network. I worked three jobs, went to
+          school for Computer Science, and spent years surviving — not building.
+        </p>
+        <p>
+          I worked in software development, data analytics, nonprofit service, and
+          healthcare IT at Duke University. Each chapter of my career gave me something
+          different: systems thinking, compassion, evidence-based decision making. None
+          of it made me rich. <strong>Discipline and a simple financial system did.</strong>
+        </p>
+        <p>
+          In January 2026, at 38, I enlisted in the U.S. Army — not because I needed
+          to, but because I wanted to serve and because I saw an opportunity to help
+          young soldiers who reminded me of who I used to be.
+        </p>
+        <a href="https://www.linkedin.com/in/joedo29/" target="_blank" rel="noopener noreferrer" className="rx-more">
+          Connect with Joe on LinkedIn
+        </a>
+      </div>
 
-      {/* ══════════════════════════════════════
-          4. TIMELINE
-      ══════════════════════════════════════ */}
-      <section className="about-timeline-section">
+      {/* Timeline */}
+      <section className="about-timeline-section px-timeline">
         <div className="container">
-          <div className="section-tag">The Journey</div>
-          <h2 className="section-title">Every Chapter<br />Prepared Me for This</h2>
+          <header className="hx-head">
+            <p className="rx-eyebrow">The Journey</p>
+            <h2 className="hx-title">Every chapter prepared me for this.</h2>
+          </header>
           <Timeline items={timeline} theme="light" />
         </div>
       </section>
 
-      {/* ══════════════════════════════════════
-          5. WHAT SHAPED ME
-      ══════════════════════════════════════ */}
-      <section className="shaped-section">
-        <div className="container">
-          <div className="section-tag gold">The Foundation</div>
-          <h2 className="section-title white">What Every Career<br />Taught Me</h2>
-          <RevealGroup className="shaped-grid">
-            {shaped.map(s => (
-              <div key={s.title} className="shaped-card">
-                <div className="shaped-icon">{s.icon}</div>
-                <div className="shaped-title">{s.title}</div>
-                <p className="shaped-body">{s.body}</p>
-              </div>
+      <RevealGroup className="rx-stack">
+        {/* What shaped me */}
+        <header className="hx-head rx-wide">
+          <p className="rx-eyebrow">The Foundation</p>
+          <h2 className="hx-title">What every career taught me.</h2>
+        </header>
+        <div className="px-grid3 rx-wide">
+          {shaped.map((s, i) => (
+            <section key={s.title} className={`px-card ${i === 1 ? 'px-card-dark' : ''}`}>
+              <span className="px-emoji" aria-hidden="true">{s.icon}</span>
+              <h3>{s.title}</h3>
+              <p>{s.body}</p>
+            </section>
+          ))}
+        </div>
+
+        {/* Why I built S2M */}
+        <header className="hx-head rx-wide">
+          <p className="rx-eyebrow">My Mission</p>
+          <h2 className="hx-title">Why I built Soldier to Millionaire.</h2>
+        </header>
+        <section className="rx-tile rx-cream px-why">
+          <div className="px-why-body">
+            <p>
+              Everything I have done led me here. I am turning 39 in 2026 — almost
+              twice the age of many soldiers I meet. I have already made the financial
+              mistakes. I have already learned the hard lessons, built wealth, paid off
+              a home, invested consistently, and created systems that actually work.
+            </p>
+            <p>
+              I realized I have experience that many young soldiers have not had yet.
+              And I have a responsibility to share it — not as a financial advisor, but
+              as a battle buddy who has already walked the path.
+            </p>
+            <p><strong>This site exists because I wish someone had done this for me at 20.</strong></p>
+          </div>
+        </section>
+        <section className="rx-tile rx-dark px-why">
+          <p className="rx-kicker">The Advantage I Had at 38</p>
+          <h3 className="px-why-title">Every mistake becomes a lesson. Every lesson becomes your shortcut.</h3>
+          <ul className="hx-checks px-checks-tight">
+            {whyStats.map((w, i) => (
+              <li key={w} style={{ ['--i' as string]: i }}>
+                <span className="hx-check" aria-hidden="true">✓</span>
+                <span className="hx-check-text">{w}</span>
+              </li>
             ))}
-          </RevealGroup>
-        </div>
-      </section>
+          </ul>
+        </section>
 
-      {/* ══════════════════════════════════════
-          6. WHY I BUILT S2M
-      ══════════════════════════════════════ */}
-      <section className="why-section">
-        <div className="why-inner container">
-          <div>
-            <div className="section-tag">My Mission</div>
-            <h2 className="section-title">Why I Built<br />Soldier to Millionaire</h2>
-            <div className="why-body">
-              <p>
-                Everything I have done led me here. I am turning 39 in 2026 — almost
-                twice the age of many soldiers I meet. I have already made the financial
-                mistakes. I have already learned the hard lessons, built wealth, paid off
-                a home, invested consistently, and created systems that actually work.
-              </p>
-              <p>
-                I realized I have experience that many young soldiers have not had yet.
-                And I have a responsibility to share it — not as a financial advisor, but
-                as a battle buddy who has already walked the path.
-              </p>
-              <p>
-                <strong>This site exists because I wish someone had done this for me at 20.</strong>
-              </p>
-            </div>
-          </div>
-          <div className="why-callout">
-            <div className="why-callout-tag">The Advantage I Had at 38</div>
-            <div className="why-callout-title">Every mistake becomes a lesson. Every lesson becomes your shortcut.</div>
-            <div className="why-stat-row">
-              {whyStats.map(s => (
-                <div key={s} className="why-stat">
-                  <div className="why-stat-dot" />
-                  <span className="why-stat-text">{s}</span>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ══════════════════════════════════════
-          7. BATTLE BUDDY PROMISE
-      ══════════════════════════════════════ */}
-      <section className="promise-section">
-        <div className="promise-inner">
-          <div className="promise-badge">★&nbsp; The Promise</div>
-          <h2 className="promise-headline">
-            I&apos;m Not Here to Sell You a Dream.<br />
-            I&apos;m Here to Share the System I Actually Used.
-          </h2>
-          <p className="promise-body">
+        {/* Promise */}
+        <section className="rx-tile rx-army rx-wide px-promise">
+          <p className="rx-kicker">The Promise</p>
+          <h2>I&apos;m not here to sell you a dream. I&apos;m here to share the system I actually used.</h2>
+          <p className="px-promise-body">
             I am not someone repeating what I heard online. I am sharing what I personally
             did — the exact moves that took me from $20 in Hawaii to $750,000 in net worth.
             No fluff. No theory. Just a system that works when you have the discipline to
             follow it.
           </p>
-          <div className="system-pills">
-            {systemPills.map(p => (
-              <span key={p} className="system-pill">{p}</span>
-            ))}
+          <div className="px-pills">
+            {systemPills.map((p, i) => <span key={p} style={{ ['--i' as string]: i }}>{p}</span>)}
           </div>
-          <Link href="/strategy" className="btn btn-gold btn-lg">
-            Get the 5-Step System →
-          </Link>
-        </div>
-      </section>
+          <div className="rx-links"><Link href="/strategy" className="rx-pill rx-pill-gold">Get the 5-step system</Link></div>
+        </section>
 
-      {/* ══════════════════════════════════════
-          8. FAMILY & FREEDOM
-      ══════════════════════════════════════ */}
-      <section className="family-section">
-        <div className="family-inner container">
-          <div className="family-quote-block">
-            <span className="family-quote-mark">&ldquo;</span>
-            <p className="family-quote">
-              Truc&apos;s smile. Summer&apos;s laugh. That&apos;s what financial
-              freedom actually looks like.
-            </p>
-          </div>
-          <div>
-            <div className="section-tag">Family &amp; Freedom</div>
-            <h2 className="section-title" style={{ marginBottom: 20 }}>The Real Reason<br />Behind All of It</h2>
-            <RevealGroup className="family-pillars">
-              {familyPillars.map(p => (
-                <div key={p.title} className="fp-card">
-                  <div className="fp-icon">{p.icon}</div>
-                  <div className="fp-title">{p.title}</div>
-                  <p className="fp-body">{p.body}</p>
-                </div>
-              ))}
-            </RevealGroup>
-          </div>
-        </div>
-      </section>
+        {/* Family */}
+        <section className="hx-quote rx-wide px-family-quote">
+          <p className="rx-eyebrow">Family &amp; Freedom</p>
+          <blockquote>
+            &ldquo;Truc&apos;s smile. Summer&apos;s laugh. That&apos;s what financial
+            freedom actually looks like.&rdquo;
+          </blockquote>
+          <h2 className="px-sub-title">The real reason behind all of it.</h2>
+        </section>
+        {familyPillars.map((p, i) => (
+          <section key={p.title} className={`rx-tile hx-pillar ${i === 0 || i === 3 ? 'rx-dark' : 'rx-cream'}`}>
+            <span className="px-emoji px-emoji-lg" aria-hidden="true">{p.icon}</span>
+            <h3>{p.title}</h3>
+            <p>{p.body}</p>
+          </section>
+        ))}
+      </RevealGroup>
 
-      {/* ══════════════════════════════════════
-          9. FINAL CTA
-      ══════════════════════════════════════ */}
-      <section className="about-cta-section">
-        <div className="about-cta-icon">🗓️</div>
-        <h2 className="about-cta-headline">
-          Your Mission<br /><em>Starts Here.</em>
-        </h2>
-        <p className="about-cta-body">
-          You do not need to be rich to start. You need a system, discipline, and someone
-          willing to show you the path. I have already walked it. Let me show you the way.
-        </p>
-        <Link href="/book" className="btn btn-gold btn-lg">Book a Free Session</Link>
-        <p className="about-cta-sub">Free, and built around your rank, pay, and orders.</p>
-      </section>
-
+      {/* Final CTA */}
+      <div className="hx-book-wrap">
+        <section className="rx-tile rx-dark hx-book">
+          <h2>Your mission<br />starts here.</h2>
+          <p>
+            You do not need to be rich to start. You need a system, discipline, and someone
+            willing to show you the path. I have already walked it. Let me show you the way.
+          </p>
+          <div className="rx-links"><Link href="/book" className="rx-pill rx-pill-gold hx-book-btn">Book a free session</Link></div>
+          <p className="hx-book-small">Free, and built around your rank, pay, and orders.</p>
+        </section>
+      </div>
     </main>
   )
 }
