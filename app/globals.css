@@ -5941,3 +5941,62 @@ a.rx-tile:hover, .rx-tile:has(.rx-pill:hover) { transform: scale(1.012); box-sha
 .bx .post-card p { font-size: 15px; line-height: 1.5; }
 .bx .post-card time { font-size: 13px; }
 @media (prefers-reduced-motion: reduce) { .bx .post-card, .bx .post-card img, .bx-featured, .bx-featured img { transition: none !important; } }
+
+/* ══════════════════════════════════════
+   HOME — same tile system as Resources/Tools/Blog (.rx-*). The dog-tag hero
+   keeps its dark stage; type switches to the tight DM Sans headline.
+══════════════════════════════════════ */
+.hx .hero-headline { font-family: 'DM Sans', -apple-system, sans-serif; font-weight: 700; letter-spacing: -0.045em; line-height: 0.95; text-transform: none; }
+.hx .hero-badge { border-radius: 999px; }
+.hx .hero-cta .btn { border-radius: 999px; }
+
+.hx-head { text-align: center; max-width: 820px; margin: 0 auto; padding: 0 20px 28px; }
+.hx-title { font-size: clamp(38px, 6.4vw, 64px); font-weight: 700; line-height: 1.04; color: var(--dark); }
+.hx-head .rx-lead { margin-top: 12px; }
+.rx-stack > .hx-head { padding-top: 48px; padding-bottom: 12px; }
+
+.hx-quote { max-width: 980px; margin: 0 auto; padding: 96px 24px 40px; text-align: center; }
+.hx-quote blockquote { font-family: 'DM Sans', -apple-system, sans-serif; font-size: clamp(26px, 4vw, 44px); font-weight: 700; letter-spacing: -0.025em; line-height: 1.18; color: var(--dark); }
+.hx-quote blockquote span { color: transparent; background: linear-gradient(180deg, var(--gold-light), var(--gold)); -webkit-background-clip: text; background-clip: text; }
+.hx-attr { margin-top: 20px; font-size: 16px; color: var(--muted); }
+
+.hx .hx-journey { padding-top: 72px; padding-bottom: 24px; }
+
+.hx-pillar { min-height: 300px; justify-content: center; padding: 40px 28px; }
+.hx-num { font-family: 'Bebas Neue', Impact, sans-serif; font-size: 88px; line-height: 0.9; color: transparent; background: linear-gradient(180deg, var(--gold-light), var(--gold)); -webkit-background-clip: text; background-clip: text; }
+.hx-pillar h3 { font-size: clamp(28px, 3.4vw, 38px); font-weight: 700; letter-spacing: -0.03em; margin-top: 10px; }
+.hx-pillar p { font-size: 18px; line-height: 1.4; margin-top: 8px; max-width: 340px; }
+.hx-pillar.rx-dark p { color: rgba(255,255,255,0.72); }
+.hx-pillar.rx-cream p { color: var(--text-light); }
+[data-rv='in'] .hx-num, [data-rv='now'] .hx-num { animation: rx-pop 0.7s 0.15s cubic-bezier(0.3, 1.5, 0.5, 1) both; display: inline-block; }
+
+.hx-benefits { min-height: 0; padding-bottom: 48px; }
+.hx-checks { list-style: none; display: grid; gap: 10px; width: min(100%, 560px); margin-top: 36px; text-align: left; }
+.hx-checks li { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 16px; background: rgba(255,255,255,0.1); font-weight: 600; }
+.hx-check { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--gold); color: var(--dark); font-size: 14px; flex: none; }
+.hx-check-text { flex: 1; }
+.hx-check-tag { font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px; background: rgba(255,255,255,0.14); color: var(--gold-light); white-space: nowrap; }
+[data-rv] .hx-checks li { animation: rx-slide 0.55s calc(0.3s + var(--i) * 0.12s) var(--ease) both; }
+[data-rv] .hx-check { animation: rx-pop 0.45s calc(0.55s + var(--i) * 0.12s) cubic-bezier(0.3, 1.6, 0.5, 1) both; }
+
+.hx-section { max-width: 1200px; margin: 0 auto; padding: 24px 14px 72px; }
+@media (min-width: 820px) { .hx-section { padding: 24px 24px 96px; } }
+.hx-section .blog-editor-byline { justify-content: center; margin-top: 14px; }
+.hx-all { text-align: center; margin-top: 26px; }
+
+.hx-stories { display: flex; gap: 18px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding: 4px 2px 10px; }
+.hx-stories::-webkit-scrollbar { display: none; }
+.hx-story { flex: 0 0 min(86%, 380px); scroll-snap-align: start; display: flex; flex-direction: column; gap: 18px; padding: 32px 28px; border-radius: var(--rx-r); background: var(--bg-2); transition: transform 0.45s var(--ease), box-shadow 0.45s var(--ease), background 0.3s; }
+.hx-story:hover { transform: translateY(-6px); background: #fff; box-shadow: 0 26px 46px -30px rgba(26,31,20,0.55); }
+.hx-story blockquote { font-size: 17px; line-height: 1.55; color: var(--text); flex: 1; display: -webkit-box; -webkit-line-clamp: 9; -webkit-box-orient: vertical; overflow: hidden; }
+.hx-story .ht-action-chip { border-radius: 999px; }
+@media (min-width: 1060px) { .hx-stories { display: grid; grid-template-columns: repeat(3, 1fr); overflow: visible; } }
+
+.hx-book-wrap { max-width: 1200px; margin: 0 auto; padding: 72px 14px 96px; }
+@media (min-width: 820px) { .hx-book-wrap { padding: 96px 24px 110px; } }
+.hx-book { min-height: 0; padding: 72px 28px; background: radial-gradient(ellipse at 50% 120%, rgba(201,168,76,0.28), transparent 60%), var(--dark); }
+.hx-book h2 { font-size: clamp(36px, 5.6vw, 60px); }
+.hx-book > p:not(.hx-book-small) { color: rgba(255,255,255,0.72); max-width: 560px; }
+.hx-book-btn { padding: 15px 30px; font-size: 17px; }
+.hx-book-small { font-size: 14px !important; color: rgba(255,255,255,0.45); margin-top: 16px !important; }
+@media (prefers-reduced-motion: reduce) { .hx-story { transition: none; } }

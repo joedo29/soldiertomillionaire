@@ -7,6 +7,7 @@ import EmailCapture from '@/components/EmailCapture'
 import SwingTag from '@/components/SwingTag'
 import Timeline, { type TimelineItem } from '@/components/Timeline'
 import RevealGroup from '@/components/RevealGroup'
+import PostCard from '@/components/PostCard'
 
 export const revalidate = 3600
 
@@ -125,7 +126,7 @@ export default async function HomePage() {
   const testimonials: Testimonial[] = await client.fetch(allTestimonialsQuery).catch(() => [])
 
   return (
-    <main>
+    <main className="rx hx">
       {/* ── Hero ── */}
       <section className="hero" aria-label="Hero">
         <div className="hero-grid">
@@ -164,184 +165,140 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* ── Story strip ── */}
-      <div className="story-strip">
-        <div className="section-tag gold">The Turning Point</div>
-        <blockquote className="strip-quote">
-          &ldquo;At 30, I was working 3 jobs and still broke. At 38, I hit $750K.
+      {/* ── Turning point ── */}
+      <section className="hx-quote" aria-label="The turning point">
+        <p className="rx-eyebrow">The Turning Point</p>
+        <blockquote>
+          &ldquo;At 30, I was working 3 jobs and still broke. At 38, I hit <span>$750K</span>.
           The military gave me the discipline. This site gives you the roadmap.&rdquo;
         </blockquote>
-        <p className="strip-attr">— Joe Do, US Army &amp; Founder</p>
-      </div>
+        <p className="hx-attr">Joe Do, US Army &amp; Founder</p>
+      </section>
 
       {/* ── Journey ── */}
-      <section className="journey-section" aria-label="My journey">
-        <div className="section-tag">The Journey</div>
-        <h2 className="section-title">From Zero<br />to $750,000</h2>
-        <p className="section-sub">Real milestones. Real numbers. No shortcuts — just a proven system.</p>
+      <section className="journey-section hx-journey" aria-label="My journey">
+        <header className="hx-head">
+          <p className="rx-eyebrow">The Journey</p>
+          <h2 className="hx-title">From zero to $750,000.</h2>
+          <p className="rx-lead">Real milestones and real numbers, year by year.</p>
+        </header>
         <Timeline items={journey} theme="light" />
       </section>
 
-      {/* ── 4 Pillars ── */}
-      <section className="pillars-section" aria-label="4 Pillars of a fulfilled life">
-        <div className="section-tag gold">The Framework</div>
-        <h2 className="section-title white">4 Pillars of<br />a Fulfilled Life</h2>
-        <p className="section-sub muted">Wealth is just one piece. Here&apos;s the full mission.</p>
-        <RevealGroup className="pillar-grid">
-          {pillars.map(p => (
-            <div key={p.num} className="pillar">
-              <div className="pillar-num">{p.num}</div>
-              <div className="pillar-name">{p.name}</div>
-              <p className="pillar-desc">{p.desc}</p>
-            </div>
-          ))}
-        </RevealGroup>
-      </section>
+      <RevealGroup className="rx-stack">
+        {/* ── 4 Pillars ── */}
+        <header className="hx-head rx-wide">
+          <p className="rx-eyebrow">The Framework</p>
+          <h2 className="hx-title">4 pillars of a fulfilled life.</h2>
+          <p className="rx-lead">Wealth is just one piece. Here&apos;s the full mission.</p>
+        </header>
+        {pillars.map((p, i) => (
+          <section key={p.num} className={`rx-tile hx-pillar ${i === 0 || i === 3 ? 'rx-dark' : 'rx-cream'}`}>
+            <span className="hx-num">{p.num}</span>
+            <h3>{p.name}</h3>
+            <p>{p.desc}</p>
+          </section>
+        ))}
 
-      {/* ── Military benefits preview ── */}
-      <section className="benefits-section" aria-label="Military benefits">
-        <div className="section-tag">For Soldiers</div>
-        <h2 className="section-title">Military Benefits<br />You&apos;re Leaving on<br />the Table</h2>
-        <p className="section-sub">Most soldiers don&apos;t know about these. I didn&apos;t either — until I dug in.</p>
-        <RevealGroup className="benefit-list">
-          {benefits.map(b => (
-            <div key={b.text} className="b-item">
-              <div className="b-dot" />
-              <span className="b-text">{b.text}</span>
-              <span className="b-tag">{b.tag}</span>
-            </div>
-          ))}
-        </RevealGroup>
-        <div className="benefits-cta mt-4">
-          <Link href="/military-benefits">See all benefits →</Link>
-        </div>
-      </section>
-
-      {/* ── Blog preview ── */}
-      <section className="blog-preview-section" aria-label="Latest posts">
-        <div className="blog-preview-header">
-          <div>
-            <div className="section-tag">Latest Intel</div>
-            <h2 className="section-title">From the Field</h2>
-            <div className="blog-editor-byline">
-              <Image
-                src="/hero-image.png"
-                alt="Joe Do"
-                width={36}
-                height={36}
-                className="blog-editor-avatar"
-                style={{ objectFit: 'cover', objectPosition: 'center 15%' }}
-              />
-              <span>Dispatches from <strong>Joe Do</strong> · US Army</span>
-            </div>
+        {/* ── Military benefits ── */}
+        <section className="rx-tile rx-army rx-wide hx-benefits" aria-label="Military benefits">
+          <div className="rx-copy">
+            <p className="rx-kicker">For Soldiers</p>
+            <h2>Military benefits you&apos;re leaving on the table.</h2>
+            <p>Most soldiers don&apos;t know about these. I didn&apos;t either until I dug in.</p>
+            <div className="rx-links"><Link href="/military-benefits" className="rx-pill rx-pill-gold">See all benefits</Link></div>
           </div>
-          <Link href="/blog" className="btn btn-outline-dark">
-            Read All Posts →
-          </Link>
-        </div>
-        <div className="blog-scroll">
-          {posts.length > 0
-            ? posts.map(post => (
-                <Link
-                  key={post._id}
-                  href={`/blog/${post.slug.current}`}
-                  className="blog-card"
-                >
-                  <div className="blog-img">
-                    {post.mainImage ? (
-                      <Image
-                        src={urlFor(post.mainImage).width(440).height(220).url()}
-                        alt={post.title}
-                        width={440}
-                        height={220}
-                        style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-                      />
-                    ) : (
-                      <BlogImgFallback tag={post.tags?.[0]} title={post.title} />
-                    )}
-                  </div>
-                  <div className="blog-body">
-                    <div className="blog-cat">{post.tags?.[0] ?? 'Finance'}</div>
-                    <div className="blog-title">{post.title}</div>
-                    <div className="blog-meta">Joe Do</div>
-                  </div>
-                </Link>
-              ))
-            : placeholderPosts.map(p => (
-                <Link key={p.title} href="/blog" className="blog-card">
-                  <div className="blog-img">
-                    <BlogImgFallback tag={p.tag} title={p.title} />
-                  </div>
-                  <div className="blog-body">
-                    <div className="blog-cat">{p.tag}</div>
-                    <div className="blog-title">{p.title}</div>
-                    <div className="blog-meta">{p.meta}</div>
-                  </div>
-                </Link>
-              ))}
-        </div>
-      </section>
+          <ul className="hx-checks">
+            {benefits.map((b, i) => (
+              <li key={b.text} style={{ ['--i' as string]: i }}>
+                <span className="hx-check" aria-hidden="true">✓</span>
+                <span className="hx-check-text">{b.text}</span>
+                <span className="hx-check-tag">{b.tag}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      </RevealGroup>
 
-      {/* ── Soldier Stories ── */}
-      {testimonials.length > 0 && (
-        <section className="home-testimonials">
-          <div className="container">
-            <div className="ht-header">
-              <div>
-                <div className="section-tag">Soldier Stories</div>
-                <h2 className="section-title">Real Soldiers.<br />Real Results.</h2>
-              </div>
-              <Link href="/soldiers" className="btn btn-outline-dark">
-                Read All Stories →
+      {/* ── Latest posts ── */}
+      <section className="hx-section bx" aria-label="Latest posts">
+        <header className="hx-head">
+          <p className="rx-eyebrow">Latest Intel</p>
+          <h2 className="hx-title">From the field.</h2>
+          <div className="blog-editor-byline">
+            <Image
+              src="/hero-image.png"
+              alt="Joe Do"
+              width={36}
+              height={36}
+              className="blog-editor-avatar"
+              style={{ objectFit: 'cover', objectPosition: 'center 15%' }}
+            />
+            <span>Dispatches from <strong>Joe Do</strong> · US Army</span>
+          </div>
+        </header>
+        {posts.length > 0 ? (
+          <RevealGroup className="posts-grid">
+            {posts.map(post => <PostCard key={post._id} post={post} />)}
+          </RevealGroup>
+        ) : (
+          <RevealGroup className="posts-grid">
+            {placeholderPosts.map(p => (
+              <Link key={p.title} href="/blog" className="post-card">
+                <div className="post-card-img"><BlogImgFallback tag={p.tag} title={p.title} /></div>
+                <div className="post-card-body"><h2>{p.title}</h2><time>{p.meta}</time></div>
               </Link>
-            </div>
-            <div className="ht-scroll-wrap">
-              <div className="ht-scroll">
-                {testimonials.slice(0, 3).map(t => (
-                  <div key={t._id} className="ht-card">
-                    <div className="ht-quote">&ldquo;{t.advice}&rdquo;</div>
-                    <div className="ht-actions">
-                      {extractActions(t.breakthrough).map(a => (
-                        <span key={a} className="ht-action-chip">{a}</span>
-                      ))}
-                    </div>
-                    <div className="ht-soldier">
-                      <div className="ht-avatar">{t.name.charAt(0)}</div>
-                      <div>
-                        <div className="ht-soldier-name">{t.name}</div>
-                        <div className="ht-soldier-branch">{t.branch}</div>
-                      </div>
-                    </div>
+            ))}
+          </RevealGroup>
+        )}
+        <p className="hx-all"><Link href="/blog" className="rx-more">Read all posts</Link></p>
+      </section>
+
+      {/* ── Soldier stories ── */}
+      {testimonials.length > 0 && (
+        <section className="hx-section" aria-label="Soldier stories">
+          <header className="hx-head">
+            <p className="rx-eyebrow">Soldier Stories</p>
+            <h2 className="hx-title">Real soldiers. Real results.</h2>
+          </header>
+          <div className="hx-stories">
+            {testimonials.slice(0, 3).map(t => (
+              <figure key={t._id} className="hx-story">
+                <blockquote>&ldquo;{t.advice}&rdquo;</blockquote>
+                <div className="ht-actions">
+                  {extractActions(t.breakthrough).map(a => (
+                    <span key={a} className="ht-action-chip">{a}</span>
+                  ))}
+                </div>
+                <figcaption className="ht-soldier">
+                  <div className="ht-avatar">{t.name.charAt(0)}</div>
+                  <div>
+                    <div className="ht-soldier-name">{t.name}</div>
+                    <div className="ht-soldier-branch">{t.branch}</div>
                   </div>
-                ))}
-              </div>
-              {/* Swipe hint — visible on mobile only */}
-              <div className="ht-swipe-hint" aria-hidden="true">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="15 18 9 12 15 6"/></svg>
-                Swipe to see more
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="9 18 15 12 9 6"/></svg>
-              </div>
-            </div>
+                </figcaption>
+              </figure>
+            ))}
           </div>
+          <p className="hx-all"><Link href="/soldiers" className="rx-more">Read all stories</Link></p>
         </section>
       )}
 
       {/* ── Email Capture ── */}
       <EmailCapture />
 
-      {/* ── Booking CTA ── */}
-      <section className="booking-section" aria-label="Book a session">
-        <div className="booking-icon">🗓️</div>
-        <h2 className="booking-title">Let&apos;s Talk.<br />Your Mission Starts Here.</h2>
-        <p className="booking-sub">
-          Book a free 30-minute strategy session. I&apos;ll help you build your personal
-          financial freedom plan — tailored to your military situation.
-        </p>
-        <Link href="/book" className="btn btn-gold btn-full btn-lg">
-          Book a Free Session
-        </Link>
-        <p className="booking-small">Free, and nothing is for sale.</p>
-      </section>
+      {/* ── Booking ── */}
+      <div className="hx-book-wrap">
+        <section className="rx-tile rx-dark hx-book" aria-label="Book a session">
+          <h2>Let&apos;s talk.<br />Your mission starts here.</h2>
+          <p>
+            Book a free 30-minute strategy session. I&apos;ll help you build your personal
+            financial freedom plan, tailored to your military situation.
+          </p>
+          <div className="rx-links"><Link href="/book" className="rx-pill rx-pill-gold hx-book-btn">Book a free session</Link></div>
+          <p className="hx-book-small">Free, and nothing is for sale.</p>
+        </section>
+      </div>
     </main>
   )
 }
