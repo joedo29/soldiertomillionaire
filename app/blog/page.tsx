@@ -17,14 +17,14 @@ export default async function BlogPage() {
   const posts: Post[] = await client.fetch(allPostsQuery).catch(() => [])
 
   return (
-    <main>
-      <div className="page-hero">
-        <div className="section-tag gold">Latest Intel</div>
-        <h1>From<br />the Field</h1>
-        <p>No fluff. No ads. Just what actually works — written from a soldier&apos;s foxhole.</p>
-      </div>
+    <main className="rx bx">
+      <header className="rx-hero">
+        <p className="rx-eyebrow">Latest Intel</p>
+        <h1 className="rx-title">From the field.</h1>
+        <p className="rx-lead">Practical posts on military pay, the TSP, investing and benefits, written by a soldier who uses them.</p>
+      </header>
 
-      <section className="blog-page">
+      <section className="bx-body">
         {posts.length === 0 ? (
           <div className="empty">
             <div className="empty-icon">✍️</div>

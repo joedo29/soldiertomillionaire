@@ -1,7 +1,11 @@
 'use client'
 
 import { useMemo, useState } from 'react'
+import Link from 'next/link'
+import Image from 'next/image'
 import PostCard from '@/components/PostCard'
+import RevealGroup from '@/components/RevealGroup'
+import { urlFor } from '@/lib/sanity'
 import type { Post } from '@/lib/types'
 
 const VISIBLE_TAGS = 8
@@ -39,6 +43,10 @@ export default function BlogExplorer({ posts }: { posts: Post[] }) {
       return q.split(/\s+/).every(word => haystack.includes(word))
     })
   }, [posts, query, activeTag])
+
+  // The newest post gets a large tile while nothing is filtered.
+  const featured = !query.trim() && !activeTag ? filtered[0] : null
+  const rest = featured ? filtered.slice(1) : filtered
 
   return (
     <>
@@ -114,13 +122,42 @@ export default function BlogExplorer({ posts }: { posts: Post[] }) {
               {filtered.length} {filtered.length === 1 ? 'post' : 'posts'} found
             </p>
           )}
-          <div className="posts-grid">
-            {filtered.map(post => (
+          {featured && <Featured post={featured} />}
+          {/* Remount on every filter change so the reveal starts fresh for the new set of cards. */}
+          <RevealGroup key={`${activeTag ?? ''}|${query}`} className="posts-grid">
+            {rest.map(post => (
               <PostCard key={post._id} post={post} />
             ))}
-          </div>
+          </RevealGroup>
         </>
       )}
     </>
+  )
+}
+
+function Featured({ post }: { post: Post }) {
+  const date = post.publishedAt
+    ? new Date(post.publishedAt).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })
+    : null
+  return (
+    <Link href={`/blog/${post.slug.current}`} className="bx-featured">
+      <div className="bx-featured-img">
+        {post.mainImage ? (
+          <Image
+            src={urlFor(post.mainImage).width(1200).height(675).url()}
+            alt={post.mainImage.alt ?? post.title}
+            width={1200}
+            height={675}
+            priority
+          />
+        ) : null}
+      </div>
+      <div className="bx-featured-body">
+        <p className="rx-kicker">Newest post{post.tags?.[0] ? ` · ${post.tags[0]}` : ''}</p>
+        <h2>{post.title}</h2>
+        {post.excerpt && <p>{post.excerpt}</p>}
+        <span className="rx-more">Read the post{date ? ` · ${date}` : ''}</span>
+      </div>
+    </Link>
   )
 }
