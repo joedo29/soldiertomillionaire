@@ -1,5 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import Image from 'next/image'
+import { findBook } from '@/lib/books'
 import EmailCapture from '@/components/EmailCapture'
 import RevealGroup from '@/components/RevealGroup'
 import CountUp from '@/components/CountUp'
@@ -34,13 +36,14 @@ const jump = [
 ]
 
 const topics = ['TSP', 'Roth IRA', 'VA Loan', 'Budgeting', 'Index Funds', 'BAH', 'Debt', 'Retirement', 'Real Estate', 'Mindset']
-const spines = [
-  { t: 'The Intelligent Investor', c: '#2D4A1E' },
-  { t: 'The Simple Path to Wealth', c: '#C9A84C' },
-  { t: 'Atomic Habits', c: '#1A1F14' },
-  { t: "Man's Search for Meaning", c: '#6B7565' },
-  { t: 'Naked Statistics', c: '#3D6429' },
-]
+// Five covers fanned on the Books tile, back to front: x offset (px), tilt (deg), depth.
+const covers = [
+  { t: 'Naked Statistics', x: -150, r: -14, z: 1 },
+  { t: "Man's Search for Meaning", x: -78, r: -7, z: 2 },
+  { t: 'The Simple Path to Wealth', x: 78, r: 7, z: 2 },
+  { t: 'Atomic Habits', x: 150, r: 14, z: 1 },
+  { t: 'The Intelligent Investor', x: 0, r: 0, z: 3 },
+].map(b => ({ ...b, ...findBook(b.t) }))
 
 export default function ResourcesPage() {
   return (
@@ -175,8 +178,14 @@ export default function ResourcesPage() {
             <div className="rx-links"><Link href="/books" className="rx-pill">Browse the list</Link></div>
           </div>
           <div className="rx-books" aria-hidden="true">
-            {spines.map((b, i) => (
-              <span key={b.t} style={{ ['--c' as string]: b.c, ['--i' as string]: i }}>{b.t}</span>
+            {covers.map((b, i) => (
+              <span
+                key={b.t}
+                className="rx-cover"
+                style={{ ['--x' as string]: `${b.x}px`, ['--r' as string]: `${b.r}deg`, ['--i' as string]: i, zIndex: b.z }}
+              >
+                <Image src={b.image} alt="" width={180} height={272} sizes="180px" />
+              </span>
             ))}
           </div>
         </section>

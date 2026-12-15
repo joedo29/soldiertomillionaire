@@ -1,5 +1,8 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import Image from 'next/image'
+import RevealGroup from '@/components/RevealGroup'
+import { moneyBooks, mindsetBooks, findBook, type Book } from '@/lib/books'
 
 export const metadata: Metadata = {
   alternates: { canonical: 'https://www.soldiertomillionaire.com/books' },
@@ -9,165 +12,112 @@ export const metadata: Metadata = {
   keywords: ['best personal finance books', 'military finance reading list', 'The Intelligent Investor review', 'Atomic Habits investing', 'books for soldiers'],
 }
 
-const moneyBooks = [
-  {
-    title: 'The Intelligent Investor',
-    author: 'Benjamin Graham',
-    note: 'I read this at 30, sitting in my apartment after a three-job workday with $20 to my name. Graham\'s concept of the margin of safety didn\'t just teach me about stocks — it rewired how I think about every financial decision. This is the book that started everything.',
-    image: '/books/the-intelligent-investor.jpg',
-    link: 'https://amzn.to/4etxkLf',
-  },
-  {
-    title: 'The Simple Path to Wealth',
-    author: 'JL Collins',
-    note: 'JL Collins writes the way I wish someone had talked to me at 22. The case for index funds is simple, clear, and backed by decades of data. Everything I do with my TSP and S&P 500 investments is confirmed on these pages.',
-    image: '/books/the-simple-path-to-wealth.jpg',
-    link: 'https://amzn.to/4eoqrL1',
-  },
-  {
-    title: 'Naked Statistics',
-    author: 'Charles Wheelan',
-    note: 'Understanding how to read data changed how I evaluate investment returns and ignore financial noise. Wheelan makes probability genuinely fun — no math degree required. It\'s the reason I don\'t panic when the market drops.',
-    image: '/books/Naked-Statistics.jpg',
-    link: 'https://amzn.to/4ebScru',
-  },
-  {
-    title: 'The 7 Habits of Highly Effective People',
-    author: 'Stephen R. Covey',
-    note: 'Covey taught me that effectiveness starts with character, priorities, and personal responsibility. Money is only one part of life — if your habits, family, purpose, and discipline are broken, wealth will not fix you. This book helped me think about the kind of person I needed to become while building financial freedom.',
-    image: '/books/the-7-habbit-of-highly-effective-people.jpg',
-    link: 'https://amzn.to/4eIBiRh',
-  },
-]
+// Hero fan, left to right; the middle one sits in front.
+const HERO = ['Atomic Habits', 'The Simple Path to Wealth', 'The Lessons of History', 'The Intelligent Investor', "Man's Search for Meaning", 'Naked Statistics', 'The Art of Power']
 
-const mindsetBooks = [
-  {
-    title: 'The Lessons of History',
-    author: 'Will Durant',
-    note: 'If there is one book to read, it\'s this one. Will and Ariel Durant distill thousands of years of human civilization into 100 pages. I believe you cannot make good decisions without understanding history — read it in an afternoon, think about it for years.',
-    image: '/books/The-Lessons-of-History.jpg',
-    link: 'https://amzn.to/4vJo0tu',
-  },
-  {
-    title: 'The Art of Power',
-    author: 'Thich Nhat Hanh',
-    note: 'Thich Nhat Hanh\'s definition of power has nothing to do with money or rank. Money, wealth, power, and fame alone will not bring you peace and happiness. I came back from this book with a clearer sense of why I\'m building wealth in the first place.',
-    image: '/books/the-art-of-power.jpg',
-    link: 'https://amzn.to/4xstElx',
-  },
-  {
-    title: 'Man\'s Search for Meaning',
-    author: 'Viktor Frankl',
-    note: 'Viktor Frankl survived Nazi concentration camps and still found purpose. Every time I think my challenges are too hard, I come back to this book. If he could find meaning in that, a soldier can find a way through anything.',
-    image: '/books/mans-search-for-meaning.jpg',
-    link: 'https://amzn.to/4fLyQuq',
-  },
-  {
-    title: 'Atomic Habits',
-    author: 'James Clear',
-    note: 'My financial discipline didn\'t come from willpower — it came from systems. Clear\'s framework of tiny habits compounded over time is exactly how I saved 60% of my income and built $750K. This book explains my entire approach.',
-    image: '/books/atomic-habits.jpg',
-    link: 'https://amzn.to/3SalP3J',
-  },
-]
-
-function BookCard({ title, author, note, image, link }: {
-  title: string
-  author: string
-  note: string
-  image: string
-  link: string
-}) {
+function Cover({ book, size }: { book: Book; size: 'lg' | 'md' }) {
   return (
-    <div className="book-card">
-      <div className="book-cover">
-        <img
-          src={image}
-          alt={`${title} book cover`}
-          className="book-cover-img"
-          loading="lazy"
-        />
-      </div>
-      <div className="book-body">
-        <div className="book-title">{title}</div>
-        <div className="book-author">{author}</div>
-        <p className="book-note">{note}</p>
-        <a
-          href={link}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="book-btn"
-        >
-          View on Amazon →
-        </a>
-      </div>
-    </div>
+    <span className={`bk-cover bk-cover-${size}`}>
+      <Image
+        src={book.image}
+        alt={`${book.title} book cover`}
+        width={size === 'lg' ? 300 : 220}
+        height={size === 'lg' ? 450 : 330}
+        sizes={size === 'lg' ? '300px' : '220px'}
+      />
+    </span>
+  )
+}
+
+function AmazonPill({ book, gold }: { book: Book; gold?: boolean }) {
+  return (
+    <a href={book.link} target="_blank" rel="noopener noreferrer sponsored" className={`rx-pill${gold ? ' rx-pill-gold' : ''}`}>
+      View on Amazon
+    </a>
+  )
+}
+
+// One section: the first book gets a wide feature tile, the rest sit in a row of smaller tiles.
+function Shelf({ id, eyebrow, title, books, dark }: { id: string; eyebrow: string; title: string; books: Book[]; dark?: boolean }) {
+  const [lead, ...rest] = books
+  return (
+    <section id={id} className="bk-section">
+      <header className="hx-head">
+        <p className="rx-eyebrow">{eyebrow}</p>
+        <h2 className="hx-title">{title}</h2>
+      </header>
+      <RevealGroup className="bk-stack">
+        <article className={`bk-feature ${dark ? 'bk-dark' : 'bk-cream'}`}>
+          <div className="bk-feature-art"><Cover book={lead} size="lg" /></div>
+          <div className="bk-feature-copy">
+            <p className="rx-kicker">{lead.author}</p>
+            <h3>{lead.title}</h3>
+            <p>{lead.note}</p>
+            <div className="rx-links bk-links"><AmazonPill book={lead} gold={dark} /></div>
+          </div>
+        </article>
+        <div className="bk-row">
+          {rest.map(b => (
+            <article key={b.title} className="bk-card">
+              <div className="bk-card-art"><Cover book={b} size="md" /></div>
+              <h3>{b.title}</h3>
+              <p className="bk-author">{b.author}</p>
+              <p className="bk-note">{b.note}</p>
+              <a href={b.link} target="_blank" rel="noopener noreferrer sponsored" className="rx-more">View on Amazon</a>
+            </article>
+          ))}
+        </div>
+      </RevealGroup>
+    </section>
   )
 }
 
 export default function BooksPage() {
   return (
-    <main>
-      {/* ── Hero ── */}
-      <div className="page-hero">
-        <div className="section-tag gold">The Reading List</div>
-        <h1>Books That<br />Shaped My Journey</h1>
-        <p>From broke to $750K — these pages helped get me there.</p>
+    <main className="rx px bk">
+      <header className="rx-hero">
+        <p className="rx-eyebrow">The Reading List</p>
+        <h1 className="rx-title">Books that shaped my journey.</h1>
+        <p className="rx-lead">From broke to $750K — these pages helped get me there.</p>
+        <div className="bk-hero-fan" aria-hidden="true">
+          {HERO.map((t, i) => findBook(t)).map((b, i) => (
+            <span key={b.title} className="bk-fan" style={{ ['--i' as string]: i, ['--k' as string]: i - 3 }}>
+              <Image src={b.image} alt="" width={160} height={240} sizes="160px" loading="eager" />
+            </span>
+          ))}
+        </div>
+        <nav className="rx-links">
+          <a href="#money" className="rx-pill">Money &amp; wealth</a>
+          <a href="#mindset" className="rx-pill rx-pill-gold">Mindset &amp; life</a>
+        </nav>
+      </header>
+
+      <div className="px-prose bk-intro">
+        <p>
+          I didn&apos;t grow up reading. I grew up surviving. But at 30, broke and working three
+          jobs, I picked up <em>The Intelligent Investor</em> — and it completely rewired my brain.
+          Since then, books have been one of my most valuable tools. Every book on this list
+          either changed how I think about money, or reminded me why I&apos;m building it in the
+          first place. These aren&apos;t affiliate recommendations — they&apos;re the real ones.
+        </p>
       </div>
 
-      {/* ── Intro ── */}
-      <section style={{ padding: '40px 20px 8px' }}>
-        <div className="container-prose">
-          <p className="books-intro">
-            I didn&apos;t grow up reading. I grew up surviving. But at 30, broke and working three
-            jobs, I picked up <em>The Intelligent Investor</em> — and it completely rewired my brain.
-            Since then, books have been one of my most valuable tools. Every book on this list
-            either changed how I think about money, or reminded me why I&apos;m building it in the
-            first place. These aren&apos;t affiliate recommendations — they&apos;re the real ones.
+      <Shelf id="money" eyebrow="Money & Wealth" title="Build the foundation." books={moneyBooks} dark />
+      <Shelf id="mindset" eyebrow="Mindset & Life" title="Build the person." books={[mindsetBooks[0], ...mindsetBooks.slice(1)]} />
+
+      <p className="px-fine">As an Amazon Associate I earn from qualifying purchases. This costs you nothing extra.</p>
+
+      <div className="hx-book-wrap">
+        <section className="rx-tile rx-dark hx-book">
+          <h2>Want a plan built<br />around your numbers?</h2>
+          <p>
+            Books give you the knowledge. A session with me puts it into action.
+            Book a free 30 minutes and we&apos;ll build your financial roadmap together.
           </p>
-        </div>
-      </section>
-
-      {/* ── Money & Wealth ── */}
-      <section className="books-section">
-        <div className="container">
-          <div className="section-tag">Money &amp; Wealth</div>
-          <h2 className="section-title">Build the Foundation</h2>
-          <div className="books-grid books-grid-3">
-            {moneyBooks.map(b => <BookCard key={b.title} {...b} />)}
-          </div>
-        </div>
-      </section>
-
-      {/* ── Mindset & Life ── */}
-      <section className="books-section" style={{ background: 'var(--bg-2)' }}>
-        <div className="container">
-          <div className="section-tag">Mindset &amp; Life</div>
-          <h2 className="section-title">Build the Person</h2>
-          <div className="books-grid books-grid-4">
-            {mindsetBooks.map(b => <BookCard key={b.title} {...b} />)}
-          </div>
-        </div>
-      </section>
-
-      {/* ── Affiliate disclosure ── */}
-      <p className="books-disclosure">
-        As an Amazon Associate I earn from qualifying purchases. This costs you nothing extra.
-      </p>
-
-      {/* ── CTA ── */}
-      <section className="booking-section">
-        <div className="booking-icon">🗓️</div>
-        <h2 className="booking-title">Want a Plan Built<br />Around Your Numbers?</h2>
-        <p className="booking-sub">
-          Books give you the knowledge. A session with me puts it into action.
-          Book a free 30 minutes and we&apos;ll build your financial roadmap together.
-        </p>
-        <Link href="/book" className="btn btn-gold btn-full btn-lg">
-          Book a Free Session
-        </Link>
-        <p className="booking-small">Bring the book that stuck with you.</p>
-      </section>
+          <div className="rx-links"><Link href="/book" className="rx-pill rx-pill-gold hx-book-btn">Book a free session</Link></div>
+          <p className="hx-book-small">Bring the book that stuck with you.</p>
+        </section>
+      </div>
     </main>
   )
 }
