@@ -6215,3 +6215,62 @@ a.rx-tile:hover, .rx-tile:has(.rx-pill:hover) { transform: scale(1.012); box-sha
 [data-rv='in'] .bk-card { animation: rx-rise-sm 0.8s calc(var(--n, 0) * 100ms) var(--ease) backwards; }
 .bk-row .bk-card:nth-child(2) { --n: 1; } .bk-row .bk-card:nth-child(3) { --n: 2; }
 @media (prefers-reduced-motion: reduce) { .bk *, .bk *::after { animation: none !important; transition: none !important; } }
+
+/* ══════════════════════════════════════
+   FREE TOOL PAGES — Apple-style layer over each calculator's own styles.
+   Scoped to .tool-x (ToolShell and the Military Wealth Path page), so the
+   calculators keep their layout and logic; only surfaces, type and shape change.
+══════════════════════════════════════ */
+.tool-x { --rx-r: 28px; --ease: cubic-bezier(0.22, 1, 0.36, 1); overflow-x: clip; }
+.tool-x-hero { padding-bottom: 8px; }
+.tool-x-hero .rx-title { font-size: clamp(40px, 7.4vw, 76px); letter-spacing: -0.035em; }
+.tool-x-back { display: flex; justify-content: center; padding: 24px 20px 96px; }
+
+/* headings: one clean sans voice instead of serif/Bebas */
+.tool-x h2, .tool-x h3, .tool-x :is(.fcr-question legend, .fcr-steps-head, .tl-section-head) { font-family: inherit; font-weight: 700; letter-spacing: -0.025em; }
+.tool-x .section-tag { font-size: 14px; letter-spacing: 0; text-transform: none; font-weight: 600; }
+
+/* panels become soft cream tiles */
+.tool-x .mp-panel, .tool-x .mr-panel, .tool-x .mwp-panel, .tool-x .pp-panel, .tool-x .tl-panel, .tool-x .vr-panel { border: none; border-radius: var(--rx-r); background: var(--bg-2); padding: clamp(24px, 3vw, 36px); }
+.tool-x :is(.mp-panel, .mr-panel, .mwp-panel, .pp-panel, .tl-panel, .vr-panel) h2 { font-size: clamp(26px, 3vw, 32px); line-height: 1.1; }
+
+/* result cards, gates, disclaimers, charts */
+.tool-x .fcr-disclaimer, .tool-x .fcr-email, .tool-x .fcr-question, .tool-x .fcr-score-card, .tool-x .fcr-step, .tool-x .mp-breakdown, .tool-x .mp-chart, .tool-x .mp-excel, .tool-x .mp-excel-gate, .tool-x .mp-snapshot, .tool-x .mp-summary, .tool-x .mp-viz, .tool-x .mr-disclaimer, .tool-x .mr-excel, .tool-x .mr-excel-gate, .tool-x .mr-stat, .tool-x .mwp-chart, .tool-x .mwp-crosslink, .tool-x .mwp-milestone, .tool-x .mwp-proof, .tool-x .mwp-rec-card, .tool-x .mwp-report-preview, .tool-x .mwp-score-card, .tool-x .pp-award, .tool-x .pp-crosslink, .tool-x .pp-cutoff-result, .tool-x .pp-disclaimer, .tool-x .pp-email-gate, .tool-x .tl-baseline, .tool-x .tl-callout, .tool-x .tl-disclaimer, .tool-x .tl-email-gate, .tool-x .tl-option, .tool-x .tl-print-cta, .tool-x .tl-verdict, .tool-x .vr-breakdown, .tool-x .vr-callout, .tool-x .vr-disclaimer, .tool-x .vr-excel, .tool-x .vr-excel-gate, .tool-x .vr-stat { border-radius: 24px; }
+.tool-x .mp-table-wrap, .tool-x .mr-table-wrap, .tool-x .tl-table-wrap, .tool-x .vr-table-wrap { border-radius: 20px; }
+.tool-x .fcr-choice, .tool-x .fcr-email-error, .tool-x .mp-error, .tool-x .mr-error, .tool-x .mr-seg, .tool-x .mwp-note-warn, .tool-x .pp-badge, .tool-x .pp-error, .tool-x .pp-rank, .tool-x .pp-tab, .tool-x .tl-error, .tool-x .tl-forfeit, .tool-x .tl-option-badge, .tool-x .tl-segment, .tool-x .tl-warning, .tool-x .vr-cond-row, .tool-x .vr-error, .tool-x .vr-mini { border-radius: 14px; }
+
+/* inputs: larger, white, rounded, with a calm focus ring */
+:is(.tool-x .mp-field, .tool-x .mr-field, .tool-x .vr-field, .tool-x .pp-field, .tool-x .tl-field, .tool-x .mwp-field) :is(input[type="number"], input[type="text"], input[type="email"], input:not([type]), select),
+.tool-x :is(.fcr-email-form, .tl-email-row, .pp-email-row, .mp-excel-row, .mr-excel-row, .vr-excel-row) input {
+  border-radius: 14px; border: 1px solid rgba(26,31,20,0.12); background: #fff; padding: 13px 15px; font-size: 16px;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+:is(.tool-x .mp-field, .tool-x .mr-field, .tool-x .vr-field, .tool-x .pp-field, .tool-x .tl-field, .tool-x .mwp-field) :is(input, select):focus { border-color: var(--army); box-shadow: 0 0 0 4px var(--army-dim); }
+:is(.tool-x .mp-field, .tool-x .mr-field, .tool-x .vr-field, .tool-x .pp-field, .tool-x .tl-field, .tool-x .mwp-field) > span { font-size: 13px; letter-spacing: 0; }
+
+/* buttons: pills */
+.tool-x .btn { border-radius: 999px; }
+
+/* bottom booking band becomes the dark rounded tile used site-wide */
+.tool-x .booking-section {
+  max-width: 1172px; width: calc(100% - 28px); margin: 72px auto 0; padding: 72px 28px; border-radius: var(--rx-r);
+  background: radial-gradient(ellipse at 50% 120%, rgba(201,168,76,0.28), transparent 60%), var(--dark);
+}
+.tool-x .booking-icon { display: none; }
+.tool-x .booking-title { font-family: inherit; font-weight: 700; letter-spacing: -0.03em; font-size: clamp(32px, 5vw, 52px); line-height: 1.05; margin-bottom: 16px; }
+.tool-x .booking-sub { font-size: 17px; max-width: 540px; color: rgba(255,255,255,0.72); }
+.tool-x .booking-section .btn { width: auto; display: inline-flex; padding: 15px 30px; font-size: 17px; }
+.tool-x .booking-small { font-size: 14px; color: rgba(255,255,255,0.45); margin-top: 16px; }
+
+/* Military Wealth Path: its dark hero becomes a big rounded tile */
+.tool-x-mwp .mwp-hero { max-width: 1172px; width: calc(100% - 28px); margin: 14px auto 0; border-radius: var(--rx-r); padding: clamp(48px, 7vw, 88px) clamp(22px, 5vw, 64px);
+  background: radial-gradient(ellipse at 80% 100%, rgba(201,168,76,0.22), transparent 55%), var(--dark); }
+.tool-x-mwp .mwp-hero h1 { font-family: inherit; font-weight: 700; letter-spacing: -0.04em; line-height: 0.98; font-size: clamp(52px, 9vw, 96px); }
+.tool-x-mwp .mwp-hero p { font-family: inherit; font-style: normal; font-size: clamp(17px, 2vw, 21px); color: rgba(255,255,255,0.72); }
+.tool-x-mwp .mwp-proof { border-radius: 24px; }
+
+.tool-x .tool-crosslink { border-radius: 24px; }
+.tool-x .fcr-question { border: none; background: var(--bg-2); border-radius: 24px; padding: 26px clamp(18px, 3vw, 30px) 18px; margin-top: 14px; }
+.tool-x .fcr-question legend { font-size: 21px; letter-spacing: -0.02em; }
+.tool-x .fcr-choice { border-radius: 14px; border-color: transparent; transition: border-color 0.2s, box-shadow 0.2s, transform 0.2s; }
+.tool-x .fcr-choice:hover { border-color: rgba(26,31,20,0.18); transform: translateY(-1px); }

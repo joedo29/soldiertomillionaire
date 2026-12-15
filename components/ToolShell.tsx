@@ -10,20 +10,18 @@ interface ToolShellProps {
 
 export default function ToolShell({ tag, title, intro, children }: ToolShellProps) {
   return (
-    <main>
-      <div className="page-hero">
-        <div className="section-tag gold">{tag}</div>
-        <h1>{title}</h1>
-        <p>{intro}</p>
-      </div>
+    <main className="tool-x">
+      <header className="rx-hero tool-x-hero">
+        <p className="rx-eyebrow">{tag}</p>
+        <h1 className="rx-title">{title}</h1>
+        <p className="rx-lead">{intro}</p>
+      </header>
 
       {children}
 
-      <section className="tool-footer-nav">
-        <div className="container-prose">
-          <Link href="/tools">← All free tools</Link>
-        </div>
-      </section>
+      <nav className="tool-x-back">
+        <Link href="/tools" className="rx-pill">All free tools</Link>
+      </nav>
     </main>
   )
 }

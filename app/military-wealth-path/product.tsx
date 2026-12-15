@@ -132,7 +132,7 @@ Built with Soldier to Millionaire`
   }
 
   return (
-    <main>
+    <main className="tool-x tool-x-mwp">
       <section className="mwp-hero">
         <div className="container mwp-hero-grid">
           <div>
