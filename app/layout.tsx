@@ -25,7 +25,7 @@ export const metadata: Metadata = {
     url: 'https://www.soldiertomillionaire.com',
     siteName: 'Soldier to Millionaire',
     title: 'Soldier to Millionaire — Financial Freedom for Those Who Serve',
-    description: 'From $0 to $750K on an Army salary. I\'ll show you exactly how.',
+    description: 'From $0 to $750K. I\'ll show you exactly how.',
     images: [
       {
         url: '/og-image.png',

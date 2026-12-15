@@ -63,7 +63,7 @@ export default function EmailCapture() {
             Get the Free<br />5-Step Financial<br />Freedom Plan
           </h2>
           <p className="ec-sub">
-            The exact system I used to build $750K net worth on an Army salary.
+            The exact system I used to go from $0 to $750K net worth.
             Printable PDF — no strings, no upsells.
           </p>
 

@@ -36,8 +36,8 @@ const welcomeHtml = (unsubscribeUrl: string) => `
         </h1>
 
         <p style="margin:0 0 24px;font-size:15px;color:#4A4A3A;line-height:1.7;">
-          This is the exact system I used to go from $0 to $750,000 net worth on an Army salary —
-          in 7 years, while serving. Print the checklist on the last page and start with Step 1 today.
+          This is the exact system I used to go from $0 to $750,000 net worth —
+          in 7 years, from 2018 to 2025. Print the checklist on the last page and start with Step 1 today.
         </p>
 
         <!-- CTA Button -->

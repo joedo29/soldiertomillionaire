@@ -5,7 +5,7 @@ import RevealGroup from '@/components/RevealGroup'
 
 export const metadata: Metadata = {
   alternates: { canonical: 'https://www.soldiertomillionaire.com/strategy' },
-  title: 'The Strategy — How I Built $750K on an Army Salary',
+  title: 'The Strategy — How I Went From $0 to $750K',
   description:
     'The exact five-step financial freedom strategy I used: become debt free, save aggressively, max tax-advantaged accounts, invest in S&P 500, and pay off your home fast.',
   keywords: ['military financial strategy', 'TSP investing strategy', 'S&P 500 index fund investing', 'Roth IRA military', 'how to invest in the army', 'military debt free', 'pay off mortgage early'],
@@ -121,8 +121,8 @@ export default function StrategyPage() {
     <main className="rx px sx">
       <header className="rx-hero">
         <p className="rx-eyebrow">The Strategy</p>
-        <h1 className="rx-title">How I built $750K on an Army salary.</h1>
-        <p className="rx-lead">Five steps. No shortcuts. Repeatable by anyone in uniform.</p>
+        <h1 className="rx-title">How I went from $0 to $750K.</h1>
+        <p className="rx-lead">The five steps I followed from 2018 to 2025, and still follow today in uniform.</p>
         <nav className="sx-jump" aria-label="Jump to a step">
           {strategies.map(s => (
             <a key={s.num} href={`#step-${s.num}`}>

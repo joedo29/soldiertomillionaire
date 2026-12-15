@@ -53,7 +53,7 @@ export default async function LinksPage() {
         <div className="links-head">
           <div className="links-avatar">★</div>
           <h1>Soldier<span>2</span>Millionaire</h1>
-          <p>$0 → $869K on an Army salary. Battle buddy, not financial guru.</p>
+          <p>$0 → $869K. Now serving in the Army. Battle buddy, not financial guru.</p>
         </div>
 
         <div className="links-body">
