@@ -60,7 +60,7 @@ export default function ContactForm() {
   return (
     <form className="contact-form-card" onSubmit={handleSubmit} noValidate>
       <div className="section-tag">Send a Message</div>
-      <h2>What&apos;s On Your Mind?</h2>
+      <h2>What&apos;s on your mind?</h2>
       <p className="contact-form-sub">
         Ask about your TSP, your BAH, a blog topic you want covered, or just say hello.
       </p>
@@ -121,7 +121,7 @@ export default function ContactForm() {
       </label>
 
       <button className="btn btn-gold btn-full btn-lg" type="submit" disabled={status === 'loading'}>
-        {status === 'loading' ? 'Sending…' : 'Send Message →'}
+        {status === 'loading' ? 'Sending…' : 'Send message'}
       </button>
 
       {status === 'error' && <p className="contact-error">{errMsg}</p>}

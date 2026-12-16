@@ -6305,3 +6305,66 @@ a.rx-tile:hover, .rx-tile:has(.rx-pill:hover) { transform: scale(1.012); box-sha
 [data-rv='in'] .so-col, [data-rv='now'] .so-col { animation: rx-rise-sm 0.8s calc(0.15s + var(--c, 0) * 0.12s) var(--ease) backwards; }
 .so-col:nth-child(2) { --c: 1; } .so-col:nth-child(3) { --c: 2; }
 @media (prefers-reduced-motion: reduce) { .so *, .so *::after { animation: none !important; } }
+
+/* ══════════════════════════════════════
+   CONTACT — form as a big cream tile, dark and cream tiles beside it
+══════════════════════════════════════ */
+.cx-grid { display: grid; gap: 14px; max-width: 1200px; margin: 0 auto; padding: 20px 14px 96px; align-items: start; }
+@media (min-width: 900px) { .cx-grid { grid-template-columns: 1.35fr 1fr; gap: 18px; padding-top: 28px; } }
+.cx .contact-form-card { border: none; border-radius: var(--rx-r); background: var(--bg-2); padding: clamp(28px, 4vw, 48px); box-shadow: none; }
+.cx .contact-form-card .section-tag { font-size: 14px; letter-spacing: 0; text-transform: none; color: var(--army-light); }
+.cx .contact-form-card h2 { font-family: inherit; font-weight: 700; letter-spacing: -0.03em; font-size: clamp(30px, 3.6vw, 40px); line-height: 1.08; }
+.cx .contact-form-sub { font-size: 16px; }
+.cx .contact-field span { font-size: 13px; letter-spacing: 0; text-transform: none; }
+.cx .contact-field :is(input, select, textarea) { border-radius: 14px; border: 1px solid rgba(26,31,20,0.12); background: #fff; padding: 14px 16px; font-size: 16px; transition: border-color 0.2s, box-shadow 0.2s; }
+.cx .contact-field :is(input, select, textarea):focus { border-color: var(--army); box-shadow: 0 0 0 4px var(--army-dim); }
+.cx .contact-form-card .btn { border-radius: 999px; }
+.cx .contact-success { border-radius: 20px; }
+.cx-side { display: grid; gap: 14px; }
+@media (min-width: 900px) { .cx-side { gap: 18px; position: sticky; top: 90px; } }
+.cx-card { border-radius: var(--rx-r); padding: clamp(28px, 3.4vw, 40px); }
+.cx-card h2 { font-size: clamp(26px, 3vw, 32px); font-weight: 700; letter-spacing: -0.03em; line-height: 1.1; margin: 4px 0 12px; }
+.cx-card > p:not(.rx-kicker) { font-size: 16px; line-height: 1.6; margin-bottom: 22px; }
+.cx-dark { background: radial-gradient(ellipse at 100% 0%, rgba(201,168,76,0.25), transparent 55%), var(--dark); color: #fff; }
+.cx-dark > p:not(.rx-kicker) { color: rgba(255,255,255,0.72); }
+.cx-cream { background: var(--bg-2); color: var(--dark); }
+.cx-cream > p:not(.rx-kicker) { color: var(--text-light); }
+.cx-socials { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+.cx-social { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 16px; background: #fff; color: var(--dark); font-size: 14px; font-weight: 600; transition: transform 0.25s var(--ease, ease), box-shadow 0.25s; }
+.cx-social:hover { transform: translateY(-2px); box-shadow: 0 12px 26px -16px rgba(26,31,20,0.55); }
+.cx-social svg { flex: none; color: var(--army); }
+
+/* ══════════════════════════════════════
+   MILITARY WEALTH PATH — sections below the hero as tiles
+══════════════════════════════════════ */
+.tool-x-mwp .mwp-tool, .tool-x-mwp .mwp-recs { background: #fff; padding: 18px 14px 0; }
+.tool-x-mwp .mwp-tool-grid, .tool-x-mwp .mwp-recs > .container, .tool-x-mwp .mwp-report-grid { max-width: 1172px; margin: 0 auto; }
+.tool-x-mwp .mwp-tool-grid { gap: 14px; }
+@media (min-width: 900px) { .tool-x-mwp .mwp-tool-grid { gap: 18px; } }
+.tool-x-mwp .mwp-panel, .tool-x-mwp .mwp-results { border: none; border-radius: var(--rx-r); padding: clamp(24px, 3.4vw, 40px); }
+.tool-x-mwp .mwp-panel { background: var(--bg-2); }
+.tool-x-mwp .mwp-results { background: var(--bg-2); }
+.tool-x-mwp :is(.mwp-panel, .mwp-recs, .mwp-report) h2 { font-family: inherit; font-weight: 700; letter-spacing: -0.035em; font-size: clamp(32px, 4.4vw, 52px); line-height: 1.04; }
+.tool-x-mwp .mwp-field span { font-size: 13px; letter-spacing: 0; text-transform: none; color: var(--text-light); }
+.tool-x-mwp .mwp-field input { border-radius: 16px; border: 1px solid rgba(26,31,20,0.1); background: #fff; font-size: 22px; padding: 14px 16px; transition: border-color 0.2s, box-shadow 0.2s; }
+.tool-x-mwp .mwp-field input:focus { border-color: var(--army); box-shadow: 0 0 0 4px var(--army-dim); }
+.tool-x-mwp .mwp-milestone { border: none; border-radius: 20px; background: #fff; padding: 18px; }
+.tool-x-mwp .mwp-chart { border-radius: 20px; background: #fff; border: none; }
+.tool-x-mwp .mwp-recs { padding-top: 96px; }
+.tool-x-mwp .mwp-section-head { margin-bottom: 26px; }
+.tool-x-mwp .mwp-rec-grid { gap: 14px; }
+.tool-x-mwp .mwp-rec-card { border: none; border-radius: var(--rx-r); background: var(--bg-2); padding: 32px 28px; transition: transform 0.4s var(--ease), background 0.3s, box-shadow 0.4s var(--ease); }
+.tool-x-mwp .mwp-rec-card:hover { transform: translateY(-5px); background: #fff; box-shadow: 0 26px 46px -30px rgba(26,31,20,0.55); }
+.tool-x-mwp .mwp-rec-card span { font-size: 52px; color: transparent; background: linear-gradient(180deg, var(--gold-light), var(--gold)); -webkit-background-clip: text; background-clip: text; }
+.tool-x-mwp .mwp-rec-card p { font-size: 16px; color: var(--text); }
+.tool-x-mwp .mwp-crosslink { margin-top: 14px; padding: 30px 32px; border-radius: var(--rx-r); background: radial-gradient(ellipse at 100% 100%, rgba(201,168,76,0.22), transparent 55%), var(--dark); }
+.tool-x .tool-crosslink-tag { font-size: 13px; letter-spacing: 0; text-transform: none; }
+.tool-x .tool-crosslink strong { font-family: inherit; font-weight: 700; letter-spacing: -0.02em; font-size: clamp(20px, 2.2vw, 24px); }
+.tool-x .tool-crosslink-body { font-size: 15px; }
+.tool-x-mwp .mwp-report { background: #fff; padding: 14px 14px 96px; }
+.tool-x-mwp .mwp-report-grid { border-radius: var(--rx-r); padding: clamp(36px, 6vw, 72px) clamp(24px, 5vw, 64px); background: radial-gradient(ellipse at 0% 100%, rgba(201,168,76,0.24), transparent 55%), var(--dark); }
+.tool-x-mwp .mwp-report p { font-size: 17px; }
+.tool-x-mwp .mwp-report .section-tag { color: var(--gold-light); }
+.tool-x-mwp .mwp-report-list div { border: none; border-radius: 16px; background: rgba(255,255,255,0.07); padding: 16px 18px; font-size: 15px; transition: background 0.2s; }
+.tool-x-mwp .mwp-report-list div:hover { background: rgba(255,255,255,0.12); }
+.tool-x-mwp .mwp-report-list div::before { content: '✓'; color: var(--gold-light); font-weight: 700; margin-right: 10px; }
