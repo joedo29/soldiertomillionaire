@@ -11,12 +11,15 @@ const nextConfig: NextConfig = {
         destination: '/blog/how-i-hit-100k-before-the-army',
         permanent: true,
       },
+      // The tracker has one public address, /tracker. The old /finance URL and the raw
+      // static file path both served the same page, which Google flagged as duplicates.
+      { source: '/finance', destination: '/tracker', permanent: true },
+      { source: '/finance-app', destination: '/tracker', permanent: true },
+      { source: '/finance-app/index.html', destination: '/tracker', permanent: true },
     ]
   },
   async rewrites() {
     return [
-      // Finance tracker at /finance (legacy URL)
-      { source: '/finance', destination: '/finance-app/index.html' },
       // Finance tracker at /tracker (primary URL shown in nav)
       { source: '/tracker', destination: '/finance-app/index.html' },
     ]
