@@ -20,6 +20,8 @@ export const metadata: Metadata = {
 
 // ── Extract action chips from breakthrough text ───────────────────────────
 const ACTION_PATTERNS = [
+  { pattern: /buying a home|bought a home|buy a home|homeownership|my home/i, label: '✅ Bought a Home' },
+  { pattern: /health savings account|\bhsa\b/i, label: '✅ HSA' },
   { pattern: /roth ira/i,        label: '✅ Roth IRA Opened' },
   { pattern: /tsp/i,             label: '✅ TSP Increased' },
   { pattern: /bank.*bonus|bonus.*bank/i, label: '✅ Bank Bonuses' },
@@ -262,7 +264,7 @@ export default async function HomePage() {
             <h2 className="hx-title">Real soldiers. Real results.</h2>
           </header>
           <div className="hx-stories">
-            {testimonials.slice(0, 3).map(t => (
+            {testimonials.map(t => (
               <figure key={t._id} className="hx-story">
                 <blockquote>&ldquo;{t.advice}&rdquo;</blockquote>
                 <div className="ht-actions">
@@ -271,7 +273,7 @@ export default async function HomePage() {
                   ))}
                 </div>
                 <figcaption className="ht-soldier">
-                  <div className="ht-avatar">{t.name.charAt(0)}</div>
+                  <div className="ht-avatar">{(t.name.trim().split(/\s+/).pop() ?? t.name).charAt(0).toUpperCase()}</div>
                   <div>
                     <div className="ht-soldier-name">{t.name}</div>
                     <div className="ht-soldier-branch">{t.branch}</div>

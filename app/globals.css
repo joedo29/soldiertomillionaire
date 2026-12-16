@@ -5995,7 +5995,7 @@ a.rx-tile:hover, .rx-tile:has(.rx-pill:hover) { transform: scale(1.012); box-sha
 .hx-story:hover { transform: translateY(-6px); background: #fff; box-shadow: 0 26px 46px -30px rgba(26,31,20,0.55); }
 .hx-story blockquote { font-size: 17px; line-height: 1.55; color: var(--text); flex: 1; display: -webkit-box; -webkit-line-clamp: 9; -webkit-box-orient: vertical; overflow: hidden; }
 .hx-story .ht-action-chip { border-radius: 999px; }
-@media (min-width: 1060px) { .hx-stories { display: grid; grid-template-columns: repeat(3, 1fr); overflow: visible; } }
+@media (min-width: 900px) { .hx-stories { display: grid; grid-template-columns: repeat(2, 1fr); overflow: visible; } }
 
 .hx-book-wrap { max-width: 1200px; margin: 0 auto; padding: 72px 14px 96px; }
 @media (min-width: 820px) { .hx-book-wrap { padding: 96px 24px 110px; } }
