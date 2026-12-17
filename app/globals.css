@@ -6368,3 +6368,21 @@ a.rx-tile:hover, .rx-tile:has(.rx-pill:hover) { transform: scale(1.012); box-sha
 .tool-x-mwp .mwp-report-list div { border: none; border-radius: 16px; background: rgba(255,255,255,0.07); padding: 16px 18px; font-size: 15px; transition: background 0.2s; }
 .tool-x-mwp .mwp-report-list div:hover { background: rgba(255,255,255,0.12); }
 .tool-x-mwp .mwp-report-list div::before { content: '✓'; color: var(--gold-light); font-weight: 700; margin-right: 10px; }
+
+/* ══════════════════════════════════════
+   DROPDOWNS — one custom chevron, set 16px in from the right edge, on every
+   select across the site. The browser's own arrow sits flush against the edge.
+   !important because several forms reset the background with the shorthand.
+══════════════════════════════════════ */
+select:not([multiple]):not([size]) {
+  -webkit-appearance: none;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%232D4A1E' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") !important;
+  background-repeat: no-repeat !important;
+  background-position: right 16px center !important;
+  background-size: 12px 8px !important;
+  padding-right: 44px !important;
+  cursor: pointer;
+  text-overflow: ellipsis;
+}
+select:disabled { cursor: not-allowed; opacity: 0.6; }
