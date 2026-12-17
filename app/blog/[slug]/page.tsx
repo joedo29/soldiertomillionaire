@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import BrandIcon from '@/components/BrandIcon'
 import Image from 'next/image'
 import Link from 'next/link'
 import Script from 'next/script'
@@ -133,7 +134,7 @@ export default async function PostPage(
 
           {/* Author + meta row */}
           <div className="post-author-row">
-            <div className="post-author-avatar">🎖️</div>
+            <div className="post-author-avatar"><BrandIcon name="medal" size={22} /></div>
             <div>
               <div className="post-author-name">Joe Do</div>
               <div className="post-author-meta">
@@ -172,7 +173,7 @@ export default async function PostPage(
           )}
 
           <div className="post-cta">
-            <div className="post-cta-icon">🗓️</div>
+            <div className="post-cta-icon"><BrandIcon name="calendar" size={40} /></div>
             <h3>Found this helpful?</h3>
             <p>Book a free 30-minute session with Joe and get a personalized financial plan built around your military situation.</p>
             <Link href="/book" className="btn btn-gold btn-lg">Book a Free Session</Link>
@@ -203,7 +204,7 @@ export default async function PostPage(
           {/* ── Comments ── */}
           <div className="post-comments">
             <div className="post-comments-header">
-              <div className="post-comments-icon">💬</div>
+              <div className="post-comments-icon"><BrandIcon name="chat" size={22} /></div>
               <div>
                 <h3 className="post-comments-title">Join the Conversation</h3>
                 <p className="post-comments-sub">Have a question or want to share your story? Drop a comment below — I read every one.</p>

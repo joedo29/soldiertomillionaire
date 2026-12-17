@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import BrandIcon from '@/components/BrandIcon'
 import BlogExplorer from '@/components/BlogExplorer'
 import { client, allPostsQuery } from '@/lib/sanity'
 import type { Post } from '@/lib/types'
@@ -27,7 +28,7 @@ export default async function BlogPage() {
       <section className="bx-body">
         {posts.length === 0 ? (
           <div className="empty">
-            <div className="empty-icon">✍️</div>
+            <div className="empty-icon"><BrandIcon name="pen" size={44} /></div>
             <p>First posts coming soon — subscribe or check back shortly.</p>
           </div>
         ) : (

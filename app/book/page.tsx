@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import BrandIcon from '@/components/BrandIcon'
 import { client, allTestimonialsQuery } from '@/lib/sanity'
 import RevealGroup from '@/components/RevealGroup'
 import type { Testimonial } from '@/lib/types'
@@ -16,12 +17,12 @@ export const metadata: Metadata = {
 const CAL = 'https://cal.com/soldiertomillionaire/30min'
 
 const features = [
-  { icon: '🎯', title: 'Personalized to your situation', desc: 'Your rank, pay, benefits, and goals — not generic advice.' },
-  { icon: '💰', title: 'TSP & Roth IRA setup', desc: 'I\'ll walk you through the exact accounts to open and how much to put in.' },
-  { icon: '🏠', title: 'VA Loan & BAH strategy', desc: 'How to turn your housing benefits into a wealth-building tool.' },
-  { icon: '📈', title: 'Investment plan', desc: 'Simple S&P 500 strategy that works on any military salary.' },
-  { icon: '🗓️', title: '30 minutes, structured', desc: 'I come prepared. We leave with a written action plan.' },
-  { icon: '❤️', title: '100% free. No pitch.', desc: 'I\'m not selling anything. This is how I give back.' },
+  { icon: 'target' as const, title: 'Personalized to your situation', desc: 'Your rank, pay, benefits, and goals — not generic advice.' },
+  { icon: 'save' as const, title: 'TSP & Roth IRA setup', desc: 'I\'ll walk you through the exact accounts to open and how much to put in.' },
+  { icon: 'home' as const, title: 'VA Loan & BAH strategy', desc: 'How to turn your housing benefits into a wealth-building tool.' },
+  { icon: 'index' as const, title: 'Investment plan', desc: 'Simple S&P 500 strategy that works on any military salary.' },
+  { icon: 'calendar' as const, title: '30 minutes, structured', desc: 'I come prepared. We leave with a written action plan.' },
+  { icon: 'heart' as const, title: '100% free. No pitch.', desc: 'I\'m not selling anything. This is how I give back.' },
 ]
 
 export default async function BookPage() {
@@ -50,7 +51,7 @@ export default async function BookPage() {
         <div className="px-grid3 rx-wide">
           {features.map(f => (
             <section key={f.title} className="px-card">
-              <span className="px-emoji" aria-hidden="true">{f.icon}</span>
+              <span className="px-emoji px-icon" aria-hidden="true"><BrandIcon name={f.icon} size={30} /></span>
               <h3>{f.title}</h3>
               <p>{f.desc}</p>
             </section>

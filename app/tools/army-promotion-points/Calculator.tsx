@@ -933,7 +933,6 @@ export default function Calculator() {
       </section>
 
       <section className="booking-section no-print">
-        <div className="booking-icon">🗓️</div>
         <h2 className="booking-title">Points Are Only<br />Half the Fight.</h2>
         <p className="booking-sub">
           Making sergeant changes your pay, your BAH, and what you can do with both. Book a free

@@ -16,6 +16,25 @@ export type BrandIconName =
   | 'noCreep'
   | 'home'
   | 'hold'
+  | 'pension'
+  | 'globe'
+  | 'key'
+  | 'cash'
+  | 'shield'
+  | 'legal'
+  | 'cap'
+  | 'book'
+  | 'school'
+  | 'heart'
+  | 'medical'
+  | 'medal'
+  | 'calendar'
+  | 'chat'
+  | 'search'
+  | 'pen'
+  | 'target'
+  | 'compass'
+  | 'check'
 
 const paths: Record<BrandIconName, { base: string[]; accent: string[] }> = {
   // A window with a code bracket: software, systems.
@@ -82,6 +101,101 @@ const paths: Record<BrandIconName, { base: string[]; accent: string[] }> = {
   hold: {
     base: ['M12 7.5v14', 'M4.5 14a7.5 7.5 0 0 0 15 0', 'M8.5 11h7'],
     accent: ['M12 7.5a2 2 0 1 0 0-4 2 2 0 0 0 0 4z'],
+  },
+  // A document with a seal: pension.
+  pension: {
+    base: ['M7 3.5h7l4 4V20a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4.5a1 1 0 0 1 1-1z', 'M14 3.5v4h4', 'M9 11h6', 'M9 14h3'],
+    accent: ['M15.5 15.2a2 2 0 1 1 0 4 2 2 0 0 1 0-4z'],
+  },
+  // A globe: deployment overseas.
+  globe: {
+    base: ['M12 3.5a8.5 8.5 0 1 1 0 17 8.5 8.5 0 0 1 0-17z', 'M3.5 12h17'],
+    accent: ['M12 3.5c2.4 2.3 3.6 5.1 3.6 8.5s-1.2 6.2-3.6 8.5c-2.4-2.3-3.6-5.1-3.6-8.5s1.2-6.2 3.6-8.5z'],
+  },
+  // A house key: the VA loan, buying a home.
+  key: {
+    base: ['M8 10.5a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9z', 'M11.2 11.8L20 3'],
+    accent: ['M16.5 6.5l2.5 2.5', 'M14 9l1.8 1.8'],
+  },
+  // A banknote: allowances, cash.
+  cash: {
+    base: ['M4.5 6.5h15A1.5 1.5 0 0 1 21 8v8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 16V8a1.5 1.5 0 0 1 1.5-1.5z', 'M6.5 10v4', 'M17.5 10v4'],
+    accent: ['M12 9.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5z'],
+  },
+  // A shield with a check: protection.
+  shield: {
+    base: ['M12 3l7.5 3v5.5c0 4.6-3.2 8.3-7.5 9.5-4.3-1.2-7.5-4.9-7.5-9.5V6z'],
+    accent: ['M8.8 12.2l2.2 2.2 4.2-4.4'],
+  },
+  // Scales: legal protection (SCRA).
+  legal: {
+    base: ['M12 4v16', 'M8 20.5h8', 'M5 7h14'],
+    accent: ['M5 7l-2.5 6a2.5 2.5 0 0 0 5 0z', 'M19 7l-2.5 6a2.5 2.5 0 0 0 5 0z'],
+  },
+  // A graduation cap: education.
+  cap: {
+    base: ['M2.5 9.5L12 5l9.5 4.5L12 14z', 'M6.5 11.6v4.1c0 1.5 2.5 2.8 5.5 2.8s5.5-1.3 5.5-2.8v-4.1'],
+    accent: ['M21.5 9.5V15'],
+  },
+  // An open book with a bookmark: tuition, learning.
+  book: {
+    base: ['M12 6.5c-1.8-1.3-4.3-2-7.5-2v13c3.2 0 5.7.7 7.5 2', 'M12 6.5c1.8-1.3 4.3-2 7.5-2v13c-3.2 0-5.7.7-7.5 2', 'M12 6.5v13'],
+    accent: ['M15.5 5v5l1.5-1.1 1.5 1.1V4.6'],
+  },
+  // A schoolhouse with a flag: the GI Bill.
+  school: {
+    base: ['M4 20.5h16', 'M5.5 20.5v-8h13v8', 'M10 20.5v-4h4v4', 'M5.5 12.5L12 8l6.5 4.5'],
+    accent: ['M12 8V3', 'M12 3.3h4l-1.2 1.4 1.2 1.4h-4'],
+  },
+  // A heart with a pulse line: care, life insurance.
+  heart: {
+    base: ['M12 20s-7.5-4.4-7.5-10A4.2 4.2 0 0 1 12 7.6 4.2 4.2 0 0 1 19.5 10c0 5.6-7.5 10-7.5 10z'],
+    accent: ['M6.5 12.5h3l1.5-2.5 2 4.5 1.5-2h3'],
+  },
+  // A medical cross: health insurance.
+  medical: {
+    base: ['M5.5 4.5h13a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-13a1 1 0 0 1-1-1v-13a1 1 0 0 1 1-1z'],
+    accent: ['M12 8.5v7', 'M8.5 12h7'],
+  },
+  // A medal on a ribbon: service.
+  medal: {
+    base: ['M8 3.5l2.5 6', 'M16 3.5l-2.5 6', 'M8 3.5h8', 'M12 9.5a5.5 5.5 0 1 1 0 11 5.5 5.5 0 0 1 0-11z'],
+    accent: ['M12 12.4l.8 1.6 1.8.3-1.3 1.2.3 1.8-1.6-.8-1.6.8.3-1.8-1.3-1.2 1.8-.3z'],
+  },
+  // A calendar with a check: book a session.
+  calendar: {
+    base: ['M5 5.5h14a1.5 1.5 0 0 1 1.5 1.5v12a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 19V7A1.5 1.5 0 0 1 5 5.5z', 'M3.5 10h17', 'M8 3.5v4', 'M16 3.5v4'],
+    accent: ['M9 15l2 2 4-4'],
+  },
+  // A speech bubble: comments, conversation.
+  chat: {
+    base: ['M4 6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-7l-4.5 3.8V16H6a2 2 0 0 1-2-2z'],
+    accent: ['M8 10h.5', 'M11.75 10h.5', 'M15.5 10h.5'],
+  },
+  // A magnifier: search.
+  search: {
+    base: ['M10.5 4a6.5 6.5 0 1 1 0 13 6.5 6.5 0 0 1 0-13z'],
+    accent: ['M15.5 15.5l5 5'],
+  },
+  // A pen on a line: writing.
+  pen: {
+    base: ['M4 20l1-4.2L15.5 5.3a2 2 0 0 1 2.8 0l.4.4a2 2 0 0 1 0 2.8L8.2 19z'],
+    accent: ['M13 20.5h7'],
+  },
+  // A target with an arrow: a plan built for you.
+  target: {
+    base: ['M12 3.5a8.5 8.5 0 1 1 0 17 8.5 8.5 0 0 1 0-17z', 'M12 7.5a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9z'],
+    accent: ['M12 12l6.5-6.5', 'M15.8 5.2h3v3'],
+  },
+  // A compass: direction.
+  compass: {
+    base: ['M12 3.5a8.5 8.5 0 1 1 0 17 8.5 8.5 0 0 1 0-17z'],
+    accent: ['M15.5 8.5l-2 5-5 2 2-5z'],
+  },
+  // A check mark.
+  check: {
+    base: [],
+    accent: ['M5 12.5l4.5 4.5L19 7.5'],
   },
 }
 

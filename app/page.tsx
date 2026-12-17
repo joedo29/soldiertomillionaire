@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import BrandIcon, { type BrandIconName } from '@/components/BrandIcon'
 import Link from 'next/link'
 import Image from 'next/image'
 import { client, recentPostsQuery, allTestimonialsQuery, urlFor } from '@/lib/sanity'
@@ -20,17 +21,17 @@ export const metadata: Metadata = {
 
 // ── Extract action chips from breakthrough text ───────────────────────────
 const ACTION_PATTERNS = [
-  { pattern: /buying a home|bought a home|buy a home|homeownership|my home/i, label: '✅ Bought a Home' },
-  { pattern: /health savings account|\bhsa\b/i, label: '✅ HSA' },
-  { pattern: /roth ira/i,        label: '✅ Roth IRA Opened' },
-  { pattern: /tsp/i,             label: '✅ TSP Increased' },
-  { pattern: /bank.*bonus|bonus.*bank/i, label: '✅ Bank Bonuses' },
-  { pattern: /index fund/i,      label: '✅ Index Funds' },
-  { pattern: /emergency fund/i,  label: '✅ Emergency Fund' },
-  { pattern: /budget/i,          label: '✅ Budget Built' },
-  { pattern: /debt/i,            label: '✅ Debt Tackled' },
-  { pattern: /invest/i,          label: '✅ Investing' },
-  { pattern: /sav/i,             label: '✅ Saving More' },
+  { pattern: /buying a home|bought a home|buy a home|homeownership|my home/i, label: 'Bought a Home' },
+  { pattern: /health savings account|\bhsa\b/i, label: 'HSA' },
+  { pattern: /roth ira/i,        label: 'Roth IRA Opened' },
+  { pattern: /tsp/i,             label: 'TSP Increased' },
+  { pattern: /bank.*bonus|bonus.*bank/i, label: 'Bank Bonuses' },
+  { pattern: /index fund/i,      label: 'Index Funds' },
+  { pattern: /emergency fund/i,  label: 'Emergency Fund' },
+  { pattern: /budget/i,          label: 'Budget Built' },
+  { pattern: /debt/i,            label: 'Debt Tackled' },
+  { pattern: /invest/i,          label: 'Investing' },
+  { pattern: /sav/i,             label: 'Saving More' },
 ]
 function extractActions(text: string): string[] {
   const found: string[] = []
@@ -42,28 +43,28 @@ function extractActions(text: string): string[] {
 }
 
 // ── Blog card fallback graphic (used when a post has no cover image) ──────────
-const tagMeta: Record<string, { icon: string; accent: string }> = {
-  'TSP':              { icon: '📈', accent: '#C9A84C' },
-  'Investing':        { icon: '📊', accent: '#C9A84C' },
-  'Retirement':       { icon: '🏦', accent: '#4CAF7C' },
-  'Budgeting':        { icon: '💰', accent: '#C9A84C' },
-  'Military Benefits':{ icon: '🎖️', accent: '#A8C8E8' },
-  'Personal Finance': { icon: '🧭', accent: '#C9A84C' },
-  'Strategy':         { icon: '♟️', accent: '#C9A84C' },
-  'VA Loan':          { icon: '🏠', accent: '#4CAF7C' },
-  'Real Estate':      { icon: '🏠', accent: '#4CAF7C' },
-  'Home Buying':      { icon: '🔑', accent: '#4CAF7C' },
-  'Personal Story':   { icon: '🎯', accent: '#E8A84C' },
-  'Roth IRA':         { icon: '📈', accent: '#C9A84C' },
+const tagMeta: Record<string, { icon: BrandIconName; accent: string }> = {
+  'TSP':              { icon: 'index', accent: '#C9A84C' },
+  'Investing':        { icon: 'data', accent: '#C9A84C' },
+  'Retirement':       { icon: 'tax', accent: '#4CAF7C' },
+  'Budgeting':        { icon: 'save', accent: '#C9A84C' },
+  'Military Benefits':{ icon: 'medal', accent: '#A8C8E8' },
+  'Personal Finance': { icon: 'compass', accent: '#C9A84C' },
+  'Strategy':         { icon: 'target', accent: '#C9A84C' },
+  'VA Loan':          { icon: 'home', accent: '#4CAF7C' },
+  'Real Estate':      { icon: 'home', accent: '#4CAF7C' },
+  'Home Buying':      { icon: 'key', accent: '#4CAF7C' },
+  'Personal Story':   { icon: 'target', accent: '#E8A84C' },
+  'Roth IRA':         { icon: 'index', accent: '#C9A84C' },
 }
-const defaultMeta = { icon: '📋', accent: '#C9A84C' }
+const defaultMeta: { icon: BrandIconName; accent: string } = { icon: 'pen', accent: '#C9A84C' }
 
 function BlogImgFallback({ tag, title }: { tag?: string; title: string }) {
   const meta = (tag ? tagMeta[tag] : null) ?? defaultMeta
   return (
     <div className="blog-img-fallback">
       <div className="bif-bg" />
-      <div className="bif-icon">{meta.icon}</div>
+      <div className="bif-icon"><BrandIcon name={meta.icon} size={44} /></div>
       <div className="bif-label" style={{ color: meta.accent }}>
         {tag ?? 'Finance'}
       </div>
@@ -269,7 +270,7 @@ export default async function HomePage() {
                 <blockquote>&ldquo;{t.advice}&rdquo;</blockquote>
                 <div className="ht-actions">
                   {extractActions(t.breakthrough).map(a => (
-                    <span key={a} className="ht-action-chip">{a}</span>
+                    <span key={a} className="ht-action-chip"><BrandIcon name="check" size={13} />{a}</span>
                   ))}
                 </div>
                 <figcaption className="ht-soldier">

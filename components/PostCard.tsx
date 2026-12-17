@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import BrandIcon from '@/components/BrandIcon'
 import Image from 'next/image'
 import { urlFor } from '@/lib/sanity'
 import type { Post } from '@/lib/types'
@@ -21,7 +22,7 @@ export default function PostCard({ post }: { post: Post }) {
             height={338}
           />
         ) : (
-          <div className="post-card-img-placeholder">📝</div>
+          <div className="post-card-img-placeholder"><BrandIcon name="pen" size={40} /></div>
         )}
       </div>
       <div className="post-card-body">

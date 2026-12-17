@@ -610,7 +610,6 @@ export default function Calculator() {
       </section>
 
       <section className="booking-section">
-        <div className="booking-icon">🗓️</div>
         <h2 className="booking-title">Rating Changed?<br />Let&apos;s Talk Money.</h2>
         <p className="booking-sub">
           A rating change moves your whole financial picture. Book a free 30-minute session and

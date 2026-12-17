@@ -1,6 +1,7 @@
 'use client'
 
 import { useMemo, useState } from 'react'
+import BrandIcon from '@/components/BrandIcon'
 import Link from 'next/link'
 import Image from 'next/image'
 import PostCard from '@/components/PostCard'
@@ -102,7 +103,7 @@ export default function BlogExplorer({ posts }: { posts: Post[] }) {
 
       {filtered.length === 0 ? (
         <div className="empty">
-          <div className="empty-icon">🔍</div>
+          <div className="empty-icon"><BrandIcon name="search" size={44} /></div>
           <p>
             Nothing matches{query ? ` “${query}”` : ''}{activeTag ? ` in ${activeTag}` : ''}.
             Try a different search or clear the filters.

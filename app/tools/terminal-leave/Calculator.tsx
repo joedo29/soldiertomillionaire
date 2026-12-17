@@ -719,7 +719,6 @@ export default function Calculator() {
       </section>
 
       <section className="booking-section no-print">
-        <div className="booking-icon">🗓️</div>
         <h2 className="booking-title">Separating Soon?<br />Plan the Money Side.</h2>
         <p className="booking-sub">
           Leave is one decision of many — final pay, TSP, the gap before your first civilian check.

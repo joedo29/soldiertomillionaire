@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import BrandIcon from '@/components/BrandIcon'
 import Link from 'next/link'
 import RevealGroup from '@/components/RevealGroup'
 
@@ -13,26 +14,26 @@ export const metadata: Metadata = {
 const categories = [
   {
     cat: 'Retirement',
-    icon: '🏦',
+    icon: 'tax' as const,
     items: [
       {
         name: 'TSP — Thrift Savings Plan',
         tag: 'FREE MONEY',
-        icon: '💰',
+        icon: 'save' as const,
         body: `The TSP is the military's version of a 401(k). Under the Blended Retirement System (BRS), the government matches up to 5% of your base pay if you contribute at least 5%. That's a guaranteed 100% return on those dollars before they even invest.`,
         action: 'Log into MyPay today. Set TSP contribution to at least 5%. This takes 3 minutes.',
       },
       {
         name: 'BRS — Blended Retirement System',
         tag: 'Pension',
-        icon: '📋',
+        icon: 'pension' as const,
         body: `If you joined after Jan 1, 2018, you're automatically enrolled in BRS. Serve 20+ years and you receive 40% of your average base pay as a monthly pension for life — plus TSP matching during your career. The BRS gives you retirement benefits even if you don't reach 20 years.`,
         action: 'Understand your BRS election. If you joined between 2006–2017, check if an OPT-IN made sense for you.',
       },
       {
         name: 'SDP — Savings Deposit Program',
         tag: 'Combat Zone',
-        icon: '🌍',
+        icon: 'globe' as const,
         body: `If you're deployed to a combat zone, you can deposit up to $10,000 into the SDP and earn a guaranteed 10% annual interest rate — paid by the government. In a world of 5% savings accounts, this is extraordinary. Most deployed soldiers have no idea this exists.`,
         action: 'If you\'re currently deployed or orders incoming, contact your finance office immediately.',
       },
@@ -40,19 +41,19 @@ const categories = [
   },
   {
     cat: 'Housing',
-    icon: '🏠',
+    icon: 'home' as const,
     items: [
       {
         name: 'VA Home Loan',
         tag: 'Zero Down',
-        icon: '🏡',
+        icon: 'key' as const,
         body: `The VA loan is arguably the best mortgage product in America. Zero down payment, no PMI (private mortgage insurance), competitive interest rates, and no prepayment penalties. You can buy a home with $0 out of pocket. Most people using this benefit save $200–$500/month compared to conventional loans.`,
         action: 'Get your Certificate of Eligibility (COE) at va.gov. Pre-qualify before you start house hunting.',
       },
       {
         name: 'BAH — Basic Allowance for Housing',
         tag: 'Tax-Free',
-        icon: '💵',
+        icon: 'cash' as const,
         body: `BAH covers your housing costs based on your rank, location, and dependent status — and it's completely tax-free income. In most markets, BAH fully covers rent or a significant portion of a mortgage. Strategy: live below your BAH rate and invest the difference.`,
         action: 'Look up your BAH rate at militarypay.defense.gov. Find housing that costs less. Bank the difference.',
       },
@@ -60,19 +61,19 @@ const categories = [
   },
   {
     cat: 'Investing & Tax',
-    icon: '📈',
+    icon: 'index' as const,
     items: [
       {
         name: 'Roth IRA — Combat Zone Exclusion',
         tag: 'Tax-Free',
-        icon: '🛡️',
+        icon: 'shield' as const,
         body: `When you receive tax-free combat zone pay and contribute it to a Roth IRA, that money grows and is withdrawn completely tax-free — and you never paid taxes on it going in either. This is one of the best wealth-building opportunities in the tax code, available only to deployed service members.`,
         action: 'Open a Roth IRA at Vanguard or Fidelity if you don\'t have one. Contribute combat pay during deployment.',
       },
       {
         name: 'SCRA — Servicemembers Civil Relief Act',
         tag: 'Savings',
-        icon: '⚖️',
+        icon: 'legal' as const,
         body: `SCRA caps interest rates on pre-service debt (credit cards, student loans, auto loans) at 6% while you're on active duty. If you have debt at higher rates, contact your lender and invoke your SCRA rights. This can save thousands per year in interest.`,
         action: 'List all pre-service debts. Contact each lender with a copy of your orders. Request the 6% SCRA cap.',
       },
@@ -80,26 +81,26 @@ const categories = [
   },
   {
     cat: 'Education',
-    icon: '🎓',
+    icon: 'cap' as const,
     items: [
       {
         name: 'Tuition Assistance (TA)',
         tag: 'Education',
-        icon: '📚',
+        icon: 'book' as const,
         body: `The Army pays up to $4,000/year in tuition assistance for active duty soldiers pursuing college courses during off-duty time. Combined with the GI Bill (Post-9/11 or Montgomery), you can get a full college education with zero out-of-pocket cost.`,
         action: 'Apply through ArmyIgnitED at armyignited.army.mil. Use TA first — it doesn\'t reduce your GI Bill entitlement.',
       },
       {
         name: 'MyCAA — Military Spouse Scholarship',
         tag: 'Spouse',
-        icon: '👩‍🎓',
+        icon: 'cap' as const,
         body: `MyCAA provides up to $4,000 in scholarships for military spouses pursuing portable career fields (licenses, certificates, associate degrees). If your spouse wants to build a career that travels with your PCS moves, this funds it.`,
         action: 'Eligible spouses: apply at mycaa.com. Programs must lead to a portable career field.',
       },
       {
         name: 'Post-9/11 GI Bill',
         tag: 'Education',
-        icon: '🏫',
+        icon: 'school' as const,
         body: `After 36+ months of active duty, you're entitled to full tuition at any in-state public school, a monthly housing allowance (at BAH E-5 rates), and a book stipend — for up to 36 months of schooling. You can also transfer unused benefits to dependents.`,
         action: 'Apply at va.gov/education. Use TA while on active duty to preserve GI Bill for after separation.',
       },
@@ -107,19 +108,19 @@ const categories = [
   },
   {
     cat: 'Insurance & Protection',
-    icon: '🛡️',
+    icon: 'shield' as const,
     items: [
       {
         name: 'SGLI — Servicemembers\' Group Life Insurance',
         tag: 'Insurance',
-        icon: '❤️',
+        icon: 'heart' as const,
         body: `SGLI provides up to $400,000 in life insurance coverage for only $28/month — one of the cheapest term life policies available anywhere. Make sure your coverage is maxed and your beneficiary designations are current (especially after marriage, divorce, or having children).`,
         action: 'Log into milConnect. Verify SGLI coverage is at max ($400K) and beneficiaries are correct.',
       },
       {
         name: 'TRICARE Health Insurance',
         tag: 'Healthcare',
-        icon: '🏥',
+        icon: 'medical' as const,
         body: `Active duty soldiers receive comprehensive health insurance at no cost through TRICARE. Dependents are covered at low cost. This eliminates one of the largest household expenses for civilian families — often $500–$1,500/month. That's money that can go straight to investing.`,
         action: 'Enroll dependents. Locate your nearest MTF. Understand TRICARE Prime vs. Select options.',
       },
@@ -139,7 +140,7 @@ export default function MilitaryBenefitsPage() {
         <nav className="rx-jump" aria-label="Jump to a category">
           {categories.map(c => (
             <a key={c.cat} href={`#${slug(c.cat)}`}>
-              <span className="rx-jump-icon px-jump-emoji" aria-hidden="true">{c.icon}</span>
+              <span className="rx-jump-icon" aria-hidden="true"><BrandIcon name={c.icon} size={26} /></span>
               {c.cat}
             </a>
           ))}
@@ -157,14 +158,14 @@ export default function MilitaryBenefitsPage() {
       {categories.map(cat => (
         <section key={cat.cat} id={slug(cat.cat)} className="px-cat">
           <header className="hx-head">
-            <p className="rx-eyebrow">{cat.icon}&nbsp; {cat.items.length} {cat.items.length === 1 ? 'benefit' : 'benefits'}</p>
+            <p className="rx-eyebrow">{cat.items.length} {cat.items.length === 1 ? 'benefit' : 'benefits'}</p>
             <h2 className="hx-title">{cat.cat}.</h2>
           </header>
           <RevealGroup className="px-benefits">
             {cat.items.map((item, i) => (
               <article key={item.name} className={`px-benefit ${i % 3 === 0 ? 'px-benefit-dark' : ''}`}>
                 <div className="px-benefit-top">
-                  <span className="px-emoji" aria-hidden="true">{item.icon}</span>
+                  <span className="px-emoji px-icon" aria-hidden="true"><BrandIcon name={item.icon} size={30} /></span>
                   <span className="px-tag">{item.tag}</span>
                 </div>
                 <h3>{item.name}</h3>

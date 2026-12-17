@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import BrandIcon from '@/components/BrandIcon'
 import Link from 'next/link'
 import { client, netWorthQuery } from '@/lib/sanity'
 import type { NetWorth } from '@/lib/types'
@@ -47,7 +48,7 @@ export default async function NetWorthPage() {
 
         {assets.length === 0 ? (
           <div className="empty">
-            <div className="empty-icon">📊</div>
+            <div className="empty-icon"><BrandIcon name="data" size={44} /></div>
             <p>Net worth breakdown coming soon.</p>
           </div>
         ) : (

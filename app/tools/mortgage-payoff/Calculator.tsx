@@ -429,7 +429,6 @@ export default function Calculator() {
       )}
 
       <section className="booking-section">
-        <div className="booking-icon">🗓️</div>
         <h2 className="booking-title">Should You Pay It Off<br />Or Invest Instead?</h2>
         <p className="booking-sub">
           I paid my house off in 2 years and 9 months, and it is not the right call for

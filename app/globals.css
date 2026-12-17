@@ -6398,3 +6398,20 @@ select:disabled { cursor: not-allowed; opacity: 0.6; }
 .px-pills span { display: inline-flex; align-items: center; gap: 8px; }
 .px-pills .brand-icon { color: currentColor; }
 .px-pills .brand-icon .bi-accent { stroke: var(--gold-light); }
+
+/* Brand icons in the remaining spots (benefits, book, blog, empty states, story chips). */
+.rx-jump-icon .brand-icon .bi-accent { stroke: var(--gold); }
+.px-benefit-dark .px-icon { color: #F9F5EE; background: rgba(255,255,255,0.08); box-shadow: inset 0 0 0 1px rgba(255,255,255,0.12); }
+.px-benefit-dark .px-icon .bi-accent { stroke: var(--gold-light); }
+.px-benefit:hover .px-icon .brand-icon { transform: scale(1.06); }
+.post-author-avatar { color: var(--gold-light); }
+.post-author-avatar .bi-accent { stroke: #fff; }
+.post-cta-icon { display: flex; justify-content: center; color: #F9F5EE; margin-bottom: 8px; }
+.post-cta-icon .bi-accent { stroke: var(--gold-light); }
+.post-comments-icon { color: var(--army); }
+.empty-icon { display: flex; justify-content: center; color: var(--army); }
+.post-card-img-placeholder { color: rgba(249,245,238,0.85); }
+.post-card-img-placeholder .bi-accent, .bif-icon .bi-accent { stroke: var(--gold-light); }
+.bif-icon { color: rgba(249,245,238,0.9); }
+.ht-action-chip { display: inline-flex; align-items: center; gap: 6px; }
+.ht-action-chip .brand-icon { stroke-width: 2.4; }

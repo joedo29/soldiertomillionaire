@@ -821,7 +821,6 @@ export default function Planner() {
       </section>
 
       <section className="booking-section">
-        <div className="booking-icon">🗓️</div>
         <h2 className="booking-title">Deciding Whether<br />To Stay for 20?</h2>
         <p className="booking-sub">
           The pension is only part of the math. Book a free 30-minute session and we&apos;ll walk
