@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import Image from 'next/image'
 import Link from 'next/link'
+import BrandIcon, { type BrandIconName } from '@/components/BrandIcon'
 import CountUp from '@/components/CountUp'
 import Timeline, { type TimelineItem } from '@/components/Timeline'
 import RevealGroup from '@/components/RevealGroup'
@@ -64,36 +65,36 @@ const timeline: TimelineItem[] = [
 
 const shaped = [
   {
-    icon: '💻',
+    icon: 'systems' as const,
     title: 'Software Taught Me How to Build Systems',
     body: 'Good software is not clever — it is simple, repeatable, and scalable. I applied the same logic to personal finance. A system that works does not need you to be smart every day. It just needs you to show up.',
   },
   {
-    icon: '🤝',
+    icon: 'service' as const,
     title: 'Nonprofit Work Taught Me Compassion and Service',
     body: 'Working with vulnerable families taught me that the point of wealth is not to accumulate — it is to create options, reduce stress, and protect the people you love. Money is a tool, not a trophy.',
   },
   {
-    icon: '📈',
+    icon: 'data' as const,
     title: 'Healthcare Data Taught Me Evidence-Based Decisions',
     body: 'In healthcare, you do not guess. You follow the data. I brought that discipline to investing: no stock picks, no hot tips, no emotional decisions. Just index funds, consistency, and time.',
   },
 ]
 
-const systemPills = [
-  '💰 Save Aggressively (50%+)',
-  '🏛️ Max Tax-Advantaged Accounts',
-  '📈 S&P 500 Index Funds',
-  '🚫 No Lifestyle Inflation',
-  '🏠 Pay Off Debt Fast',
-  '🔄 Never Sell',
+const systemPills: { icon: BrandIconName; label: string }[] = [
+  { icon: 'save', label: 'Save Aggressively (50%+)' },
+  { icon: 'tax', label: 'Max Tax-Advantaged Accounts' },
+  { icon: 'index', label: 'S&P 500 Index Funds' },
+  { icon: 'noCreep', label: 'No Lifestyle Inflation' },
+  { icon: 'home', label: 'Pay Off Debt Fast' },
+  { icon: 'hold', label: 'Never Sell' },
 ]
 
 const familyPillars = [
-  { icon: '💰', title: 'Creating Wealth',    body: 'Building a financial foundation that removes stress from the family — so money is never the reason we can\'t say yes to something that matters.' },
-  { icon: '😊', title: 'Creating Happiness', body: 'My wife Truc and daughter Summer are the mission. Everything I build is for the life I want them to have.' },
-  { icon: '🕊️', title: 'Creating Freedom',   body: 'Freedom to choose your schedule. Freedom to say no. Freedom to be present. That is what money is for — not stuff.' },
-  { icon: '📣', title: 'Paying It Forward',  body: 'Sharing the system with soldiers who remind me of who I was. If I can do it, so can you — and now you don\'t have to figure it out alone.' },
+  { icon: 'wealth' as const, title: 'Creating Wealth',    body: 'Building a financial foundation that removes stress from the family — so money is never the reason we can\'t say yes to something that matters.' },
+  { icon: 'family' as const, title: 'Creating Happiness', body: 'My wife Truc and daughter Summer are the mission. Everything I build is for the life I want them to have.' },
+  { icon: 'freedom' as const, title: 'Creating Freedom',   body: 'Freedom to choose your schedule. Freedom to say no. Freedom to be present. That is what money is for — not stuff.' },
+  { icon: 'forward' as const, title: 'Paying It Forward',  body: 'Sharing the system with soldiers who remind me of who I was. If I can do it, so can you — and now you don\'t have to figure it out alone.' },
 ]
 
 const whyStats = [
@@ -210,7 +211,7 @@ export default function AboutPage() {
         <div className="px-grid3 rx-wide">
           {shaped.map((s, i) => (
             <section key={s.title} className={`px-card ${i === 1 ? 'px-card-dark' : ''}`}>
-              <span className="px-emoji" aria-hidden="true">{s.icon}</span>
+              <span className="px-emoji px-icon" aria-hidden="true"><BrandIcon name={s.icon} size={30} /></span>
               <h3>{s.title}</h3>
               <p>{s.body}</p>
             </section>
@@ -262,7 +263,7 @@ export default function AboutPage() {
             follow it.
           </p>
           <div className="px-pills">
-            {systemPills.map((p, i) => <span key={p} style={{ ['--i' as string]: i }}>{p}</span>)}
+            {systemPills.map((p, i) => <span key={p.label} style={{ ['--i' as string]: i }}><BrandIcon name={p.icon} size={17} />{p.label}</span>)}
           </div>
           <div className="rx-links"><Link href="/strategy" className="rx-pill rx-pill-gold">Get the 5-step system</Link></div>
         </section>
@@ -278,7 +279,7 @@ export default function AboutPage() {
         </section>
         {familyPillars.map((p, i) => (
           <section key={p.title} className={`rx-tile hx-pillar ${i === 0 || i === 3 ? 'rx-dark' : 'rx-cream'}`}>
-            <span className="px-emoji px-emoji-lg" aria-hidden="true">{p.icon}</span>
+            <span className="px-emoji px-emoji-lg px-icon" aria-hidden="true"><BrandIcon name={p.icon} size={38} /></span>
             <h3>{p.title}</h3>
             <p>{p.body}</p>
           </section>

@@ -6386,3 +6386,15 @@ select:not([multiple]):not([size]) {
   text-overflow: ellipsis;
 }
 select:disabled { cursor: not-allowed; opacity: 0.6; }
+
+/* Brand line icons: army green strokes with one gold accent stroke; cream strokes on dark tiles. */
+.brand-icon { display: block; flex: none; }
+.brand-icon .bi-accent { stroke: var(--gold); }
+.px-icon { color: var(--army); background: #fff; box-shadow: inset 0 0 0 1px rgba(26,31,20,0.06), 0 10px 22px -16px rgba(26,31,20,0.45); }
+.rx-dark .px-icon, .px-card-dark .px-icon { color: #F9F5EE; background: rgba(255,255,255,0.08); box-shadow: inset 0 0 0 1px rgba(255,255,255,0.12); }
+.rx-dark .px-icon .bi-accent, .px-card-dark .px-icon .bi-accent { stroke: var(--gold-light); }
+.px-card:hover .px-icon .brand-icon, .hx-pillar:hover .px-icon .brand-icon { transform: scale(1.06); }
+.px-icon .brand-icon { transition: transform 0.4s var(--ease); }
+.px-pills span { display: inline-flex; align-items: center; gap: 8px; }
+.px-pills .brand-icon { color: currentColor; }
+.px-pills .brand-icon .bi-accent { stroke: var(--gold-light); }
