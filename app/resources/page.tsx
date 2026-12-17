@@ -200,7 +200,7 @@ export default function ResourcesPage() {
             <p className="rx-doc-brand">SOLDIER<b>2</b>MILLIONAIRE</p>
             <p className="rx-doc-title">5-Step Financial Freedom Plan</p>
             <ol>
-              {['Start free', 'Save 50%', 'Max tax accounts', 'Index funds', 'Never sell'].map((t, i) => (
+              {['Become debt free', 'Save 50%+', 'Max tax accounts', 'Index funds', 'Pay off a home'].map((t, i) => (
                 <li key={t} style={{ ['--i' as string]: i }}><span>{i + 1}</span>{t}</li>
               ))}
             </ol>

@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>The Military Financial Freedom Playbook</title>
+<meta name="author" content="Joe Do, Soldier to Millionaire" />
+<meta name="description" content="5-Step Financial Freedom System for US Military" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700;9..40,800&family=Bebas+Neue&display=block" rel="stylesheet" />
+<style>
+  @page { size: letter; margin: 0; }
+  :root {
+    --dark: #1A1F14; --army: #2D4A1E; --army-2: #3D6429; --gold: #C9A84C; --gold-light: #E8C86A;
+    --cream: #F9F5EE; --cream-2: #F1EBDD; --text: #1A1F14; --text-light: #4A5240; --muted: #6B7565;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: #fff; }
+  body { font-family: 'DM Sans', -apple-system, sans-serif; color: var(--text); -webkit-print-color-adjust: exact; print-color-adjust: exact; font-size: 11.5pt; line-height: 1.6; }
+
+  .page { width: 8.5in; height: 11in; position: relative; overflow: hidden; page-break-after: always; break-after: page; padding: 0.7in 0.75in 0.75in; display: flex; flex-direction: column; }
+  .page:last-child { page-break-after: auto; break-after: auto; }
+
+  .brand { font-family: 'Bebas Neue', sans-serif; font-size: 17pt; letter-spacing: 0.04em; line-height: 1; }
+  .brand b { color: var(--gold); font-weight: 400; }
+  .eyebrow { font-size: 9pt; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--army); }
+  h1, h2, h3 { font-weight: 700; letter-spacing: -0.035em; line-height: 1.04; }
+  p + p { margin-top: 10pt; }
+  .icon { display: block; }
+  .icon .a { stroke: var(--gold); }
+
+  /* Running footer on interior pages */
+  .foot { position: absolute; left: 0.75in; right: 0.75in; bottom: 0.4in; display: flex; justify-content: space-between; font-size: 8pt; color: var(--muted); }
+  .foot .brand { font-size: 11pt; color: var(--text); }
+
+  /* ── Cover ── */
+  .cover { background: var(--dark); color: #fff; padding: 0.7in 0.75in; }
+  .cover::before { content: ''; position: absolute; inset: 0; background:
+      radial-gradient(ellipse 70% 45% at 85% 0%, rgba(201,168,76,0.32), transparent 70%),
+      radial-gradient(ellipse 80% 50% at 0% 100%, rgba(61,100,41,0.55), transparent 70%); }
+  .cover > * { position: relative; }
+  .cover-top { display: flex; justify-content: space-between; align-items: center; }
+  .cover-tag { font-size: 8.5pt; font-weight: 600; padding: 6pt 12pt; border-radius: 999px; background: rgba(255,255,255,0.08); box-shadow: inset 0 0 0 1px rgba(255,255,255,0.14); color: rgba(255,255,255,0.8); }
+  .cover-main { margin-top: 1.05in; }
+  .cover .eyebrow { color: var(--gold-light); }
+  .cover h1 { font-size: 58pt; margin-top: 14pt; letter-spacing: -0.045em; line-height: 0.98; }
+  .cover h1 em { font-style: normal; color: var(--gold-light); }
+  .cover-sub { font-size: 15pt; line-height: 1.45; color: rgba(255,255,255,0.75); margin-top: 18pt; max-width: 5.2in; }
+  .cover-steps { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8pt; margin-top: auto; }
+  .cover-step { border-radius: 16pt; padding: 12pt 11pt 13pt; background: rgba(255,255,255,0.06); box-shadow: inset 0 0 0 1px rgba(255,255,255,0.1); }
+  .cover-step .icon { color: #F9F5EE; margin-bottom: 18pt; }
+  .cover-step .icon .a { stroke: var(--gold-light); }
+  .cover-step b { display: block; font-size: 8pt; color: var(--gold-light); letter-spacing: 0.08em; }
+  .cover-step span { display: block; font-size: 10pt; font-weight: 600; line-height: 1.25; margin-top: 2pt; }
+  .cover-author { display: flex; align-items: center; gap: 11pt; margin-top: 24pt; padding-top: 18pt; border-top: 1px solid rgba(255,255,255,0.12); }
+  .avatar { width: 34pt; height: 34pt; border-radius: 50%; display: grid; place-items: center; background: rgba(201,168,76,0.18); color: var(--gold-light); }
+  .cover-author strong { display: block; font-size: 11pt; }
+  .cover-author small { font-size: 9pt; color: rgba(255,255,255,0.6); }
+
+  /* ── Note from Joe ── */
+  .note h2 { font-size: 40pt; margin-top: 10pt; }
+  .note .lead { font-size: 17pt; line-height: 1.42; font-weight: 500; letter-spacing: -0.015em; margin-top: 22pt; }
+  .note .lead em { font-style: normal; color: var(--army); font-weight: 700; }
+  .note .body { margin-top: 18pt; color: var(--text-light); max-width: 6.2in; }
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 9pt; margin-top: 24pt; }
+  .stat { border-radius: 18pt; padding: 15pt 14pt; background: var(--cream); }
+  .stat:nth-child(1) { background: var(--dark); color: #fff; }
+  .stat b { display: block; font-size: 25pt; font-weight: 800; letter-spacing: -0.04em; line-height: 1; }
+  .stat:nth-child(1) b { color: var(--gold-light); }
+  .stat span { display: block; font-size: 9pt; font-weight: 600; margin-top: 6pt; color: var(--muted); }
+  .stat:nth-child(1) span { color: rgba(255,255,255,0.65); }
+  .sign { margin-top: 26pt; padding: 16pt 18pt; border-radius: 18pt; background: var(--cream); display: flex; gap: 14pt; align-items: center; }
+  .sign p { font-size: 11pt; color: var(--text-light); }
+  .sign strong { display: block; font-size: 11pt; color: var(--army); margin-top: 3pt; }
+  .sign .icon { color: var(--army); flex: none; }
+
+  /* ── Steps ── */
+  .step-head { display: flex; justify-content: space-between; align-items: flex-start; }
+  .step-num { font-size: 92pt; font-weight: 800; letter-spacing: -0.06em; line-height: 0.8; color: var(--gold); }
+  .step-icon { width: 56pt; height: 56pt; border-radius: 17pt; display: grid; place-items: center; background: var(--cream); color: var(--army); }
+  .step h2 { font-size: 33pt; margin-top: 20pt; max-width: 6.4in; }
+  .step .eyebrow { margin-top: 20pt; }
+  .step-body { margin-top: 16pt; color: var(--text-light); font-size: 11.3pt; }
+  .order { list-style: none; margin: 12pt 0 4pt; display: grid; gap: 6pt; }
+  .order li { display: flex; gap: 11pt; align-items: baseline; padding: 9pt 13pt; border-radius: 13pt; background: var(--cream); color: var(--text-light); font-size: 10.6pt; line-height: 1.45; }
+  .order li i { font-style: normal; flex: none; width: 17pt; height: 17pt; border-radius: 50%; display: inline-grid; place-items: center; background: var(--army); color: #fff; font-size: 8pt; font-weight: 700; transform: translateY(-1pt); }
+  .order li b { color: var(--text); }
+  .takeaway { margin-top: 26pt; border-radius: 22pt; padding: 20pt 24pt; background: var(--dark); color: #fff; position: relative; overflow: hidden; }
+  .takeaway::before { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse 60% 90% at 100% 0%, rgba(201,168,76,0.28), transparent 70%); }
+  .takeaway > * { position: relative; }
+  .takeaway small { font-size: 8.5pt; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold-light); }
+  .takeaway p { font-size: 15.5pt; line-height: 1.35; font-weight: 600; letter-spacing: -0.015em; margin-top: 6pt; }
+
+  /* ── Checklist ── */
+  .check h2 { font-size: 34pt; margin-top: 10pt; }
+  .check .intro { margin-top: 8pt; color: var(--text-light); }
+  .check-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10pt; margin-top: 18pt; }
+  .check-card { border-radius: 18pt; padding: 13pt 15pt 12pt; background: var(--cream); }
+  .check-card:last-child { grid-column: 1 / -1; }
+  .check-card header { display: flex; align-items: center; gap: 8pt; margin-bottom: 7pt; }
+  .check-card header i { font-style: normal; font-size: 8pt; font-weight: 700; padding: 3pt 8pt; border-radius: 999px; background: var(--army); color: #fff; letter-spacing: 0.04em; }
+  .check-card header b { font-size: 11.5pt; letter-spacing: -0.01em; }
+  .check-card ul { list-style: none; display: grid; gap: 5pt; }
+  .check-card:last-child ul { grid-template-columns: 1fr 1fr; column-gap: 16pt; }
+  .check-card li { display: flex; gap: 8pt; font-size: 9.6pt; line-height: 1.38; color: var(--text-light); }
+  .check-card li::before { content: ''; flex: none; width: 11pt; height: 11pt; border-radius: 4pt; background: #fff; box-shadow: inset 0 0 0 1.2px rgba(45,74,30,0.45); margin-top: 1pt; }
+
+  /* ── Final page ── */
+  .final { justify-content: center; }
+  .cta { border-radius: 30pt; padding: 0.7in 0.6in; background: var(--dark); color: #fff; text-align: center; position: relative; overflow: hidden; }
+  .cta::before { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse 70% 60% at 50% 0%, rgba(201,168,76,0.3), transparent 70%); }
+  .cta > * { position: relative; }
+  .cta .icon { margin: 0 auto 18pt; color: #F9F5EE; }
+  .cta .icon .a { stroke: var(--gold-light); }
+  .cta .eyebrow { color: var(--gold-light); }
+  .cta h2 { font-size: 38pt; margin-top: 12pt; }
+  .cta p { font-size: 13pt; color: rgba(255,255,255,0.72); margin: 14pt auto 0; max-width: 4.8in; line-height: 1.5; }
+  .pill { display: inline-block; margin-top: 24pt; padding: 12pt 24pt; border-radius: 999px; background: var(--gold); color: var(--dark); font-weight: 700; font-size: 13pt; text-decoration: none; }
+  .cta .facts { margin-top: 14pt; font-size: 10pt; color: rgba(255,255,255,0.55); }
+  .closing { margin-top: 28pt; text-align: center; }
+  .closing .brand { font-size: 20pt; }
+  .closing p { font-size: 9.5pt; color: var(--muted); margin-top: 6pt; }
+  .disclaimer { margin-top: 22pt; padding: 12pt 16pt; border-radius: 14pt; background: var(--cream); font-size: 8.5pt; color: var(--muted); text-align: center; line-height: 1.5; }
+</style>
+</head>
+<body>
+
+<!-- 1. Cover -->
+<section class="page cover">
+  <div class="cover-top">
+    <div class="brand">SOLDIER<b>2</b>MILLIONAIRE</div>
+    <div class="cover-tag">Free playbook</div>
+  </div>
+  <div class="cover-main">
+    <p class="eyebrow">The Military Financial Freedom Playbook</p>
+    <h1>5 steps to financial freedom <em>in uniform.</em></h1>
+    <p class="cover-sub">The exact system I used to go from $0 to $750,000 net worth.</p>
+  </div>
+  <div class="cover-steps">
+    <div class="cover-step">{{icon:shield:22}}<b>01</b><span>Become debt free</span></div>
+    <div class="cover-step">{{icon:save:22}}<b>02</b><span>Save 50%+</span></div>
+    <div class="cover-step">{{icon:tax:22}}<b>03</b><span>Max tax accounts</span></div>
+    <div class="cover-step">{{icon:index:22}}<b>04</b><span>Index funds</span></div>
+    <div class="cover-step">{{icon:home:22}}<b>05</b><span>Pay off a home</span></div>
+  </div>
+  <div class="cover-author">
+    <div class="avatar">{{icon:medal:18}}</div>
+    <div><strong>Joe Do</strong><small>US Army Soldier &middot; Founder, Soldier to Millionaire</small></div>
+  </div>
+</section>
+
+<!-- 2. A note from Joe -->
+<section class="page note">
+  <p class="eyebrow">Before you begin</p>
+  <h2>A note from Joe.</h2>
+  <p class="lead">I came to America from Vietnam with nothing and worked three jobs. At 30 I had $20 in my pocket in Hawaii. Eight years later I had <em>$750,000 in net worth</em> and a paid-off house.</p>
+  <div class="body">
+    <p>I applied every word of this guide between 2018 and 2025, on a normal income and without a financial background. The system works because it is simple enough to actually do: five steps, in order. I have shared it with 29+ soldiers and watched it change their finances within months.</p>
+    <p>You do not need to be a financial expert or have a high salary. You need discipline, a system, and someone willing to show you the path. That is what this guide is for.</p>
+    <p>I paid off my home in 2 years and 9 months. I saved 60% of my income. I invested every spare dollar in the S&amp;P 500 and never sold during a downturn.</p>
+  </div>
+  <div class="stats">
+    <div class="stat"><b>$750K</b><span>Net worth built</span></div>
+    <div class="stat"><b>2Y 9M</b><span>House paid off</span></div>
+    <div class="stat"><b>29+</b><span>Soldiers helped</span></div>
+    <div class="stat"><b>60%</b><span>Savings rate</span></div>
+  </div>
+  <div class="sign">
+    {{icon:compass:30}}
+    <div><p>Read this guide once to understand the full system. Then go back to Step 1 and start. The only wrong move is waiting.</p><strong>Joe Do, US Army</strong></div>
+  </div>
+  <div class="foot"><span class="brand">SOLDIER<b>2</b>MILLIONAIRE</span><span>The Military Financial Freedom Playbook &middot; 2</span></div>
+</section>
+
+<!-- 3. Step 1 -->
+<section class="page step">
+  <div class="step-head"><div class="step-num">01</div><div class="step-icon">{{icon:shield:30}}</div></div>
+  <p class="eyebrow">Step one</p>
+  <h2>Become debt free.</h2>
+  <div class="step-body">
+    <p>Before you do anything else, eliminate your debt. Debt is a guaranteed negative return. If you are paying 20% interest on a credit card, that is the same as losing 20% on every dollar you hold. No investment reliably beats that.</p>
+    <p>List every debt you have: credit cards, car loans, personal loans, student loans. Order them from highest interest rate to lowest. Attack the highest rate first while making minimum payments on the rest. Every dollar you free up goes to the next debt on the list. This is called the avalanche method, and it is the mathematically optimal approach.</p>
+    <p>The one exception: if your employer offers a retirement match, always contribute enough to capture it, even while paying off debt. A 100% match is a guaranteed return that beats almost any interest rate. Outside of that, eliminate the debt first. Everything else waits.</p>
+  </div>
+  <div class="takeaway"><small>Key takeaway</small><p>With no debt, every dollar you earn works for you instead of your lender.</p></div>
+  <div class="foot"><span class="brand">SOLDIER<b>2</b>MILLIONAIRE</span><span>Step 1 of 5 &middot; 3</span></div>
+</section>
+
+<!-- 4. Step 2 -->
+<section class="page step">
+  <div class="step-head"><div class="step-num">02</div><div class="step-icon">{{icon:save:30}}</div></div>
+  <p class="eyebrow">Step two</p>
+  <h2>Save aggressively: at least 50% of your income.</h2>
+  <div class="step-body">
+    <p>Once you are debt free, the mission shifts to saving as much as possible. I saved roughly 60% of my income. I lived well below my means and refused to let my lifestyle grow with my income. Every raise, every bonus and every extra dollar went into the system instead of a bigger apartment or a newer car.</p>
+    <p>Most people budget their spending. I budgeted my saving. The moment my paycheck landed, I moved my savings target out first. Whatever was left was my spending allowance. The system made the decision automatically, so I did not need willpower.</p>
+    <p>The military gives you a massive advantage: BAH (Basic Allowance for Housing) covers housing, BAS (Basic Allowance for Subsistence) covers food, and TRICARE covers healthcare. Civilians pay thousands per month for what you receive as part of service. Use that gap to build wealth faster than a civilian at the same income.</p>
+  </div>
+  <div class="takeaway"><small>Key takeaway</small><p>Save at least 50% of take-home pay. Automate it before you can spend it.</p></div>
+  <div class="foot"><span class="brand">SOLDIER<b>2</b>MILLIONAIRE</span><span>Step 2 of 5 &middot; 4</span></div>
+</section>
+
+<!-- 5. Step 3 -->
+<section class="page step">
+  <div class="step-head"><div class="step-num">03</div><div class="step-icon">{{icon:tax:30}}</div></div>
+  <p class="eyebrow">Step three</p>
+  <h2>Max out every tax-advantaged account.</h2>
+  <div class="step-body">
+    <p>Tax-advantaged accounts are the most powerful legal tool for building wealth. The government lets your money grow, and in some cases lets you contribute, without paying taxes. That difference, compounded over decades, is worth hundreds of thousands of dollars. Fill them in this order:</p>
+    <ol class="order">
+      <li><i>1</i><span><b>TSP (Thrift Savings Plan).</b> Contribute at least 5% to capture the full BRS (Blended Retirement System) match.</span></li>
+      <li><i>2</i><span><b>Roth IRA.</b> Max it every year ($7,000 in 2025). If you deploy to a combat zone, your tax-free pay can go in tax free.</span></li>
+      <li><i>3</i><span><b>HSA (Health Savings Account).</b> Pre-tax contributions, tax-free growth and tax-free medical withdrawals.</span></li>
+      <li><i>4</i><span><b>529.</b> If you have children, start funding it early. Compounding depends on time.</span></li>
+      <li><i>5</i><span><b>Max the TSP.</b> After the above, contribute up to the IRS limit ($23,500 in 2025).</span></li>
+    </ol>
+    <p>Only after all tax-advantaged accounts are maxed should you invest in a taxable brokerage account.</p>
+  </div>
+  <div class="takeaway"><small>The order</small><p>Employer match → Roth IRA → HSA → 529 → Max TSP → Taxable brokerage.</p></div>
+  <div class="foot"><span class="brand">SOLDIER<b>2</b>MILLIONAIRE</span><span>Step 3 of 5 &middot; 5</span></div>
+</section>
+
+<!-- 6. Step 4 -->
+<section class="page step">
+  <div class="step-head"><div class="step-num">04</div><div class="step-icon">{{icon:index:30}}</div></div>
+  <p class="eyebrow">Step four</p>
+  <h2>Invest everything in S&amp;P 500 index funds, and never sell.</h2>
+  <div class="step-body">
+    <p>I do not pick stocks, time the market or watch CNBC. I put every dollar into the C Fund in the TSP or a low-cost S&amp;P 500 index fund (VFIAX, FXAIX or VOO), and I wait.</p>
+    <p>Why the S&amp;P 500? Over any 20-year period in its history, it has never lost money, and its average annual return is about 10%. Compounding 10% over 20 to 30 years turns small, consistent contributions into life-changing wealth. $500 a month ($6,000 a year) at a 10% average annual return grows to about $590,000 in 25 years. You need to be consistent, and you do not need to be a genius.</p>
+    <p>The enemy of investing is you selling during a bear market. I lived through multiple downturns between 2018 and 2025 and never sold a single share. Every dip was a sale, and the market recovered each time.</p>
+  </div>
+  <div class="takeaway"><small>Key takeaway</small><p>C Fund in the TSP, VFIAX or VOO in the Roth IRA. Set it, forget it, and never sell in a panic.</p></div>
+  <div class="foot"><span class="brand">SOLDIER<b>2</b>MILLIONAIRE</span><span>Step 4 of 5 &middot; 6</span></div>
+</section>
+
+<!-- 7. Step 5 -->
+<section class="page step">
+  <div class="step-head"><div class="step-num">05</div><div class="step-icon">{{icon:home:30}}</div></div>
+  <p class="eyebrow">Step five</p>
+  <h2>Buy a home and pay it off quickly.</h2>
+  <div class="step-body">
+    <p>Once your investment accounts are funded and running, buy a home and pay it off as fast as possible. This eliminates your largest monthly expense and sets you up for a significant tax-free gain when you sell.</p>
+    <p>Under IRS Section 121, if you have lived in your home as your primary residence for at least two of the last five years, you can exclude up to $250,000 of capital gains from federal taxes when you sell ($500,000 if married filing jointly).</p>
+    <p>I paid my home off in 2 years and 9 months and paid only $13,500 in total interest, a fraction of what a 30-year mortgage would have cost. Use your VA loan benefit: zero down payment, no private mortgage insurance, and competitive interest rates. It is one of the best mortgage products available to anyone.</p>
+  </div>
+  <div class="takeaway"><small>Key takeaway</small><p>Buy smart and pay it off fast. Live in it 2 of the 5 years before you sell to keep up to $250K of the gain tax free.</p></div>
+  <div class="foot"><span class="brand">SOLDIER<b>2</b>MILLIONAIRE</span><span>Step 5 of 5 &middot; 7</span></div>
+</section>
+
+<!-- 8. Checklist -->
+<section class="page check">
+  <p class="eyebrow">Your mission brief</p>
+  <h2>Quick-action checklist.</h2>
+  <p class="intro">Print this page and check off each item. This is your minimum action plan.</p>
+  <div class="check-grid">
+    <div class="check-card"><header><i>Step 1</i><b>Debt</b></header><ul>
+      <li>List all debts with interest rates</li>
+      <li>Order from highest to lowest rate</li>
+      <li>Pay minimums on all but the top debt</li>
+      <li>Send every extra dollar to the highest-rate debt</li></ul></div>
+    <div class="check-card"><header><i>Step 2</i><b>Savings</b></header><ul>
+      <li>Calculate your savings rate (savings ÷ take-home)</li>
+      <li>Set a target of at least 20%, working toward 50%</li>
+      <li>Automate the transfer so savings leave first</li>
+      <li>Cut one lifestyle expense this week</li></ul></div>
+    <div class="check-card"><header><i>Step 3</i><b>Tax-advantaged accounts</b></header><ul>
+      <li>Log into MyPay and set TSP to at least 5%</li>
+      <li>Open a Roth IRA (Fidelity or Vanguard)</li>
+      <li>Automate monthly Roth IRA contributions</li>
+      <li>Check if an HSA is available through your plan</li></ul></div>
+    <div class="check-card"><header><i>Step 4</i><b>Investing</b></header><ul>
+      <li>Select the C Fund in TSP (S&amp;P 500 equivalent)</li>
+      <li>Select VFIAX, FXAIX or VOO in your Roth IRA</li>
+      <li>Set contributions to automatic and leave them</li>
+      <li>Commit: I will not sell during a downturn</li></ul></div>
+    <div class="check-card"><header><i>Step 5</i><b>Home</b></header><ul>
+      <li>Check VA loan eligibility at VA.gov</li>
+      <li>Get pre-approved when you plan to stay 3+ years</li>
+      <li>Make extra principal payments every month</li>
+      <li>Target payoff in under 10 years</li></ul></div>
+  </div>
+  <div class="foot"><span class="brand">SOLDIER<b>2</b>MILLIONAIRE</span><span>Checklist &middot; 8</span></div>
+</section>
+
+<!-- 9. Final -->
+<section class="page final">
+  <div class="cta">
+    {{icon:calendar:44}}
+    <p class="eyebrow">Free 1-on-1 session</p>
+    <h2>Want Joe to build your personal plan?</h2>
+    <p>This guide gives you the system. A free 30-minute session gives you a plan built around your rank, pay and goals.</p>
+    <a class="pill" href="https://www.soldiertomillionaire.com/book">soldiertomillionaire.com/book</a>
+    <p class="facts">Free &middot; 30 minutes &middot; Built around your military situation</p>
+  </div>
+  <div class="closing">
+    <div class="brand">SOLDIER<b>2</b>MILLIONAIRE</div>
+    <p>soldiertomillionaire.com &middot; Joe Do, US Army</p>
+  </div>
+  <p class="disclaimer">This guide is for educational purposes only. Joe Do is not a licensed financial advisor. Please consult a licensed professional for personalized financial advice.</p>
+</section>
+
+</body>
+</html>
