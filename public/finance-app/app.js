@@ -8,8 +8,8 @@ const CATEGORIES = {
 };
 
 const CAT_COLORS = [
-  '#4f8ef7','#22c55e','#ef4444','#a855f7','#f59e0b','#06b6d4','#ec4899',
-  '#84cc16','#f97316','#8b5cf6','#14b8a6','#e11d48','#0ea5e9','#d97706',
+  '#2D4A1E','#C9A84C','#6E8F52','#B4462F','#8C6D2A','#A8BC8F','#1A1F14',
+  '#E2CB8B','#4F7A3A','#D98A5F','#7A8471','#5C4A1E','#93B07A','#C9B79A',
 ];
 
 const ASSET_TYPE_LABELS = {
@@ -301,17 +301,17 @@ function renderMonthlyChart() {
     data: {
       labels: MONTHS,
       datasets: [
-        { label: 'Income', data: monthlyIncome, backgroundColor: 'rgba(34,197,94,0.7)', borderRadius: 4, borderSkipped: false },
-        { label: 'Expenses', data: monthlyExpense, backgroundColor: 'rgba(239,68,68,0.7)', borderRadius: 4, borderSkipped: false },
+        { label: 'Income', data: monthlyIncome, backgroundColor: 'rgba(45,74,30,0.88)', borderRadius: 6, borderSkipped: false },
+        { label: 'Expenses', data: monthlyExpense, backgroundColor: 'rgba(201,168,76,0.9)', borderRadius: 6, borderSkipped: false },
       ],
     },
     options: {
       responsive: true,
       maintainAspectRatio: true,
-      plugins: { legend: { labels: { color: '#6b7a99', boxWidth: 12, font: { size: 11 } } } },
+      plugins: { legend: { labels: { color: '#4A5240', boxWidth: 12, usePointStyle: true, font: { size: 12, family: 'DM Sans' } } } },
       scales: {
-        x: { grid: { color: '#2a3147' }, ticks: { color: '#6b7a99', font: { size: 11 } } },
-        y: { grid: { color: '#2a3147' }, ticks: { color: '#6b7a99', font: { size: 11 }, callback: v => '$' + v.toLocaleString() } },
+        x: { grid: { display: false }, ticks: { color: '#6B7565', font: { size: 11, family: 'DM Sans' } } },
+        y: { grid: { color: 'rgba(26,31,20,0.07)' }, border: { display: false }, ticks: { color: '#6B7565', font: { size: 11, family: 'DM Sans' }, callback: v => '$' + v.toLocaleString() } },
       },
     },
   });
@@ -339,7 +339,7 @@ function renderCategoryChart() {
     type: 'doughnut',
     data: {
       labels: cats.map(c => c[0]),
-      datasets: [{ data: cats.map(c => c[1]), backgroundColor: colors, borderWidth: 0, hoverOffset: 6 }],
+      datasets: [{ data: cats.map(c => c[1]), backgroundColor: colors, borderWidth: 3, borderColor: '#F9F5EE', hoverOffset: 6 }],
     },
     options: {
       responsive: true,

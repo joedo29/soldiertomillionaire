@@ -869,3 +869,116 @@ select {
   cursor: pointer;
 }
 .select-sm { background-position: right 10px center; padding-right: 30px; }
+
+
+/* ══════════════════════════════════════
+   LIGHT THEME — matches the rest of soldiertomillionaire.com: white page,
+   cream rounded tiles, dark type, army green and gold accents.
+   Everything above reads these variables, so most of the app follows.
+══════════════════════════════════════ */
+:root {
+  --bg:          #FFFFFF;
+  --bg-2:        #F9F5EE;
+  --bg-3:        #FFFFFF;
+  --border:      rgba(26,31,20,0.10);
+  --text:        #1A1F14;
+  --text-muted:  #6B7565;
+  --accent:      #C9A84C;
+  --accent-hover:#E8C86A;
+  --army:        #2D4A1E;
+
+  --green:       #2E7D46;
+  --green-bg:    rgba(46,125,70,0.10);
+  --red:         #B4462F;
+  --red-bg:      rgba(180,70,47,0.10);
+  --blue:        #9A7B2C;
+  --blue-bg:     rgba(201,168,76,0.16);
+  --purple:      #3D6429;
+  --purple-bg:   rgba(61,100,41,0.10);
+  --yellow:      #A86B0B;
+
+  --radius:      24px;
+  --radius-sm:   14px;
+  --shadow:      0 24px 48px -24px rgba(26,31,20,0.35);
+}
+body { -webkit-font-smoothing: antialiased; }
+
+/* Sidebar: cream column, dark logo, pill nav */
+.sidebar { background: var(--bg-2); border-right: none; padding: 24px 14px; }
+.sidebar-logo { border-bottom: none; padding-bottom: 12px; }
+.logo-text { color: var(--text); font-size: 20px; }
+.nav-item-back { background: #fff; border: none; color: var(--army); border-radius: 999px; padding: 9px 14px; }
+.nav-item-back:hover { background: #fff; box-shadow: 0 8px 18px -12px rgba(26,31,20,0.5); }
+.nav-item { border-radius: 999px; padding: 10px 14px; color: var(--text-muted); font-weight: 600; }
+.nav-item:hover { background: rgba(26,31,20,0.05); color: var(--text); }
+.nav-item.active { background: var(--text); color: #fff; }
+.sidebar-footer { border-top: none; }
+.net-worth-card { background: var(--text); border-radius: 20px; padding: 16px 18px;
+  background-image: radial-gradient(ellipse at 100% 0%, rgba(201,168,76,0.3), transparent 60%); }
+.nw-label { color: rgba(255,255,255,0.6); text-transform: none; letter-spacing: 0; font-size: 12px; font-weight: 600; }
+.nw-value { color: var(--accent-hover); font-size: 24px; letter-spacing: -0.03em; }
+
+/* Main area and page titles */
+.main { padding: 36px 40px; }
+.page-header { margin-bottom: 28px; }
+.page-header h1 { font-size: clamp(28px, 3vw, 40px); letter-spacing: -0.035em; line-height: 1.05; }
+
+/* Buttons: pills */
+.btn { border-radius: 999px; padding: 10px 18px; font-size: 14px; }
+.btn-sm { padding: 8px 14px; font-size: 13px; }
+.btn-primary { background: var(--army); color: #fff; }
+.btn-primary:hover { background: #3D6429; }
+.btn-ghost { background: var(--bg-2); border: none; color: var(--text); }
+.btn-ghost:hover { background: #F0EADC; color: var(--text); }
+.btn-icon { border-radius: 999px; }
+
+/* Tiles */
+.card { border: none; border-radius: var(--radius); padding: 26px; margin-bottom: 18px; }
+.card-header h3 { font-size: 18px; font-weight: 700; letter-spacing: -0.02em; }
+.stats-grid { gap: 14px; margin-bottom: 18px; }
+.stat-card { border: none; border-radius: var(--radius); padding: 22px; transition: transform 0.35s cubic-bezier(0.22,1,0.36,1), background 0.3s, box-shadow 0.35s; }
+.stat-card:hover { transform: translateY(-3px); background: #fff; box-shadow: var(--shadow); }
+.stat-card.income, .stat-card.expense, .stat-card.asset, .stat-card.balance { border-left: none; }
+.stat-icon { border-radius: 14px; width: 44px; height: 44px; }
+.stat-label { text-transform: none; letter-spacing: 0; font-size: 13px; font-weight: 600; }
+.stat-value { font-size: 26px; letter-spacing: -0.035em; color: var(--text); }
+.charts-row { gap: 14px; margin-bottom: 18px; }
+.legend-item { font-size: 12px; }
+
+/* Lists and inputs sit on white inside cream tiles */
+.tx-item { border-bottom-color: rgba(26,31,20,0.07); }
+.tx-icon { border-radius: 12px; }
+input[type="text"], input[type="number"], input[type="date"], select, textarea,
+.input-sm, .select-sm { background-color: #fff; border: 1px solid rgba(26,31,20,0.12); border-radius: 12px; font-size: 14px; padding-top: 11px; padding-bottom: 11px; }
+.input-sm, .select-sm { padding-top: 8px; padding-bottom: 8px; font-size: 13px; }
+input:focus, select:focus, textarea:focus, .input-sm:focus, .select-sm:focus { border-color: var(--army); box-shadow: 0 0 0 4px rgba(45,74,30,0.1); }
+select option { background: #fff; color: var(--text); }
+
+/* Modals: white sheet on a soft dimmed page */
+.modal-overlay, .modal-backdrop { background: rgba(26,31,20,0.35); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+.modal, .disclaimer-modal { background: #fff; border: none; border-radius: 28px; box-shadow: 0 40px 80px -30px rgba(26,31,20,0.45); }
+.dm-card { background: var(--bg-2); border: none; border-radius: 18px; }
+.dm-title { font-size: 24px; letter-spacing: -0.03em; }
+.dm-disclaimer { border-radius: 16px; }
+.dm-disclaimer p { color: #7A5A12; }
+.dm-disclaimer strong { color: #5E4510; }
+.dm-flow-step { border-radius: 14px; }
+
+/* Phone: white page, cream tiles, frosted bottom bar */
+@media (max-width: 768px) {
+  .main { padding: 18px 14px; padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
+  .page-header h1 { font-size: 30px; }
+  .card { padding: 18px; border-radius: 22px; }
+  .stat-card { padding: 16px 14px; border-radius: 22px; }
+  .stat-value { font-size: 19px; }
+  .mobile-nav { background: rgba(255,255,255,0.86); -webkit-backdrop-filter: saturate(180%) blur(16px); backdrop-filter: saturate(180%) blur(16px); border-top: 1px solid rgba(26,31,20,0.08); }
+  .mobile-nav-item.active { color: var(--army); }
+  .mobile-nav-add { background: var(--army); color: #fff !important; border-radius: 999px; box-shadow: 0 8px 18px -6px rgba(45,74,30,0.5); }
+  .mobile-nav-back { color: var(--army) !important; }
+  .modal, .disclaimer-modal { border-radius: 28px 28px 0 0; }
+}
+
+/* Filter and year pickers keep their natural width instead of the full-width form rule. */
+.input-sm, .select-sm { width: auto; flex: 0 0 auto; }
+#filter-search { flex: 1 1 200px; min-width: 140px; }
+.filters-bar { gap: 10px; }
