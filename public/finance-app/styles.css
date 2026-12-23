@@ -862,3 +862,13 @@ select option { background: #fff; color: var(--text); }
 .toast.open { opacity: 1; visibility: visible; transform: translate(-50%, 0); }
 @media (max-width: 768px) { .toast { bottom: calc(96px + env(safe-area-inset-bottom)); } }
 @media (max-width: 640px) { .page-header .header-actions { justify-self: stretch; } .header-actions .file-btn { flex: 1; min-height: 48px; } }
+
+/* Delete confirmation */
+.modal.confirm-sheet { max-width: 420px; }
+.confirm-sheet .entry-scroll { padding-top: 26px; }
+.confirm-sheet h2 { margin-bottom: 4px; font-size: 24px; font-weight: 700; line-height: 1.15; letter-spacing: -0.03em; }
+.confirm-item { display: flex; align-items: center; gap: 14px; padding: 14px; border-radius: 22px; background: var(--bg-2); }
+.confirm-item .ledger-amount.is-in { color: #2D4A1E; }
+.confirm-item .ledger-amount.is-out { color: #9C3A25; }
+.entry-save.is-danger { background: #9C3A25; }
+.entry-save.is-danger:hover { background: #842F1D; }

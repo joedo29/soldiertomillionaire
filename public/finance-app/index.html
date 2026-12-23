@@ -7,7 +7,7 @@
   <link rel="canonical" href="https://www.soldiertomillionaire.com/tracker" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/finance-app/styles.css?v=2026-12-23o" />
+  <link rel="stylesheet" href="/finance-app/styles.css?v=2026-12-23p" />
 </head>
 <body>
   <div class="app">
@@ -468,6 +468,23 @@
     </div>
   </div>
 
+  <!-- Delete: sits on top of the edit sheet -->
+  <div class="modal-overlay" id="delete-modal" role="alertdialog" aria-modal="true" aria-labelledby="delete-title" aria-describedby="delete-text">
+    <div class="modal entry-sheet confirm-sheet">
+      <div class="entry-form">
+        <div class="entry-scroll">
+          <h2 id="delete-title"></h2>
+          <p class="import-text" id="delete-text">This can't be undone.</p>
+          <div class="confirm-item" id="delete-item"></div>
+        </div>
+        <div class="entry-foot">
+          <button type="button" class="entry-save is-danger" id="delete-yes">Delete</button>
+          <button type="button" class="entry-delete is-quiet" id="delete-no">Keep it</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <div class="toast" id="toast" role="status"></div>
 
   <!-- Mobile bottom nav -->
@@ -493,6 +510,6 @@
     </button>
   </nav>
 
-  <script src="/finance-app/app.js?v=2026-12-23o"></script>
+  <script src="/finance-app/app.js?v=2026-12-23p"></script>
 </body>
 </html>

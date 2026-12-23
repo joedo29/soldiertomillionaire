@@ -218,11 +218,16 @@ document.getElementById('transaction-form').addEventListener('submit', e => {
 document.getElementById('delete-tx-btn').addEventListener('click', () => {
   const id = document.getElementById('edit-id').value;
   const tx = data.transactions.find(t => String(t.id) === id);
-  if (!tx || !confirm(`Delete "${tx.description}"?`)) return;
-  data.transactions = data.transactions.filter(t => t !== tx);
-  saveData(data);
-  closeModal();
-  refreshAll();
+  if (!tx) return;
+  const [icon, color] = txLook(tx);
+  const isIn = tx.type === 'income';
+  const day = new Date(tx.date + 'T00:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+  askDelete({ kind: isIn ? 'income' : 'expense', icon, color, name: tx.description, meta: `${day} · ${tx.category}`, amount: (isIn ? '+' : '-') + money(tx.amount), isIn }, () => {
+    data.transactions = data.transactions.filter(t => t !== tx);
+    saveData(data);
+    closeModal();
+    refreshAll();
+  });
 });
 
 // iPhone Safari scrolls the whole page to clear the keyboard and can leave it there.
@@ -230,6 +235,46 @@ document.getElementById('delete-tx-btn').addEventListener('click', () => {
 document.addEventListener('focusout', () => setTimeout(() => {
   if (!document.activeElement?.matches('input, select, textarea')) window.scrollTo(0, 0);
 }, 60));
+
+// ── Modal: Delete confirmation ────────────────────────────────────────────────
+
+const deleteModal = document.getElementById('delete-modal');
+let onDelete = null;
+let deleteOpener = null;
+
+function askDelete(item, onYes) {
+  onDelete = onYes;
+  deleteOpener = document.activeElement;
+  document.getElementById('delete-title').textContent = `Delete this ${item.kind}?`;
+  document.getElementById('delete-item').innerHTML = `
+    <span class="ledger-icon" style="background:${item.color}">${lineIcon(item.icon)}</span>
+    <span class="ledger-main">
+      <span class="ledger-text"><span class="ledger-name">${escHtml(item.name)}</span><span class="ledger-meta">${escHtml(item.meta)}</span></span>
+      <span class="ledger-amount ${item.isIn ? 'is-in' : 'is-out'}">${item.amount}</span>
+    </span>`;
+  deleteModal.classList.add('open');
+  document.getElementById('delete-no').focus({ preventScroll: true });
+}
+
+function closeDelete() {
+  deleteModal.classList.remove('open');
+  onDelete = null;
+  if (deleteOpener?.isConnected) deleteOpener.focus({ preventScroll: true });
+}
+
+document.getElementById('delete-no').addEventListener('click', closeDelete);
+document.getElementById('delete-yes').addEventListener('click', () => {
+  const run = onDelete;
+  closeDelete();
+  run?.();
+  toast('Deleted.');
+});
+deleteModal.addEventListener('click', e => { if (e.target === deleteModal) closeDelete(); });
+// Runs before the edit sheet's own handler, so Escape closes only this one.
+document.addEventListener('keydown', e => {
+  if (!deleteModal.classList.contains('open')) return;
+  if (e.key === 'Escape') { e.stopImmediatePropagation(); closeDelete(); }
+}, true);
 
 // ── Modal: Asset / Liability ──────────────────────────────────────────────────
 
@@ -324,12 +369,18 @@ document.getElementById('asset-form').addEventListener('submit', e => {
 document.getElementById('delete-asset-btn').addEventListener('click', () => {
   const id = document.getElementById('asset-edit-id').value;
   const asset = data.assets.find(a => String(a.id) === id);
-  if (!asset || !confirm(`Delete "${asset.name}"?`)) return;
-  data.assets = data.assets.filter(a => a !== asset);
-  saveData(data);
-  closeAssetModal();
-  renderAssets();
-  updateSidebarNetWorth();
+  if (!asset) return;
+  const owed = isLiability(asset);
+  askDelete({
+    kind: owed ? 'liability' : 'asset', icon: owed ? debtIcon(asset.name) : assetType(asset), color: owed ? DEBT_COLORS[0] : ASSET_COLORS[assetType(asset)],
+    name: asset.name, meta: owed ? 'Something you owe' : ASSET_TYPE_LABELS[assetType(asset)], amount: money(amountOf(asset)), isIn: !owed,
+  }, () => {
+    data.assets = data.assets.filter(a => a !== asset);
+    saveData(data);
+    closeAssetModal();
+    renderAssets();
+    updateSidebarNetWorth();
+  });
 });
 
 // ── Render: Dashboard ─────────────────────────────────────────────────────────
