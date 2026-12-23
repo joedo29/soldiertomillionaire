@@ -7,11 +7,6 @@ const CATEGORIES = {
   income:  ['Salary','Freelance','Investments','Rental','Business','Bonus','Gift','Refund','Other'],
 };
 
-const CAT_COLORS = [
-  '#2D4A1E','#C9A84C','#6E8F52','#B4462F','#8C6D2A','#A8BC8F','#1A1F14',
-  '#E2CB8B','#4F7A3A','#D98A5F','#7A8471','#5C4A1E','#93B07A','#C9B79A',
-];
-
 const ASSET_TYPE_LABELS = {
   cash: 'Cash & Bank', investment: 'Investment', property: 'Property',
   vehicle: 'Vehicle', liability: 'Liability', other: 'Other',
@@ -33,7 +28,6 @@ let data = loadData();
 
 // ── Utilities ─────────────────────────────────────────────────────────────────
 
-const fmt = (n) => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', minimumFractionDigits: 2 }).format(n);
 
 const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 
@@ -338,10 +332,11 @@ document.getElementById('delete-asset-btn').addEventListener('click', () => {
 
 // ── Render: Dashboard ─────────────────────────────────────────────────────────
 
-let monthlyChart = null;
-let categoryChart = null;
+let pickedMonth = null;     // 0–11, or null for the latest month with entries
+let pickedCategory = null;  // index into the category list, or null for the total
 
 function renderDashboard() {
+  pickedMonth = pickedCategory = null;
   populateYearSelects();
   const year = document.getElementById('chart-year-select').value || String(new Date().getFullYear());
   renderYearStats(year);
@@ -381,78 +376,111 @@ function renderYearStats(year) {
   updateSidebarNetWorth();
 }
 
-function renderMonthlyChart() {
-  const year = document.getElementById('chart-year-select').value || String(new Date().getFullYear());
-  const monthlyIncome = Array(12).fill(0);
-  const monthlyExpense = Array(12).fill(0);
+const chartYear = () => document.getElementById('chart-year-select').value || String(new Date().getFullYear());
 
-  data.transactions.forEach(t => {
-    if (t.date.startsWith(year)) {
-      const m = parseInt(t.date.slice(5,7)) - 1;
-      if (t.type === 'income') monthlyIncome[m] += t.amount;
-      else monthlyExpense[m] += t.amount;
-    }
-  });
-
-  const ctx = document.getElementById('monthly-chart').getContext('2d');
-  if (monthlyChart) monthlyChart.destroy();
-
-  monthlyChart = new Chart(ctx, {
-    type: 'bar',
-    data: {
-      labels: MONTHS,
-      datasets: [
-        { label: 'Income', data: monthlyIncome, backgroundColor: 'rgba(45,74,30,0.88)', borderRadius: 6, borderSkipped: false },
-        { label: 'Expenses', data: monthlyExpense, backgroundColor: 'rgba(201,168,76,0.9)', borderRadius: 6, borderSkipped: false },
-      ],
-    },
-    options: {
-      responsive: true,
-      maintainAspectRatio: true,
-      plugins: { legend: { labels: { color: '#4A5240', boxWidth: 12, usePointStyle: true, font: { size: 12, family: 'DM Sans' } } } },
-      scales: {
-        x: { grid: { display: false }, ticks: { color: '#6B7565', font: { size: 11, family: 'DM Sans' } } },
-        y: { grid: { color: 'rgba(26,31,20,0.07)' }, border: { display: false }, ticks: { color: '#6B7565', font: { size: 11, family: 'DM Sans' }, callback: v => '$' + v.toLocaleString() } },
-      },
-    },
-  });
+// Rounds up to a tidy top for the scale, e.g. 6,400 → 8,000.
+function niceTop(v) {
+  const p = 10 ** Math.floor(Math.log10(v));
+  return [1, 1.5, 2, 3, 4, 5, 6, 8, 10].find(n => n * p >= v * 0.9999) * p;
 }
+
+const shortMoney = n => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', notation: 'compact', maximumFractionDigits: n < 10 ? 2 : 1 }).format(n);
+
+function renderMonthlyChart() {
+  const year = chartYear();
+  const months = MONTHS.map((_, m) => {
+    const txs = data.transactions.filter(t => t.date.startsWith(`${year}-${String(m + 1).padStart(2, '0')}`));
+    return { m, count: txs.length, income: sumType(txs, 'income'), expense: sumType(txs, 'expense') };
+  });
+  const active = months.filter(r => r.count);
+  const peak = Math.max(...months.flatMap(r => [r.income, r.expense]));
+  const empty = !(peak > 0);
+  document.getElementById('mc-body').hidden = empty;
+  document.getElementById('mc-none').hidden = !empty;
+  document.getElementById('mc-none').textContent = `No entries in ${year} yet. Your months will show up here.`;
+  if (empty) return;
+
+  const now = months[pickedMonth ?? active[active.length - 1].m];
+  document.getElementById('mc-when').textContent = `${longMonth(now.m)} ${year}`;
+  setFigure('mc-net', signed(now.income - now.expense));
+  document.getElementById('mc-net').classList.toggle('is-out', now.income < now.expense);
+  document.getElementById('mc-in').textContent = `${money(now.income)} in`;
+  document.getElementById('mc-out').textContent = `${money(now.expense)} out`;
+
+  const top = niceTop(peak);
+  document.getElementById('mc-top').textContent = shortMoney(top);
+  document.getElementById('mc-mid').textContent = shortMoney(top / 2);
+  const bar = (cls, v) => `<i class="${cls}" style="height:${(v / top) * 100}%"${v > 0 ? '' : ' hidden'}></i>`;
+  document.getElementById('mc-cols').innerHTML = months.map(r => `
+    <button type="button" class="mc-col" data-month="${r.m}" aria-pressed="${r.m === now.m}" aria-label="${longMonth(r.m)}: ${money(r.income)} in, ${money(r.expense)} out">
+      <span class="mc-bars">${bar('is-in', r.income)}${bar('is-out', r.expense)}</span>
+      <span class="mc-name">${MONTHS[r.m][0]}<span>${MONTHS[r.m].slice(1)}</span></span>
+    </button>`).join('');
+}
+
+document.getElementById('mc-cols').addEventListener('click', e => {
+  const col = e.target.closest('[data-month]');
+  if (!col) return;
+  pickedMonth = Number(col.dataset.month);
+  renderMonthlyChart();
+  document.querySelector(`[data-month="${pickedMonth}"]`).focus({ preventScroll: true });
+});
+
+const CATEGORY_ROWS = 6;
 
 function renderCategoryChart() {
-  const year = document.getElementById('chart-year-select').value || String(new Date().getFullYear());
-  const expenses = data.transactions.filter(t => t.type === 'expense' && t.date.startsWith(year));
-  const catMap = {};
-  expenses.forEach(t => { catMap[t.category] = (catMap[t.category] || 0) + t.amount; });
-  const cats = Object.entries(catMap).sort((a,b) => b[1]-a[1]).slice(0, 8);
+  const year = chartYear();
+  const byName = new Map();
+  data.transactions.filter(t => t.type === 'expense' && t.date.startsWith(year))
+    .forEach(t => byName.set(t.category, (byName.get(t.category) || 0) + t.amount));
+  const sorted = [...byName].filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]);
+  const total = sorted.reduce((s, [, v]) => s + v, 0);
 
-  const ctx = document.getElementById('category-chart').getContext('2d');
-  if (categoryChart) categoryChart.destroy();
+  document.getElementById('cc-body').hidden = !sorted.length;
+  document.getElementById('cc-none').hidden = !!sorted.length;
+  document.getElementById('cc-none').textContent = `No spending in ${year} yet.`;
+  if (!sorted.length) return;
 
-  if (!cats.length) {
-    ctx.clearRect(0,0,300,200);
-    document.getElementById('category-legend').innerHTML = '<span style="color:var(--text-muted);font-size:12px">No expense data yet</span>';
-    return;
-  }
-
-  const colors = cats.map((_, i) => CAT_COLORS[i % CAT_COLORS.length]);
-
-  categoryChart = new Chart(ctx, {
-    type: 'doughnut',
-    data: {
-      labels: cats.map(c => c[0]),
-      datasets: [{ data: cats.map(c => c[1]), backgroundColor: colors, borderWidth: 3, borderColor: '#F9F5EE', hoverOffset: 6 }],
-    },
-    options: {
-      responsive: true,
-      cutout: '68%',
-      plugins: { legend: { display: false }, tooltip: { callbacks: { label: ctx => ` ${ctx.label}: ${fmt(ctx.raw)}` } } },
-    },
+  // Small categories are grouped so the ring always adds up to everything spent.
+  const shown = sorted.length > CATEGORY_ROWS ? sorted.slice(0, CATEGORY_ROWS - 1) : sorted;
+  const rows = shown.map(([name, value]) => {
+    const [icon, color] = txLook({ type: 'expense', category: name });
+    return { name, value, icon, color };
   });
+  const rest = sorted.slice(shown.length);
+  if (rest.length) rows.push({ name: `${rest.length} more`, value: rest.reduce((s, [, v]) => s + v, 0), icon: 'other', color: '#A9AD9C' });
 
-  document.getElementById('category-legend').innerHTML = cats.map((c, i) =>
-    `<div class="legend-item"><div class="legend-dot" style="background:${colors[i]}"></div>${c[0]}</div>`
-  ).join('');
+  const picked = rows[pickedCategory];
+  document.getElementById('cc-label').textContent = picked ? picked.name : `Spent in ${year}`;
+  setFigure('cc-total', money(picked ? picked.value : total));
+  document.getElementById('cc-share').textContent = picked ? percent(picked.value, total) : '';
+
+  const gap = rows.length > 1 ? 1.2 : 0;
+  let at = 0;
+  document.getElementById('cc-svg').innerHTML = rows.map((r, i) => {
+    const size = (r.value / total) * 100;
+    const arc = `<circle cx="60" cy="60" r="50" pathLength="100" stroke="${r.color}" stroke-dasharray="${Math.max(size - gap, 0.5)} 100" stroke-dashoffset="${-(at + gap / 2)}" data-cat="${i}"${picked && picked !== r ? ' class="is-dim"' : ''}/>`;
+    at += size;
+    return arc;
+  }).join('');
+
+  document.getElementById('cc-list').innerHTML = rows.map((r, i) => `
+    <button type="button" class="cc-row" data-cat="${i}" aria-pressed="${picked === r}">
+      <span class="cc-icon" style="background:${r.color}">${lineIcon(r.icon)}</span>
+      <span class="cc-name">${escHtml(r.name)}</span>
+      <span class="cc-amount">${money(r.value)}</span>
+      <span class="cc-pct">${percent(r.value, total)}</span>
+    </button>`).join('');
 }
+
+document.getElementById('cc-body').addEventListener('click', e => {
+  const hit = e.target.closest('[data-cat]');
+  if (!hit) return;
+  const i = Number(hit.dataset.cat);
+  pickedCategory = pickedCategory === i ? null : i;
+  renderCategoryChart();
+  document.querySelector(`.cc-row[data-cat="${i}"]`).focus({ preventScroll: true });
+});
 
 function renderRecentTransactions() {
   const recent = [...data.transactions].sort((a,b) => b.date.localeCompare(a.date)).slice(0, 8);
@@ -463,6 +491,7 @@ function renderRecentTransactions() {
 
 document.getElementById('chart-year-select').addEventListener('change', () => {
   const year = document.getElementById('chart-year-select').value;
+  pickedMonth = pickedCategory = null;
   renderYearStats(year);
   renderMonthlyChart();
   renderCategoryChart();
@@ -999,9 +1028,6 @@ data = loadData();
 renderDashboard();
 populateYearSelects();
 
-// The chart remembers label widths from its first draw. Rebuild it once the web font is in,
-// or the wider letters get cut off at the left edge.
-document.fonts?.load('11px "DM Sans"').then(renderMonthlyChart).catch(() => {});
 
 // Show welcome modal on first visit
 if (!localStorage.getItem('ft_help_seen')) {

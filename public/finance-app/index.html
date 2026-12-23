@@ -7,8 +7,7 @@
   <link rel="canonical" href="https://www.soldiertomillionaire.com/tracker" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet" />
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
-  <link rel="stylesheet" href="/finance-app/styles.css?v=2026-12-23m" />
+  <link rel="stylesheet" href="/finance-app/styles.css?v=2026-12-23n" />
 </head>
 <body>
   <div class="app">
@@ -44,7 +43,7 @@
           <span class="nw-hero-key" id="side-worth-key"></span>
         </span>
       </button>
-      <a href="/" class="nav-item-back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.500 6L8.500 12l6 6"/></svg>Back to website</a>
+      <a href="/" class="nav-item-back" aria-label="Back to the Soldier to Millionaire website"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.500 6L8.500 12l6 6"/></svg>Soldier to Millionaire</a>
     </aside>
 
   <!-- ── Disclaimer / Welcome Modal ── -->
@@ -119,7 +118,7 @@
 
     <!-- Main Content -->
     <main class="main">
-        <a href="/" class="site-back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.500 6L8.500 12l6 6"/></svg>Website</a>
+        <a href="/" class="site-back" aria-label="Back to the Soldier to Millionaire website"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.500 6L8.500 12l6 6"/></svg>Soldier to Millionaire</a>
       <!-- Dashboard Page -->
       <div class="page active" id="page-dashboard">
         <div class="page-header">
@@ -170,18 +169,37 @@
         </div>
 
         <div class="charts-row">
-          <div class="card chart-card">
-            <div class="card-header">
-              <h3>Monthly Overview</h3>
-              <select id="chart-year-select" class="select-sm"></select>
+          <section class="card chart-card" aria-labelledby="mc-title">
+            <header class="chart-head">
+              <h3 id="mc-title">Monthly overview</h3>
+              <select id="chart-year-select" class="tx-pick" aria-label="Year"></select>
+            </header>
+            <div class="chart-body" id="mc-body">
+              <div class="mc-read" aria-live="polite">
+                <div>
+                  <span class="mc-when" id="mc-when"></span>
+                  <span class="mc-net" id="mc-net"></span>
+                </div>
+                <div class="mc-split"><span id="mc-in"></span><span id="mc-out"></span></div>
+              </div>
+              <div class="mc-plot">
+                <div class="mc-lines" aria-hidden="true"><span id="mc-top"></span><span id="mc-mid"></span><span></span></div>
+                <div class="mc-cols" id="mc-cols" role="group" aria-label="Pick a month"></div>
+              </div>
             </div>
-            <canvas id="monthly-chart" height="200"></canvas>
-          </div>
-          <div class="card chart-card">
-            <div class="card-header"><h3>Spending by Category</h3></div>
-            <canvas id="category-chart" height="200"></canvas>
-            <div id="category-legend" class="category-legend"></div>
-          </div>
+            <p class="ledger-empty" id="mc-none" hidden></p>
+          </section>
+          <section class="card chart-card" aria-labelledby="cc-title">
+            <header class="chart-head"><h3 id="cc-title">Spending by category</h3></header>
+            <div class="cc-body" id="cc-body">
+              <div class="cc-ring">
+                <svg viewBox="0 0 120 120" id="cc-svg" aria-hidden="true"></svg>
+                <div class="cc-mid" aria-live="polite"><span id="cc-label"></span><strong id="cc-total"></strong><span id="cc-share"></span></div>
+              </div>
+              <div class="cc-list" id="cc-list" role="group" aria-label="Categories"></div>
+            </div>
+            <p class="ledger-empty" id="cc-none" hidden></p>
+          </section>
         </div>
 
         <div class="card">
@@ -455,6 +473,6 @@
     </button>
   </nav>
 
-  <script src="/finance-app/app.js?v=2026-12-23m"></script>
+  <script src="/finance-app/app.js?v=2026-12-23n"></script>
 </body>
 </html>
