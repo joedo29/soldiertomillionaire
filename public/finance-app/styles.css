@@ -804,3 +804,65 @@ select option { background: #fff; color: var(--text); }
   .site-back svg { width: 20px; height: 20px; }
 }
 @media (max-width: 350px) { .mobile-nav { left: 6px; right: 6px; } .mobile-nav-item.mobile-nav-add { margin: 0 3px; } }
+
+/* ══════════════════════════════════════
+   ADD / EDIT TRANSACTION — amount first, details as one list.
+   Each field fills its whole row, so tapping anywhere on the row works.
+══════════════════════════════════════ */
+.modal.entry-sheet { max-width: 480px; max-height: min(820px, 92dvh); padding: 0; overflow: hidden; display: flex; }
+.entry-sheet { --tone: #9C3A25; --tint: #FAE9E1; }
+.is-income .entry-sheet { --tone: #2D4A1E; --tint: #E9F0E1; }
+.entry-sheet form { display: flex; flex-direction: column; flex: 1; min-width: 0; min-height: 0; }
+.entry-scroll { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 22px 22px 8px; }
+.entry-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+.entry-head h2 { font-size: 24px; font-weight: 700; letter-spacing: -0.03em; }
+.entry-close { display: grid; place-items: center; width: 40px; height: 40px; border: 0; border-radius: 50%; background: var(--bg-2); color: #566050; cursor: pointer; transition: background 0.2s; }
+.entry-close:hover { background: #ECE7D9; }
+.entry-close svg { width: 18px; height: 18px; }
+.entry-sheet .kind-switch { margin-bottom: 12px; }
+.entry-sheet .kind-switch button { font-size: 15px; }
+
+.entry-sheet label { margin: 0; font-size: 13px; font-weight: 600; letter-spacing: 0; text-transform: none; color: #566050; }
+.entry-amount { container-type: inline-size; padding: 18px 20px 14px; margin-bottom: 12px; border-radius: 24px; background: var(--tint); transition: background 0.25s, box-shadow 0.2s; }
+.entry-amount:focus-within { box-shadow: inset 0 0 0 2px var(--tone); }
+.entry-sheet .entry-amount label { color: var(--tone); }
+.entry-figure { display: flex; align-items: baseline; gap: 3px; color: var(--tone); font-size: min(52px, calc(158cqw / var(--len, 7))); font-weight: 700; letter-spacing: -0.04em; line-height: 1.2; }
+.entry-figure input[type="number"] { flex: 1; min-width: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; color: inherit; font: inherit; font-size: inherit !important; letter-spacing: inherit; -moz-appearance: textfield; appearance: textfield; }
+.entry-figure input::-webkit-outer-spin-button, .entry-figure input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.entry-figure input::placeholder { color: var(--tone); opacity: 0.35; }
+
+.entry-list { overflow: hidden; border-radius: 24px; background: var(--bg-2); }
+.entry-row { position: relative; }
+.entry-row + .entry-row::before { content: ''; position: absolute; z-index: 1; top: 0; left: 68px; right: 0; height: 1px; background: rgba(26,31,20,0.09); }
+.entry-icon { position: absolute; z-index: 1; top: 14px; left: 14px; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 13px; background: #E6E5DC; color: #566050; pointer-events: none; transition: background 0.2s; }
+.is-category .entry-icon { color: #fff; }
+.entry-icon svg { width: 22px; height: 22px; }
+.entry-sheet .entry-row label { position: absolute; z-index: 1; top: 12px; left: 68px; pointer-events: none; }
+.entry-row input[type="text"], .entry-row input[type="date"], .entry-row select, .entry-row textarea {
+  display: block; width: 100%; min-height: 68px; margin: 0; padding: 32px 18px 12px 68px; border: 0; border-radius: 0; background-color: transparent; box-shadow: none;
+  color: var(--text); font-family: inherit; font-size: 16px; font-weight: 600; line-height: 24px; letter-spacing: -0.01em; text-overflow: ellipsis;
+}
+.entry-row select { padding-right: 44px; cursor: pointer; }
+.entry-row textarea { height: 92px; font-weight: 500; resize: none; }
+.entry-row ::placeholder { color: #8B9284; font-weight: 500; }
+.entry-row input:focus, .entry-row select:focus, .entry-row textarea:focus { background-color: #fff; box-shadow: inset 0 0 0 2px var(--tone); }
+.entry-row:first-child > input { border-radius: 24px 24px 0 0; }
+.entry-row:last-child > textarea { border-radius: 0 0 24px 24px; }
+
+.entry-foot { padding: 14px 22px calc(18px + env(safe-area-inset-bottom)); }
+.entry-save, .entry-delete { display: block; width: 100%; border: 0; border-radius: 999px; font-family: inherit; font-weight: 700; cursor: pointer; transition: background 0.2s; }
+.entry-save { min-height: 54px; background: var(--army); color: #fff; font-size: 17px; }
+.entry-save:hover { background: #3D6429; }
+.entry-delete { min-height: 44px; margin-top: 6px; background: none; color: #9C3A25; font-size: 15px; }
+.entry-delete:hover { background: #FAE9E1; }
+.entry-sheet [hidden] { display: none; }
+.entry-close:focus-visible, .entry-save:focus-visible, .entry-delete:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+@media (max-width: 640px) { .modal.entry-sheet { max-width: 100%; } .entry-scroll { padding: 18px 16px 6px; } .entry-foot { padding: 10px 16px calc(14px + env(safe-area-inset-bottom)); } }
+.entry-scroll { scrollbar-width: none; }
+.entry-scroll::-webkit-scrollbar { display: none; }
+/* Phone held sideways: keep the buttons on one line so the fields have room. */
+@media (max-height: 500px) {
+  .entry-foot { display: flex; gap: 8px; padding-top: 8px; padding-bottom: 10px; }
+  .entry-save { min-height: 44px; }
+  .entry-delete { width: auto; flex-shrink: 0; margin: 0; padding: 0 20px; }
+}

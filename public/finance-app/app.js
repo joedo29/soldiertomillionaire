@@ -133,8 +133,25 @@ function setTxType(type, category, force) {
   const editing = !!document.getElementById('edit-id').value;
   document.getElementById('modal-title').textContent = `${editing ? 'Edit' : 'Add'} ${type}`;
   document.getElementById('tx-desc').placeholder = type === 'income' ? 'e.g. Monthly salary' : 'e.g. Grocery shopping';
+  document.getElementById('save-tx-btn').textContent = editing ? 'Save changes' : `Add ${type}`;
+  txModal.classList.toggle('is-income', type === 'income');
   populateCategorySelect(type, category, force);
+  showCategoryIcon();
   txModal.querySelectorAll('[data-tx-type]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.txType === type)));
+}
+
+// The chosen category's own icon and colour, as in the transaction list.
+function showCategoryIcon() {
+  const [icon, color] = txLook({ type: txType, category: document.getElementById('tx-category').value });
+  const tile = document.getElementById('tx-category-icon');
+  tile.style.background = color;
+  tile.innerHTML = lineIcon(icon);
+}
+
+// --len lets the CSS shrink a long amount so it always fits.
+function fitAmount() {
+  const len = document.getElementById('tx-amount').value.length;
+  document.getElementById('tx-figure').style.setProperty('--len', Math.max(len + 1, 7));
 }
 
 function openModal(tx = null) {
@@ -149,9 +166,11 @@ function openModal(tx = null) {
     document.getElementById('tx-notes').value = tx.notes || '';
   }
   setTxType(tx?.type === 'income' ? 'income' : 'expense', tx?.category, true);
+  fitAmount();
   txModal.classList.add('open');
+  txModal.querySelector('.entry-scroll').scrollTop = 0;
   // On touch screens, leave the keyboard down so the whole sheet is visible first.
-  if (!tx && matchMedia('(hover: hover) and (pointer: fine)').matches) document.getElementById('tx-desc').focus();
+  if (!tx && matchMedia('(hover: hover) and (pointer: fine)').matches) document.getElementById('tx-amount').focus();
 }
 
 function closeModal() {
@@ -162,7 +181,8 @@ function closeModal() {
 document.getElementById('open-add-modal').addEventListener('click', () => openModal());
 document.getElementById('open-add-modal-2').addEventListener('click', () => openModal());
 document.getElementById('close-modal').addEventListener('click', closeModal);
-document.getElementById('cancel-modal').addEventListener('click', closeModal);
+document.getElementById('tx-category').addEventListener('change', showCategoryIcon);
+document.getElementById('tx-amount').addEventListener('input', fitAmount);
 txModal.addEventListener('click', e => {
   if (e.target === txModal) return closeModal();
   const typeBtn = e.target.closest('[data-tx-type]');
@@ -539,10 +559,13 @@ const TX_LOOKS = {
   'Gift': ['gift', '#5E8A45'], 'Refund': ['refund', '#4A7566'],
 };
 
+const txLook = t => TX_LOOKS[t.category] || (t.type === 'income' ? ['cash', '#5E8A45'] : ['bill', '#7A8471']);
+const lineIcon = icon => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${LINE_ICONS[icon]}</svg>`;
+
 // One transaction; tapping it opens the edit sheet.
 function txRow(t) {
   const isIn = t.type === 'income';
-  const [icon, color] = TX_LOOKS[t.category] || (isIn ? ['cash', '#5E8A45'] : ['bill', '#7A8471']);
+  const [icon, color] = txLook(t);
   const day = new Date(t.date + 'T00:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
   const amount = (isIn ? '+' : '-') + money(t.amount);
   return `
