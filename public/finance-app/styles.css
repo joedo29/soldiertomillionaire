@@ -276,37 +276,11 @@ body {
 .input-sm:focus, .select-sm:focus { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(201,168,76,0.2); }
 .input-sm::placeholder { color: var(--text-muted); }
 
-/* ── Summary Table ── */
-.summary-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 13px;
-}
 
-.summary-table th {
-  text-align: left;
-  padding: 10px 14px;
-  color: var(--text-muted);
-  font-weight: 500;
-  border-bottom: 1px solid var(--border);
-  font-size: 11px;
-  text-transform: uppercase;
-  letter-spacing: 0.4px;
-}
 
-.summary-table td {
-  padding: 12px 14px;
-  border-bottom: 1px solid var(--border);
-}
 
-.summary-table tr:last-child td { border-bottom: none; }
-.summary-table tr:hover td { background: var(--bg-3); }
 
-.amount-positive { color: var(--green); font-weight: 600; }
-.amount-negative { color: var(--red); font-weight: 600; }
-.amount-neutral { color: var(--text-muted); }
 
-.month-label { font-weight: 600; }
 
 /* ── Modal ── */
 .modal-overlay {
@@ -646,10 +620,6 @@ select option { background: var(--bg-2); }
 
   .input-sm, .select-sm { white-space: nowrap; flex-shrink: 0; font-size: 12px; padding: 6px 8px; }
 
-  /* Summary table: scroll horizontally */
-  #summary-table-wrapper { overflow-x: auto; padding: 0; }
-  .summary-table { min-width: 380px; }
-  .summary-table th, .summary-table td { padding: 10px 10px; }
 
   /* Modal: slide up from bottom */
   .modal-overlay { align-items: flex-end; }
@@ -794,7 +764,7 @@ select option { background: #fff; color: var(--text); }
 ══════════════════════════════════════ */
 #page-assets { max-width: 1180px; }
 #page-assets [hidden], #asset-modal [hidden], .dash-grid [hidden],
-#page-transactions [hidden], #add-modal [hidden] { display: none; }
+#page-transactions [hidden], #add-modal [hidden], #page-summary [hidden] { display: none; }
 
 .nw-hero {
   container-type: inline-size;
@@ -952,8 +922,8 @@ select option { background: #fff; color: var(--text); }
 /* ══════════════════════════════════════
    TRANSACTIONS — dark summary, filters, then one tile per month.
 ══════════════════════════════════════ */
-#page-transactions { max-width: 1180px; }
-#page-transactions .tx-hero { margin-bottom: 14px; }
+#page-transactions, #page-summary { max-width: 1180px; }
+.page .tx-hero { margin-bottom: 14px; }
 .tx-hero .nw-hero-value { font-size: min(72px, calc(158cqw / var(--len, 8))); }
 .tx-hero-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 2px 16px; }
 .tx-count { font-size: 14px; font-weight: 500; color: rgba(255,255,255,0.72); }
@@ -969,8 +939,8 @@ select option { background: #fff; color: var(--text); }
 .tx-tools .tx-search:focus { border-color: var(--army); }
 .tx-switch { grid-template-columns: repeat(3, auto); margin: 0; }
 .tx-switch button { padding: 0 16px; }
-.tx-tools .tx-pick { width: auto; max-width: 190px; height: 48px; padding-top: 0; padding-bottom: 0; padding-left: 18px; border-color: transparent; border-radius: 999px; background-color: var(--bg-2); font-weight: 600; text-overflow: ellipsis; cursor: pointer; }
-.tx-tools .tx-pick.is-on { border-color: var(--army); background-color: #E9F0E1; color: #2D4A1E; }
+.tx-pick { width: auto; max-width: 190px; height: 48px; padding-top: 0; padding-bottom: 0; padding-left: 18px; border-color: transparent; border-radius: 999px; background-color: var(--bg-2); font-weight: 600; text-overflow: ellipsis; cursor: pointer; }
+.tx-pick.is-on { border-color: var(--army); background-color: #E9F0E1; color: #2D4A1E; }
 .tx-clear { grid-column: 1 / -1; justify-self: start; }
 
 .tx-months { display: grid; gap: 14px; }
@@ -991,8 +961,36 @@ select option { background: #fff; color: var(--text); }
 }
 @media (max-width: 640px) {
   .tx-tools, .tx-months { gap: 12px; }
-  .tx-tools, #page-transactions .tx-hero { margin-bottom: 12px; }
+  .tx-tools, .page .tx-hero { margin-bottom: 12px; }
   .tx-month { padding: 20px 12px 12px; }
   .tx-month-head { padding: 0 6px; margin-bottom: 14px; }
   .tx-month-net { font-size: 21px; }
+}
+
+/* ══════════════════════════════════════
+   MONTHLY SUMMARY — dark year total, three highlights, then a row per month.
+══════════════════════════════════════ */
+.sum-when::before { content: "· "; }
+@media (max-width: 1100px) { .sum-when { display: block; } .sum-when::before { content: none; } }
+.sum-legend { display: flex; gap: 16px; font-size: 14px; font-weight: 500; color: #566050; }
+.sum-legend span::before { content: ""; display: inline-block; width: 10px; height: 10px; margin-right: 7px; border-radius: 50%; background: #4F7A3A; }
+.sum-legend span + span::before { background: #C96A3F; }
+.sum-row { display: grid; grid-template-columns: 132px minmax(0, 1fr) calc(var(--net, 8) * 12.5px) 7px; gap: 24px; padding: 18px 20px; }
+.sum-bars { display: grid; grid-template-columns: minmax(0, 1fr) calc(var(--amt, 6) * 9px); gap: 7px 14px; }
+.sum-bar { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; align-items: center; }
+.sum-track { height: 10px; }
+.sum-track i { display: block; min-width: 4px; height: 100%; border-radius: 999px; background: #4F7A3A; }
+.sum-bar.is-out i { background: #C96A3F; }
+.sum-bar b { font-size: 14px; font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; }
+.sum-net { font-size: 20px; font-weight: 700; letter-spacing: -0.03em; text-align: right; font-variant-numeric: tabular-nums; }
+.sum-quiet { padding: 16px 6px 0; font-size: 14px; line-height: 1.5; color: #566050; }
+
+@media (min-width: 1101px) { .dash-grid.sum-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 1000px) {
+  .sum-row { grid-template-columns: minmax(0, 1fr) auto 7px; gap: 12px; }
+  .sum-bars { grid-area: 2 / 1 / 3 / -1; }
+}
+@media (max-width: 640px) {
+  .sum-row { padding: 16px 14px; }
+  .sum-quiet { padding: 14px 6px 6px; }
 }

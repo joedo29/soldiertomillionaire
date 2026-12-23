@@ -53,6 +53,7 @@ function showPage(id) {
   document.getElementById('page-' + id).classList.add('active');
   document.querySelector(`.nav-item[data-page="${id}"]`)?.classList.add('active');
   document.querySelector(`.mobile-nav-item[data-page="${id}"]`)?.classList.add('active');
+  document.querySelector('.main').scrollTop = 0;
   if (id === 'dashboard') renderDashboard();
   if (id === 'transactions') renderTransactions();
   if (id === 'assets') renderAssets();
@@ -704,61 +705,93 @@ document.getElementById('page-assets').addEventListener('click', e => {
 
 function renderSummary() {
   populateYearSelects();
-  buildSummaryTable();
+  buildSummary();
 }
 
-function buildSummaryTable() {
+// [0,1,2,5] → "January – March, June"
+function monthRanges(indexes) {
+  const runs = [];
+  indexes.forEach(m => {
+    const last = runs[runs.length - 1];
+    if (last && m === last[1] + 1) last[1] = m; else runs.push([m, m]);
+  });
+  return runs.map(([a, b]) => (a === b ? longMonth(a) : `${longMonth(a)} – ${longMonth(b)}`)).join(', ');
+}
+
+const longMonth = m => new Date(2000, m, 1).toLocaleDateString('en-US', { month: 'long' });
+
+function buildSummary() {
   const year = document.getElementById('summary-year').value || String(new Date().getFullYear());
-  const rows = [];
+  const yearTx = data.transactions.filter(t => t.date.startsWith(year));
+  const months = MONTHS.map((_, m) => {
+    const key = `${year}-${String(m + 1).padStart(2, '0')}`;
+    const txs = yearTx.filter(t => t.date.startsWith(key));
+    const income = sumType(txs, 'income');
+    const expense = sumType(txs, 'expense');
+    return { m, key, income, expense, net: income - expense, count: txs.length };
+  });
+  const active = months.filter(r => r.count);
 
-  for (let m = 0; m < 12; m++) {
-    const prefix = `${year}-${String(m+1).padStart(2,'0')}`;
-    const txs = data.transactions.filter(t => t.date.startsWith(prefix));
-    const income = txs.filter(t => t.type === 'income').reduce((s,t) => s+t.amount, 0);
-    const expense = txs.filter(t => t.type === 'expense').reduce((s,t) => s+t.amount, 0);
-    const net = income - expense;
-    rows.push({ month: MONTHS[m], income, expense, net, count: txs.length });
-  }
+  const income = sumType(yearTx, 'income');
+  const expense = sumType(yearTx, 'expense');
+  const hero = document.getElementById('sum-hero');
+  document.getElementById('sum-hero-label').textContent = `${year} net balance`;
+  document.getElementById('sum-count').textContent = `${yearTx.length} ${yearTx.length === 1 ? 'transaction' : 'transactions'}`;
+  setFigure('sum-net', money(income - expense));
+  hero.classList.toggle('is-negative', income < expense);
+  setSplit(hero, income, income + expense);
+  document.getElementById('sum-key').innerHTML =
+    `<span class="yours">${money(income)} in</span><span class="owed">${money(expense)} out</span>`;
 
-  const totalIncome = rows.reduce((s,r) => s+r.income, 0);
-  const totalExpense = rows.reduce((s,r) => s+r.expense, 0);
-  const totalNet = totalIncome - totalExpense;
+  document.getElementById('sum-body').hidden = !active.length;
+  document.getElementById('sum-none').hidden = !!active.length;
+  if (!active.length) return;
 
-  const wrapper = document.getElementById('summary-table-wrapper');
-  wrapper.innerHTML = `
-    <table class="summary-table">
-      <thead>
-        <tr>
-          <th>Month</th>
-          <th>Income</th>
-          <th>Expenses</th>
-          <th>Net</th>
-          <th>Transactions</th>
-        </tr>
-      </thead>
-      <tbody>
-        ${rows.map(r => `
-          <tr>
-            <td class="month-label">${r.month}</td>
-            <td class="${r.income > 0 ? 'amount-positive' : 'amount-neutral'}">${r.income > 0 ? fmt(r.income) : '—'}</td>
-            <td class="${r.expense > 0 ? 'amount-negative' : 'amount-neutral'}">${r.expense > 0 ? fmt(r.expense) : '—'}</td>
-            <td class="${r.net > 0 ? 'amount-positive' : r.net < 0 ? 'amount-negative' : 'amount-neutral'}">${r.income || r.expense ? fmt(r.net) : '—'}</td>
-            <td class="amount-neutral">${r.count || '—'}</td>
-          </tr>`).join('')}
-      </tbody>
-      <tfoot>
-        <tr style="border-top:2px solid var(--border)">
-          <td style="font-weight:700">Total</td>
-          <td class="amount-positive">${totalIncome > 0 ? fmt(totalIncome) : '—'}</td>
-          <td class="amount-negative">${totalExpense > 0 ? fmt(totalExpense) : '—'}</td>
-          <td class="${totalNet >= 0 ? 'amount-positive' : 'amount-negative'}">${totalIncome || totalExpense ? fmt(totalNet) : '—'}</td>
-          <td class="amount-neutral">${rows.reduce((s,r)=>s+r.count,0) || '—'}</td>
-        </tr>
-      </tfoot>
-    </table>`;
+  const best = active.reduce((a, b) => (b.net > a.net ? b : a));
+  const most = active.reduce((a, b) => (b.expense > a.expense ? b : a));
+  const when = m => `<span class="sum-when">${longMonth(m)}</span>`;
+  document.getElementById('sum-best-label').innerHTML = `Best month ${when(best.m)}`;
+  setFigure('sum-best', signed(best.net));
+  document.getElementById('sum-most-label').innerHTML = `Most spent ${most.expense ? when(most.m) : ''}`;
+  setFigure('sum-most', money(most.expense));
+  // Averaged over months that have entries, in whole dollars.
+  setFigure('sum-avg', signed(Math.round((income - expense) / active.length)));
+
+  const top = Math.max(...active.flatMap(r => [r.income, r.expense]), 1);
+  const bar = (cls, amount) => `
+        <span class="sum-bar ${cls}"><span class="sum-track">${amount ? `<i style="width:${(amount / top) * 100}%"></i>` : ''}</span><b>${money(amount)}</b></span>`;
+  // Same column widths in every row, so bar lengths compare across months.
+  const list = document.getElementById('sum-list');
+  const longest = texts => Math.max(...texts.map(t => t.length));
+  list.style.setProperty('--amt', longest(active.flatMap(r => [money(r.income), money(r.expense)])));
+  list.style.setProperty('--net', longest(active.map(r => signed(r.net))));
+  list.innerHTML = [...active].reverse().map(r => `
+    <button type="button" class="ledger-row sum-row" data-month="${r.key}" aria-label="${longMonth(r.m)}: ${money(r.income)} in, ${money(r.expense)} out, net ${signed(r.net)}. Show transactions">
+      <span class="sum-name"><span class="ledger-name">${longMonth(r.m)}</span><span class="ledger-meta">${r.count} ${r.count === 1 ? 'transaction' : 'transactions'}</span></span>
+      <span class="sum-bars">${bar('is-in', r.income)}${bar('is-out', r.expense)}</span>
+      <span class="sum-net ${r.net < 0 ? 'is-out' : 'is-in'}">${signed(r.net)}</span>
+      ${CHEVRON}
+    </button>`).join('');
+
+  // Months still ahead aren't missing anything yet.
+  const now = today().slice(0, 7);
+  const quiet = months.filter(r => !r.count && r.key <= now).map(r => r.m);
+  document.getElementById('sum-quiet').hidden = !quiet.length;
+  document.getElementById('sum-quiet').textContent = `No entries for ${monthRanges(quiet)}.`;
 }
 
-document.getElementById('summary-year').addEventListener('change', buildSummaryTable);
+document.getElementById('summary-year').addEventListener('change', buildSummary);
+
+// A month opens on the Transactions screen with only that month showing.
+document.getElementById('sum-list').addEventListener('click', e => {
+  const row = e.target.closest('[data-month]');
+  if (!row) return;
+  showType = '';
+  ['filter-category', 'filter-search'].forEach(id => { document.getElementById(id).value = ''; });
+  showPage('transactions');
+  document.getElementById('filter-month').value = row.dataset.month;
+  applyFilters();
+});
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
