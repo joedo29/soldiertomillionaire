@@ -7,7 +7,7 @@
   <link rel="canonical" href="https://www.soldiertomillionaire.com/tracker" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/finance-app/styles.css?v=2026-12-23n" />
+  <link rel="stylesheet" href="/finance-app/styles.css?v=2026-12-23o" />
 </head>
 <body>
   <div class="app">
@@ -124,14 +124,8 @@
         <div class="page-header">
           <h1>Dashboard</h1>
           <div class="header-actions">
-            <button class="btn btn-ghost btn-sm" id="import-btn" title="Import backup">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-              Import
-            </button>
-            <button class="btn btn-ghost btn-sm" id="export-btn" title="Export backup">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-              Export
-            </button>
+            <button type="button" class="file-btn is-import" id="import-btn"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4.500M7.500 9L12 4.500 16.500 9M5 19.500h14"/></svg></span>Import</button>
+            <button type="button" class="file-btn is-export" id="export-btn"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4.500V15M7.500 10.500L12 15l4.500-4.500M5 19.500h14"/></svg></span>Export</button>
             <button class="btn btn-primary" id="open-add-modal">+ Add Transaction</button>
           </div>
           <button type="button" class="help-btn" data-open-help aria-label="Help and info">
@@ -139,7 +133,7 @@
             Help<span class="help-more">&nbsp;&amp; Info</span>
           </button>
         </div>
-        <input type="file" id="import-file-input" accept=".json" style="display:none" />
+        <input type="file" id="import-file-input" accept=".json,application/json" hidden aria-label="Backup file" />
 
         <div class="dash-grid">
           <section class="nw-hero dash-balance" id="dash-balance" aria-labelledby="stat-balance-label">
@@ -450,6 +444,32 @@
     </div>
   </div>
 
+  <!-- Import: compare, then replace -->
+  <div class="modal-overlay" id="import-modal" role="dialog" aria-modal="true" aria-labelledby="import-title">
+    <div class="modal entry-sheet">
+      <div class="entry-form">
+        <div class="entry-scroll">
+          <header class="entry-head">
+            <h2 id="import-title">Replace everything?</h2>
+            <button type="button" class="entry-close" id="close-import" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6.500 6.500l11 11M17.500 6.500l-11 11"/></svg></button>
+          </header>
+          <p class="import-text" id="import-text"></p>
+          <div class="import-pair" id="import-pair">
+            <div class="import-tile"><h3>In your tracker now</h3><strong id="import-now"></strong><span id="import-now-more"></span></div>
+            <div class="import-tile is-new"><h3 id="import-new-title">In this backup</h3><strong id="import-new"></strong><span id="import-new-more"></span></div>
+          </div>
+          <button type="button" class="import-save" id="import-save-first"><span class="file-dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4.500V15M7.500 10.500L12 15l4.500-4.500M5 19.500h14"/></svg></span><span>Export what you have now first</span></button>
+        </div>
+        <div class="entry-foot">
+          <button type="button" class="entry-save" id="import-go">Replace with this backup</button>
+          <button type="button" class="entry-delete is-quiet" id="cancel-import">Cancel</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status"></div>
+
   <!-- Mobile bottom nav -->
   <nav class="mobile-nav" aria-label="Tracker">
     <button type="button" class="mobile-nav-item active" data-page="dashboard" aria-current="page">
@@ -473,6 +493,6 @@
     </button>
   </nav>
 
-  <script src="/finance-app/app.js?v=2026-12-23n"></script>
+  <script src="/finance-app/app.js?v=2026-12-23o"></script>
 </body>
 </html>

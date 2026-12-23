@@ -84,9 +84,6 @@ body {
 .btn-primary:hover { background: var(--accent-hover); }
 .btn-ghost { background: var(--bg-3); color: var(--text-muted); border: 1px solid var(--border); }
 .btn-ghost:hover { color: var(--text); border-color: var(--text-muted); }
-.btn-icon { padding: 6px; background: transparent; color: var(--text-muted); }
-.btn-icon:hover { color: var(--text); background: var(--bg-3); }
-.btn-sm { padding: 7px 12px; font-size: 12px; }
 
 .header-actions { display: flex; align-items: center; gap: 8px; }
 
@@ -317,12 +314,10 @@ body { -webkit-font-smoothing: antialiased; }
 
 /* Buttons: pills */
 .btn { border-radius: 999px; padding: 10px 18px; font-size: 14px; }
-.btn-sm { padding: 8px 14px; font-size: 13px; }
 .btn-primary { background: var(--army); color: #fff; }
 .btn-primary:hover { background: #3D6429; }
 .btn-ghost { background: var(--bg-2); border: none; color: var(--text); }
 .btn-ghost:hover { background: #F0EADC; color: var(--text); }
-.btn-icon { border-radius: 999px; }
 
 /* Tiles */
 .card { border: none; border-radius: var(--radius); padding: 26px; margin-bottom: 18px; }
@@ -501,7 +496,6 @@ select option { background: #fff; color: var(--text); }
   .dash-balance .nw-hero-value { font-size: min(64px, calc(158cqw / var(--len, 8))); }
   .dash-tile { padding: 18px 16px; }
 }
-@media (max-width: 360px) { .page-header .header-actions .btn { padding-inline: 11px; } }
 
 /* ══════════════════════════════════════
    TRANSACTIONS — dark summary, filters, then one tile per month.
@@ -632,7 +626,7 @@ select option { background: #fff; color: var(--text); }
 }
 .help-btn:hover { background: #EBD48F; }
 .help-btn svg { width: 20px; height: 20px; margin-right: 7px; }
-@media (max-width: 1000px) {
+@media (max-width: 1120px) {
   .page-header { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px 10px; }
   .page-header > :not(h1, .help-btn) { grid-column: 1 / -1; grid-row: 2; justify-self: start; }
   .help-btn { grid-column: 2; grid-row: 1; margin: 0; }
@@ -730,7 +724,7 @@ select option { background: #fff; color: var(--text); }
 .modal.entry-sheet { max-width: 480px; max-height: min(820px, 92dvh); padding: 0; overflow: hidden; display: flex; }
 .entry-sheet { --tone: #9C3A25; --tint: #FAE9E1; }
 .is-green .entry-sheet { --tone: #2D4A1E; --tint: #E9F0E1; }
-.entry-sheet form { display: flex; flex-direction: column; flex: 1; min-width: 0; min-height: 0; }
+.entry-sheet form, .entry-form { display: flex; flex-direction: column; flex: 1; min-width: 0; min-height: 0; }
 .entry-scroll { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 22px 22px 8px; }
 .entry-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
 .entry-head h2 { font-size: 24px; font-weight: 700; letter-spacing: -0.03em; }
@@ -841,3 +835,30 @@ select option { background: #fff; color: var(--text); }
 @container (max-width: 290px) { .chart-head h3 { font-size: 18px; } .cc-row { grid-template-columns: 32px minmax(0, 1fr) auto; } .cc-pct { display: none; } }
 @media (max-width: 1180px) { .charts-row { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 640px) { .charts-row { gap: 12px; margin-bottom: 12px; } .chart-card { padding: 20px 18px; } .mc-plot { min-height: 220px; } }
+
+/* ══════════════════════════════════════
+   IMPORT & EXPORT — same colours as in Help & Info.
+══════════════════════════════════════ */
+.file-btn { display: inline-flex; align-items: center; gap: 9px; min-height: 44px; padding: 0 16px 0 7px; border: 0; border-radius: 999px; background: var(--bg-2); color: var(--text); font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer; transition: background 0.2s; -webkit-tap-highlight-color: transparent; }
+.file-btn:hover { background: #ECE7D9; }
+.file-btn span, .file-dot { display: grid; place-items: center; flex-shrink: 0; width: 31px; height: 31px; border-radius: 50%; background: #6B5212; color: #fff; }
+.file-btn.is-import span { background: #9C3A25; }
+.file-btn svg, .file-dot svg { width: 17px; height: 17px; }
+.header-actions .btn { min-height: 44px; white-space: nowrap; }
+.import-text { margin-bottom: 16px; font-size: 16px; line-height: 1.45; color: #566050; }
+.import-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.import-tile { padding: 18px 16px; border-radius: 22px; background: var(--bg-2); }
+.import-tile.is-new { background: #F7EED6; }
+.import-tile h3 { min-height: 2.6em; font-size: 13px; font-weight: 600; line-height: 1.3; color: #566050; }
+.import-tile.is-new h3 { color: #6B5212; }
+.import-tile strong { display: block; font-size: 18px; font-weight: 700; line-height: 1.2; letter-spacing: -0.03em; }
+.import-tile span { display: block; margin-top: 5px; font-size: 13px; line-height: 1.35; color: #566050; }
+.import-save { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; margin: 10px 0 6px; padding: 8px 14px; border: 0; border-radius: 22px; background: var(--bg-2); color: var(--text); font-family: inherit; font-size: 15px; font-weight: 600; text-align: left; cursor: pointer; transition: background 0.2s; }
+.import-save:hover { background: #ECE7D9; }
+.entry-delete.is-quiet { color: #566050; }
+.entry-delete.is-quiet:hover { background: var(--bg-2); }
+.file-btn:focus-visible, .import-save:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.toast { position: fixed; z-index: 1100; left: 50%; bottom: 28px; width: max-content; max-width: calc(100vw - 32px); padding: 14px 22px; border-radius: 999px; background: #1A1F14; color: #fff; font-size: 15px; font-weight: 600; text-align: center; box-shadow: 0 18px 36px -14px rgba(26,31,20,0.6); opacity: 0; visibility: hidden; transform: translate(-50%, 12px); transition: opacity 0.25s, transform 0.25s, visibility 0.25s; pointer-events: none; }
+.toast.open { opacity: 1; visibility: visible; transform: translate(-50%, 0); }
+@media (max-width: 768px) { .toast { bottom: calc(96px + env(safe-area-inset-bottom)); } }
+@media (max-width: 640px) { .page-header .header-actions { justify-self: stretch; } .header-actions .file-btn { flex: 1; min-height: 48px; } }

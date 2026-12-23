@@ -31,8 +31,10 @@ let data = loadData();
 
 const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 
+// The date where the user is; toISOString() would give the date in London.
 function today() {
-  return new Date().toISOString().slice(0, 10);
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
 
 function uid() {
@@ -908,7 +910,7 @@ function seedDemoData() {
   const now = new Date();
   const y = now.getFullYear();
   const m = String(now.getMonth() + 1).padStart(2, '0');
-  const pm = String(now.getMonth()).padStart(2, '0') || '12';
+  const pm = String(now.getMonth() || 12).padStart(2, '0');
   const py = now.getMonth() === 0 ? y - 1 : y;
 
   const txs = [
@@ -946,47 +948,110 @@ function seedDemoData() {
 
 // ── Export / Import ───────────────────────────────────────────────────────────
 
-document.getElementById('export-btn').addEventListener('click', () => {
+let toastTimer;
+function toast(text) {
+  const el = document.getElementById('toast');
+  el.textContent = text;
+  el.classList.add('open');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('open'), 4000);
+}
+
+function exportBackup() {
   const payload = JSON.stringify({ version: 1, exportedAt: new Date().toISOString(), ...data }, null, 2);
-  const blob = new Blob([payload], { type: 'application/json' });
-  const url = URL.createObjectURL(blob);
+  const url = URL.createObjectURL(new Blob([payload], { type: 'application/json' }));
   const a = document.createElement('a');
-  const dateStr = new Date().toISOString().slice(0, 10);
   a.href = url;
-  a.download = `fintrack-backup-${dateStr}.json`;
+  a.download = `soldier-to-millionaire-backup-${today()}.json`;
   a.click();
-  URL.revokeObjectURL(url);
-});
+  setTimeout(() => URL.revokeObjectURL(url), 60000); // Safari may still be reading it
+  toast('Your backup file is ready. Keep it somewhere safe.');
+}
 
-document.getElementById('import-btn').addEventListener('click', () => {
-  document.getElementById('import-file-input').click();
-});
-
-document.getElementById('import-file-input').addEventListener('change', e => {
-  const file = e.target.files[0];
-  if (!file) return;
-  const reader = new FileReader();
-  reader.onload = evt => {
-    try {
-      const parsed = JSON.parse(evt.target.result);
-      if (!Array.isArray(parsed.transactions) || !Array.isArray(parsed.assets)) {
-        alert('Invalid backup file — missing transactions or assets.');
-        return;
-      }
-      if (!confirm(`Import ${parsed.transactions.length} transactions and ${parsed.assets.length} assets?\n\nThis will replace all current data.`)) return;
-      data.transactions = parsed.transactions;
-      data.assets = parsed.assets;
-      saveData(data);
-      localStorage.setItem('ft_seeded', '1'); // prevent re-seeding
-      refreshAll();
-      updateSidebarNetWorth();
-      alert('Import successful!');
-    } catch {
-      alert('Could not read the file. Make sure it\'s a valid Fintrack backup.');
-    }
+// Returns clean data, or null if anything in the file could not be used.
+// Checked before saving, so a damaged file never replaces good entries.
+function readBackup(text) {
+  let file;
+  try { file = JSON.parse(text); } catch { return null; }
+  if (!Array.isArray(file?.transactions) || !Array.isArray(file?.assets)) return null;
+  const number = v => (v === null || v === '' || typeof v === 'boolean' ? NaN : Number(v));
+  const text_ = v => (v == null ? '' : String(v));
+  const okTx = t => t && ['income', 'expense'].includes(t.type) && /^\d{4}-(0[1-9]|1[0-2])-\d{2}$/.test(t.date) && Number.isFinite(number(t.amount));
+  const okAsset = a => a && Number.isFinite(number(a.value));
+  if (!file.transactions.every(okTx) || !file.assets.every(okAsset)) return null;
+  return {
+    exportedAt: file.exportedAt,
+    transactions: file.transactions.map(t => ({ ...t, id: t.id ?? uid(), amount: number(t.amount), description: text_(t.description), category: text_(t.category) || 'Other', notes: text_(t.notes) })),
+    assets: file.assets.map(a => ({ ...a, id: a.id ?? uid(), value: number(a.value), name: text_(a.name), type: text_(a.type) || 'other' })),
   };
-  reader.readAsText(file);
-  e.target.value = ''; // reset so the same file can be re-imported
+}
+
+const importModal = document.getElementById('import-modal');
+const importInput = document.getElementById('import-file-input');
+let pendingImport = null;
+
+function plural(n, one, many) { return `${n.toLocaleString('en-US')} ${n === 1 ? one : many}`; }
+
+function openImport(backup) {
+  pendingImport = backup;
+  const ok = !!backup;
+  const show = (id, on) => { document.getElementById(id).hidden = !on; };
+  show('import-pair', ok);
+  show('import-save-first', ok && data.transactions.length + data.assets.length > 0);
+  document.getElementById('import-title').textContent = ok ? 'Replace everything?' : "This file won't work";
+  document.getElementById('import-text').textContent = ok
+    ? "The backup takes the place of everything in your tracker. This can't be undone."
+    : "It isn't a tracker backup, or it's damaged. Nothing in your tracker was changed.";
+  document.getElementById('import-go').textContent = ok ? 'Replace with this backup' : 'Choose another file';
+  if (ok) {
+    const fill = (id, d) => {
+      document.getElementById(id).textContent = plural(d.transactions.length, 'transaction', 'transactions');
+      const debts = d.assets.filter(isLiability).length;
+      document.getElementById(id + '-more').textContent = `${plural(d.assets.length - debts, 'asset', 'assets')}, ${plural(debts, 'liability', 'liabilities')}`;
+    };
+    fill('import-now', data);
+    fill('import-new', backup);
+    const made = new Date(backup.exportedAt);
+    document.getElementById('import-new-title').textContent = backup.exportedAt && !isNaN(made)
+      ? `Backup from ${made.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}` : 'In this backup';
+  }
+  importModal.classList.add('open');
+  document.getElementById('close-import').focus({ preventScroll: true });
+}
+
+function closeImport() {
+  importModal.classList.remove('open');
+  pendingImport = null;
+  document.getElementById('import-btn').focus({ preventScroll: true });
+}
+
+document.getElementById('export-btn').addEventListener('click', exportBackup);
+document.getElementById('import-save-first').addEventListener('click', exportBackup);
+document.getElementById('import-btn').addEventListener('click', () => importInput.click());
+document.getElementById('close-import').addEventListener('click', closeImport);
+document.getElementById('cancel-import').addEventListener('click', closeImport);
+importModal.addEventListener('click', e => { if (e.target === importModal) closeImport(); });
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && importModal.classList.contains('open')) closeImport();
+});
+
+importInput.addEventListener('change', async () => {
+  const file = importInput.files[0];
+  if (!file) return;
+  const text = await file.text().catch(() => '');
+  importInput.value = ''; // so the same file can be picked again
+  openImport(readBackup(text));
+});
+
+document.getElementById('import-go').addEventListener('click', () => {
+  if (!pendingImport) { closeImport(); importInput.click(); return; }
+  data.transactions = pendingImport.transactions;
+  data.assets = pendingImport.assets;
+  saveData(data);
+  localStorage.setItem('ft_seeded', '1'); // prevent re-seeding
+  closeImport();
+  refreshAll();
+  toast('Your backup is loaded.');
 });
 
 // ── Disclaimer / Help Modal ───────────────────────────────────────────────────
