@@ -191,6 +191,12 @@ function deleteTransaction(id) {
   refreshAll();
 }
 
+// iPhone Safari scrolls the whole page to clear the keyboard and can leave it there.
+// Only the main panel is meant to scroll, so put the page back once typing ends.
+document.addEventListener('focusout', () => setTimeout(() => {
+  if (!document.activeElement?.matches('input, select, textarea')) window.scrollTo(0, 0);
+}, 60));
+
 // ── Modal: Asset / Liability ──────────────────────────────────────────────────
 
 const assetModal = document.getElementById('asset-modal');
@@ -222,12 +228,13 @@ function openAssetModal(asset = null, kind = 'asset') {
   }
   setAssetKind(kind);
   assetModal.classList.add('open');
-  if (!asset) document.getElementById('asset-name').focus();
+  // On touch screens, leave the keyboard down so the whole sheet is visible first.
+  if (!asset && matchMedia('(hover: hover) and (pointer: fine)').matches) document.getElementById('asset-name').focus();
 }
 
 function closeAssetModal() {
   assetModal.classList.remove('open');
-  if (assetModalOpener?.isConnected) assetModalOpener.focus();
+  if (assetModalOpener?.isConnected) assetModalOpener.focus({ preventScroll: true });
 }
 
 document.getElementById('open-asset-modal').addEventListener('click', () => openAssetModal(null, 'asset'));

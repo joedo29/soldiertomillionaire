@@ -1036,3 +1036,19 @@ select option { background: #fff; color: var(--text); }
   .mobile-nav-add { flex: 0 0 48px; padding: 0; }
 }
 @media (prefers-reduced-motion: reduce) { .nw-hero-bar span { transition: none; } }
+
+/* iPhone Safari zooms the page when a focused field's text is under 16px, which
+   pushes the add/edit sheets off the right edge. */
+@media (max-width: 768px), (pointer: coarse) {
+  input, select, textarea { font-size: 16px !important; min-width: 0; max-width: 100%; }
+  .kind-switch button { padding: 0 6px; }
+  /* iOS gives date boxes their own width and centres the text. */
+  input[type="date"], input[type="month"] { -webkit-appearance: none; appearance: none; min-height: 44px; }
+  input[type="date"] { display: block; }
+  input[type="month"] {
+    min-width: 150px; padding-left: 38px;
+    background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232D4A1E' stroke-width='2' stroke-linecap='round'%3E%3Crect x='4' y='5' width='16' height='15' rx='3'/%3E%3Cpath d='M4 10h16M8.5 3v4M15.5 3v4'/%3E%3C/svg%3E") 12px center / 18px no-repeat;
+  }
+  input::-webkit-date-and-time-value { text-align: left; margin: 0; }
+}
+@media (max-width: 640px) { html, body { height: 100dvh; overflow: hidden; } }
