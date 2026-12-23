@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
-  <link rel="stylesheet" href="/finance-app/styles.css?v=2026-12-23g" />
+  <link rel="stylesheet" href="/finance-app/styles.css?v=2026-12-23h" />
 </head>
 <body>
   <div class="app">
@@ -45,7 +45,7 @@
           <span class="nw-label">Net Worth</span>
           <span class="nw-value" id="sidebar-net-worth">$0</span>
         </div>
-        <button class="help-btn" id="open-help-modal" title="Help & Info">
+        <button class="help-btn" title="Help &amp; Info" data-open-help>
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
           Help &amp; Info
         </button>
@@ -53,105 +53,72 @@
     </aside>
 
   <!-- ── Disclaimer / Welcome Modal ── -->
-  <div class="modal-backdrop" id="help-modal" role="dialog" aria-modal="true" aria-label="Welcome to Soldier2Millionaire Tracker">
-    <div class="disclaimer-modal">
+  <div class="modal-overlay" id="help-modal" role="dialog" aria-modal="true" aria-labelledby="help-title">
+    <div class="modal help-sheet">
+      <div class="help-scroll" tabindex="-1">
+        <header class="nw-hero help-hero">
+          <span class="help-brand">★ Soldier<b>2</b>Millionaire</span>
+          <h2 id="help-title">Your money, on your device.</h2>
+          <p>A free tracker for your income, spending and net worth.</p>
+          <button class="help-close" id="close-help-modal" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg></button>
+        </header>
 
-      <div class="dm-header">
-        <div class="dm-icon dm-icon-logo">
-          <span class="dm-logo-star">★</span>
-        </div>
-        <h2 class="dm-title">Soldier<span class="dm-logo-two">2</span>Millionaire</h2>
-        <p class="dm-subtitle">Your personal finance tracker — private, offline, and free.</p>
-        <button class="dm-close" id="close-help-modal" aria-label="Close">✕</button>
-      </div>
-
-      <div class="dm-body">
-
-        <div class="dm-two-col">
-          <div class="dm-card">
-            <div class="dm-card-head">
-              <div class="dm-card-icon dci-green">✅</div>
-              <span class="dm-card-title">What you can do</span>
-            </div>
-            <ul class="dm-list dm-list-green">
-              <li>Track income &amp; expenses</li>
-              <li>Manage assets &amp; net worth</li>
-              <li>View spending charts</li>
-              <li>Filter by year or category</li>
-              <li>Export a backup file</li>
-              <li>Import a backup file</li>
+        <div class="help-pair">
+          <section class="help-tile is-assets">
+            <h3>What it does</h3>
+            <ul>
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Tracks income and expenses</li>
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Adds up what you own and owe</li>
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Shows where your money goes</li>
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Sums up every month and year</li>
             </ul>
-          </div>
-          <div class="dm-card">
-            <div class="dm-card-head">
-              <div class="dm-card-icon dci-red">🚫</div>
-              <span class="dm-card-title">What this app won't do</span>
-            </div>
-            <ul class="dm-list dm-list-red">
-              <li>Connect to your bank</li>
-              <li>Give financial advice</li>
-              <li>Store data on any server</li>
-              <li>Sync across devices</li>
-              <li>Share your data with anyone</li>
+          </section>
+          <section class="help-tile is-liabilities">
+            <h3>What it doesn’t do</h3>
+            <ul>
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg>Connect to your bank</li>
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg>Send your entries to a server</li>
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg>Sync between devices</li>
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg>Give financial advice</li>
             </ul>
-          </div>
+          </section>
         </div>
 
-        <div class="dm-card">
-          <div class="dm-card-head">
-            <div class="dm-card-icon dci-blue">🔒</div>
-            <span class="dm-card-title">Your data stays on your device</span>
-          </div>
-          <div class="dm-flow">
-            <div class="dm-flow-step">
-              <div class="dm-flow-icon">⌨️</div>
-              <div class="dm-flow-label">You enter data</div>
-              <div class="dm-flow-desc">Income, expenses, assets</div>
+        <section class="help-tile">
+          <h3>Good to know</h3>
+          <div class="ledger-list">
+            <div class="ledger-row">
+              <span class="ledger-icon" style="background:#8C6D2A"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4l7.500 4v8L12 20l-7.500-4V8z"/><path d="M4.500 8L12 12l7.500-4M12 12v8"/></svg></span>
+              <span class="ledger-text"><span class="ledger-name">You start with sample entries</span><span class="ledger-meta">Tap any entry to edit or delete it.</span></span>
             </div>
-            <div class="dm-flow-arrow">→</div>
-            <div class="dm-flow-step">
-              <div class="dm-flow-icon">💾</div>
-              <div class="dm-flow-label">Saved locally</div>
-              <div class="dm-flow-desc">Browser localStorage only</div>
-            </div>
-            <div class="dm-flow-arrow">→</div>
-            <div class="dm-flow-step">
-              <div class="dm-flow-icon">🚫</div>
-              <div class="dm-flow-label">Never uploaded</div>
-              <div class="dm-flow-desc">No server. No cloud.</div>
+            <div class="ledger-row">
+              <span class="ledger-icon" style="background:#2D4A1E"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10.500" width="14" height="9.500" rx="2.500"/><path d="M8.500 10.500V8a3.500 3.500 0 0 1 7 0v2.500"/></svg></span>
+              <span class="ledger-text"><span class="ledger-name">Your entries stay in this browser</span><span class="ledger-meta">Clearing your browser data erases them, so keep a backup.</span></span>
             </div>
           </div>
-        </div>
+        </section>
 
-        <div class="dm-two-col">
-          <div class="dm-card">
-            <div class="dm-card-head">
-              <div class="dm-card-icon dci-purple">📤</div>
-              <span class="dm-card-title">Export</span>
+        <section class="help-tile is-gold">
+          <h3>Back up your entries</h3>
+          <p>Both buttons are at the top of the Dashboard.</p>
+          <div class="ledger-list">
+            <div class="ledger-row">
+              <span class="ledger-icon" style="background:#6B5212"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7.500 10.500L12 15l4.500-4.500M4.500 19.500h15"/></svg></span>
+              <span class="ledger-text"><span class="ledger-name">Export</span><span class="ledger-meta">Saves a backup file to your device. Use it before you switch phones or computers.</span></span>
             </div>
-            <p class="dm-text">Downloads a <strong>.json</strong> backup file to your device. Use this before clearing your browser or switching devices to avoid losing your data.</p>
-          </div>
-          <div class="dm-card">
-            <div class="dm-card-head">
-              <div class="dm-card-icon dci-blue">📥</div>
-              <span class="dm-card-title">Import</span>
+            <div class="ledger-row">
+              <span class="ledger-icon" style="background:#9C3A25"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4M7.500 8.500L12 4l4.500 4.500M4.500 19.500h15"/></svg></span>
+              <span class="ledger-text"><span class="ledger-name">Import</span><span class="ledger-meta">Loads a backup file. It replaces everything in the tracker now.</span></span>
             </div>
-            <p class="dm-text">Restores data from a previously exported <strong>.json</strong> file. <strong class="warn">This replaces all current data</strong> — export first if you want to keep it.</p>
           </div>
-        </div>
+        </section>
 
-        <div class="dm-disclaimer">
-          <span class="dm-disclaimer-icon">⚠️</span>
-          <p><strong>Not financial advice.</strong> This app is a personal tracking tool only. Nothing here constitutes financial, tax, or investment advice. Always consult a qualified professional for financial decisions.</p>
-        </div>
-
+        <p class="help-fine"><strong>Not financial advice.</strong> This is a personal tracking tool. For tax, investment or other financial decisions, talk to a qualified professional.</p>
       </div>
 
-      <div class="dm-footer">
-        <button class="btn btn-primary dm-start-btn" id="dismiss-help-modal">Get Started →</button>
-        <p class="dm-footer-note">You can reopen this anytime via the <strong>Help &amp; Info</strong> button in the sidebar.</p>
+      <div class="help-foot">
+        <button class="btn btn-primary" id="dismiss-help-modal">Get started</button>
       </div>
-
     </div>
   </div>
 
@@ -350,6 +317,10 @@
         </div>
         <p class="ledger-empty tx-none" id="sum-none" hidden>No transactions yet. Add your first one to see your months here.</p>
       </div>
+      <button class="help-btn help-btn-mobile" title="Help &amp; Info" data-open-help>
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        Help &amp; Info
+      </button>
     </main>
   </div>
 
@@ -466,6 +437,6 @@
     </a>
   </nav>
 
-  <script src="/finance-app/app.js?v=2026-12-23g"></script>
+  <script src="/finance-app/app.js?v=2026-12-23h"></script>
 </body>
 </html>

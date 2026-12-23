@@ -906,25 +906,27 @@ document.getElementById('import-file-input').addEventListener('change', e => {
 
 // ── Disclaimer / Help Modal ───────────────────────────────────────────────────
 
-const helpModal      = document.getElementById('help-modal');
-const openHelpBtn    = document.getElementById('open-help-modal');
-const closeHelpBtn   = document.getElementById('close-help-modal');
-const dismissHelpBtn = document.getElementById('dismiss-help-modal');
+const helpModal = document.getElementById('help-modal');
+let helpOpener = null;
 
 function openHelpModal() {
+  helpOpener = document.activeElement;
+  document.getElementById('dismiss-help-modal').textContent = localStorage.getItem('ft_help_seen') ? 'Done' : 'Get started';
   helpModal.classList.add('open');
-  document.body.style.overflow = 'hidden';
+  const scroller = helpModal.querySelector('.help-scroll');
+  scroller.scrollTop = 0;
+  scroller.focus({ preventScroll: true });
 }
 
 function closeHelpModal() {
   helpModal.classList.remove('open');
-  document.body.style.overflow = '';
   localStorage.setItem('ft_help_seen', '1');
+  if (helpOpener?.isConnected) helpOpener.focus({ preventScroll: true });
 }
 
-openHelpBtn.addEventListener('click', openHelpModal);
-closeHelpBtn.addEventListener('click', closeHelpModal);
-dismissHelpBtn.addEventListener('click', closeHelpModal);
+document.querySelectorAll('[data-open-help]').forEach(b => b.addEventListener('click', openHelpModal));
+document.getElementById('close-help-modal').addEventListener('click', closeHelpModal);
+document.getElementById('dismiss-help-modal').addEventListener('click', closeHelpModal);
 
 helpModal.addEventListener('click', (e) => {
   if (e.target === helpModal) closeHelpModal();
