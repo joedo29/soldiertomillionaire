@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
-  <link rel="stylesheet" href="/finance-app/styles.css?v=2026-12-23j" />
+  <link rel="stylesheet" href="/finance-app/styles.css?v=2026-12-23k" />
 </head>
 <body>
   <div class="app">
@@ -119,6 +119,7 @@
 
     <!-- Main Content -->
     <main class="main">
+        <a href="/" class="site-back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.500 6L8.500 12l6 6"/></svg>Website</a>
       <!-- Dashboard Page -->
       <div class="page active" id="page-dashboard">
         <div class="page-header">
@@ -418,32 +419,28 @@
   </div>
 
   <!-- Mobile bottom nav -->
-  <nav class="mobile-nav">
-    <a href="#" class="mobile-nav-item active" data-page="dashboard">
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="6.500" height="6.500" rx="2"/><rect x="13.500" y="4" width="6.500" height="6.500" rx="2"/><rect x="4" y="13.500" width="6.500" height="6.500" rx="2"/><rect x="13.500" y="13.500" width="6.500" height="6.500" rx="2"/></svg>
-      <span>Dashboard</span>
-    </a>
-    <a href="#" class="mobile-nav-item" data-page="transactions">
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8.500h15M15.500 5L19 8.500 15.500 12"/><path d="M20 15.500H5M8.500 12L5 15.500 8.500 19"/></svg>
-      <span>Transactions</span>
-    </a>
-    <a href="#" class="mobile-nav-item mobile-nav-add" data-action="add">
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-    </a>
-    <a href="#" class="mobile-nav-item" data-page="assets">
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.500L12 5l8 4.500z"/><path d="M6.500 10v7M12 10v7M17.500 10v7M4 19.500h16"/></svg>
-      <span>Assets</span>
-    </a>
-    <a href="#" class="mobile-nav-item" data-page="summary">
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 19.500V12M12 19.500V5M18 19.500V9"/></svg>
-      <span>Summary</span>
-    </a>
-    <a href="/" class="mobile-nav-item mobile-nav-back">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>
-      <span>Website</span>
-    </a>
+  <nav class="mobile-nav" aria-label="Tracker">
+    <button type="button" class="mobile-nav-item active" data-page="dashboard" aria-current="page">
+      <span class="tab-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="6.500" height="6.500" rx="2"/><rect x="13.500" y="4" width="6.500" height="6.500" rx="2"/><rect x="4" y="13.500" width="6.500" height="6.500" rx="2"/><rect x="13.500" y="13.500" width="6.500" height="6.500" rx="2"/></svg></span>
+      <span class="tab-name">Dashboard</span>
+    </button>
+    <button type="button" class="mobile-nav-item" data-page="transactions">
+      <span class="tab-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8.500h15M15.500 5L19 8.500 15.500 12"/><path d="M20 15.500H5M8.500 12L5 15.500 8.500 19"/></svg></span>
+      <span class="tab-name">Transactions</span>
+    </button>
+    <button type="button" class="mobile-nav-item mobile-nav-add" data-action="add" aria-label="Add transaction">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+    </button>
+    <button type="button" class="mobile-nav-item" data-page="assets">
+      <span class="tab-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.500L12 5l8 4.500z"/><path d="M6.500 10v7M12 10v7M17.500 10v7M4 19.500h16"/></svg></span>
+      <span class="tab-name">Assets</span>
+    </button>
+    <button type="button" class="mobile-nav-item" data-page="summary">
+      <span class="tab-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 19.500V12M12 19.500V5M18 19.500V9"/></svg></span>
+      <span class="tab-name">Summary</span>
+    </button>
   </nav>
 
-  <script src="/finance-app/app.js?v=2026-12-23j"></script>
+  <script src="/finance-app/app.js?v=2026-12-23k"></script>
 </body>
 </html>
