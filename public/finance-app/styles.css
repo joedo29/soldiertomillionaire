@@ -400,18 +400,6 @@ select option { background: var(--bg-2); }
   .charts-row { grid-template-columns: 1fr; }
 }
 
-/* ══════════════════════════════════════
-   HELP BUTTON (sidebar footer)
-══════════════════════════════════════ */
-.help-btn {
-  display: flex; align-items: center; gap: 8px;
-  width: 100%; margin-top: 8px;
-  padding: 9px 12px; border-radius: var(--radius-sm);
-  background: transparent; border: 1px solid var(--border);
-  color: var(--text-muted); font-size: 13px; font-weight: 500;
-  cursor: pointer; transition: all 0.15s;
-}
-.help-btn:hover { background: var(--bg-3); color: var(--text); border-color: var(--accent); }
 
 
 
@@ -921,11 +909,6 @@ select option { background: #fff; color: var(--text); }
 .help-foot { padding: 12px 16px calc(16px + env(safe-area-inset-bottom)); border-top: 1px solid rgba(26,31,20,0.08); }
 .help-foot .btn { justify-content: center; width: 100%; min-height: 50px; font-size: 16px; }
 
-/* Phones have no sidebar, so Help & Info sits at the end of every screen. */
-.help-btn-mobile { display: none; }
-@media (max-width: 768px) {
-  .help-btn-mobile { display: flex; justify-content: center; width: fit-content; min-height: 44px; margin: 20px auto 8px; padding: 0 20px; border: 0; border-radius: 999px; background: var(--bg-2); font-family: inherit; font-size: 14px; font-weight: 600; }
-}
 @media (max-width: 560px) {
   .help-pair { grid-template-columns: 1fr; }
   .help-scroll { padding: 12px 12px 4px; }
@@ -934,3 +917,22 @@ select option { background: #fff; color: var(--text); }
 }
 /* The desktop scrollbar takes 6px; keep the tiles lined up with the button. */
 @media (hover: hover) and (min-width: 561px) { .help-scroll { padding-right: 10px; } }
+
+/* Help & Info: same corner on every screen. */
+.page-header h1 { margin-right: auto; }
+.help-btn {
+  display: inline-flex; align-items: center; flex-shrink: 0; min-height: 44px; margin-left: 10px; padding: 0 18px 0 14px;
+  border: 0; border-radius: 999px; background: #F3E3B3; color: #4E3B0B;
+  font-family: inherit; font-size: 14px; font-weight: 700; line-height: 1; white-space: nowrap; cursor: pointer; transition: background 0.2s;
+}
+.help-btn:hover { background: #EBD48F; }
+.help-btn svg { width: 20px; height: 20px; margin-right: 7px; }
+@media (max-width: 1000px) {
+  .page-header { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px 10px; }
+  .page-header > :not(h1, .help-btn) { grid-column: 1 / -1; grid-row: 2; justify-self: start; }
+  .help-btn { grid-column: 2; grid-row: 1; margin: 0; }
+}
+@media (max-width: 768px) {
+  .page-header h1 { font-size: min(30px, 7.8vw); }
+  .help-more { display: none; }
+}
