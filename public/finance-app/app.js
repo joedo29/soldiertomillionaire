@@ -45,17 +45,6 @@ function uid() {
   return Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 }
 
-function catIcon(cat) {
-  const icons = {
-    'Food & Dining':'🍽️','Groceries':'🛒','Transportation':'🚗','Housing':'🏠',
-    'Utilities':'💡','Healthcare':'🏥','Entertainment':'🎬','Shopping':'🛍️',
-    'Education':'📚','Travel':'✈️','Subscriptions':'📺','Personal Care':'💆',
-    'Gifts':'🎁','Salary':'💼','Freelance':'💻','Investments':'📈',
-    'Rental':'🏢','Business':'🏪','Bonus':'🎉','Gift':'🎁','Refund':'↩️',
-  };
-  return icons[cat] || '💰';
-}
-
 // ── Navigation ───────────────────────────────────────────────────────────────
 
 function showPage(id) {
@@ -89,25 +78,30 @@ document.querySelectorAll('.mobile-nav-item').forEach(item => {
 
 // ── Category Selects ──────────────────────────────────────────────────────────
 
-function populateCategorySelect(type) {
-  const sel = document.getElementById('tx-category');
-  sel.innerHTML = '';
-  CATEGORIES[type].forEach(c => {
-    const o = document.createElement('option');
-    o.value = c; o.textContent = c;
-    sel.appendChild(o);
-  });
+function fillSelect(sel, options) {
+  sel.innerHTML = options.map(([value, label]) => `<option value="${escHtml(value)}">${escHtml(label)}</option>`).join('');
 }
 
-document.getElementById('tx-type').addEventListener('change', e => {
-  populateCategorySelect(e.target.value);
-});
+// `keep` stays selected when it exists for this type; imported data may use its own categories.
+function populateCategorySelect(type, keep = '', force = false) {
+  const sel = document.getElementById('tx-category');
+  const cats = [...CATEGORIES[type]];
+  if (force && keep && !cats.includes(keep)) cats.push(keep);
+  fillSelect(sel, cats.map(c => [c, c]));
+  if (cats.includes(keep)) sel.value = keep;
+}
 
-function populateFilterCategory() {
-  const sel = document.getElementById('filter-category');
-  const all = [...new Set(data.transactions.map(t => t.category))].sort();
-  sel.innerHTML = '<option value="">All Categories</option>';
-  all.forEach(c => { const o = document.createElement('option'); o.value = c; o.textContent = c; sel.appendChild(o); });
+// Rebuilds the month and category filters from the data, keeping the current choice.
+function populateFilters() {
+  const months = [...new Set(data.transactions.map(t => t.date.slice(0, 7)))].sort().reverse();
+  const cats = [...new Set(data.transactions.map(t => t.category))].sort();
+  [['filter-month', [['', 'All months'], ...months.map(m => [m, monthName(m)])]],
+   ['filter-category', [['', 'All categories'], ...cats.map(c => [c, c])]]].forEach(([id, options]) => {
+    const sel = document.getElementById(id);
+    const current = sel.value;
+    fillSelect(sel, options);
+    sel.value = options.some(o => o[0] === current) ? current : '';
+  });
 }
 
 function populateYearSelects() {
@@ -126,47 +120,60 @@ function populateYearSelects() {
 
 // ── Modal: Add / Edit Transaction ─────────────────────────────────────────────
 
-function openModal(tx = null) {
-  const modal = document.getElementById('add-modal');
-  const form = document.getElementById('transaction-form');
-  form.reset();
-  document.getElementById('edit-id').value = '';
-  document.getElementById('tx-date').value = today();
-  populateCategorySelect('expense');
+const txModal = document.getElementById('add-modal');
+let txType = 'expense';
+let txModalOpener = null;
 
-  if (tx) {
-    document.getElementById('modal-title').textContent = 'Edit Transaction';
-    document.getElementById('save-btn').textContent = 'Update Transaction';
-    document.getElementById('edit-id').value = tx.id;
-    document.getElementById('tx-type').value = tx.type;
-    populateCategorySelect(tx.type);
-    document.getElementById('tx-date').value = tx.date;
-    document.getElementById('tx-desc').value = tx.description;
-    document.getElementById('tx-amount').value = tx.amount;
-    document.getElementById('tx-category').value = tx.category;
-    document.getElementById('tx-notes').value = tx.notes || '';
-  } else {
-    document.getElementById('modal-title').textContent = 'Add Transaction';
-    document.getElementById('save-btn').textContent = 'Save Transaction';
-  }
-
-  modal.classList.add('open');
+function setTxType(type, category, force) {
+  txType = type;
+  const editing = !!document.getElementById('edit-id').value;
+  document.getElementById('modal-title').textContent = `${editing ? 'Edit' : 'Add'} ${type}`;
+  document.getElementById('tx-desc').placeholder = type === 'income' ? 'e.g. Monthly salary' : 'e.g. Grocery shopping';
+  populateCategorySelect(type, category, force);
+  txModal.querySelectorAll('[data-tx-type]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.txType === type)));
 }
 
-function closeModal() { document.getElementById('add-modal').classList.remove('open'); }
+function openModal(tx = null) {
+  txModalOpener = document.activeElement;
+  document.getElementById('transaction-form').reset();
+  document.getElementById('edit-id').value = tx ? tx.id : '';
+  document.getElementById('delete-tx-btn').hidden = !tx;
+  document.getElementById('tx-date').value = tx ? tx.date : today();
+  if (tx) {
+    document.getElementById('tx-desc').value = tx.description;
+    document.getElementById('tx-amount').value = tx.amount;
+    document.getElementById('tx-notes').value = tx.notes || '';
+  }
+  setTxType(tx?.type === 'income' ? 'income' : 'expense', tx?.category, true);
+  txModal.classList.add('open');
+  // On touch screens, leave the keyboard down so the whole sheet is visible first.
+  if (!tx && matchMedia('(hover: hover) and (pointer: fine)').matches) document.getElementById('tx-desc').focus();
+}
+
+function closeModal() {
+  txModal.classList.remove('open');
+  if (txModalOpener?.isConnected) txModalOpener.focus({ preventScroll: true });
+}
 
 document.getElementById('open-add-modal').addEventListener('click', () => openModal());
 document.getElementById('open-add-modal-2').addEventListener('click', () => openModal());
 document.getElementById('close-modal').addEventListener('click', closeModal);
 document.getElementById('cancel-modal').addEventListener('click', closeModal);
-document.getElementById('add-modal').addEventListener('click', e => { if (e.target === e.currentTarget) closeModal(); });
+txModal.addEventListener('click', e => {
+  if (e.target === txModal) return closeModal();
+  const typeBtn = e.target.closest('[data-tx-type]');
+  if (typeBtn) setTxType(typeBtn.dataset.txType, document.getElementById('tx-category').value);
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && txModal.classList.contains('open')) closeModal();
+});
 
 document.getElementById('transaction-form').addEventListener('submit', e => {
   e.preventDefault();
   const id = document.getElementById('edit-id').value;
   const tx = {
     id: id || uid(),
-    type: document.getElementById('tx-type').value,
+    type: txType,
     date: document.getElementById('tx-date').value,
     description: document.getElementById('tx-desc').value.trim(),
     amount: parseFloat(document.getElementById('tx-amount').value),
@@ -174,7 +181,7 @@ document.getElementById('transaction-form').addEventListener('submit', e => {
     notes: document.getElementById('tx-notes').value.trim(),
   };
   if (id) {
-    const idx = data.transactions.findIndex(t => t.id === id);
+    const idx = data.transactions.findIndex(t => String(t.id) === id);
     if (idx !== -1) data.transactions[idx] = tx;
   } else {
     data.transactions.push(tx);
@@ -184,12 +191,15 @@ document.getElementById('transaction-form').addEventListener('submit', e => {
   refreshAll();
 });
 
-function deleteTransaction(id) {
-  if (!confirm('Delete this transaction?')) return;
-  data.transactions = data.transactions.filter(t => t.id !== id);
+document.getElementById('delete-tx-btn').addEventListener('click', () => {
+  const id = document.getElementById('edit-id').value;
+  const tx = data.transactions.find(t => String(t.id) === id);
+  if (!tx || !confirm(`Delete "${tx.description}"?`)) return;
+  data.transactions = data.transactions.filter(t => t !== tx);
   saveData(data);
+  closeModal();
   refreshAll();
-}
+});
 
 // iPhone Safari scrolls the whole page to clear the keyboard and can leave it there.
 // Only the main panel is meant to scroll, so put the page back once typing ends.
@@ -401,13 +411,10 @@ function renderCategoryChart() {
 }
 
 function renderRecentTransactions() {
-  const sorted = [...data.transactions].sort((a,b) => b.date.localeCompare(a.date)).slice(0, 8);
-  const container = document.getElementById('recent-list');
-  if (!sorted.length) {
-    container.innerHTML = emptyState('No transactions yet. Add your first one!');
-    return;
-  }
-  container.innerHTML = sorted.map(txHTML).join('');
+  const recent = [...data.transactions].sort((a,b) => b.date.localeCompare(a.date)).slice(0, 8);
+  document.getElementById('recent-list').innerHTML = recent.length
+    ? recent.map(txRow).join('')
+    : '<p class="ledger-empty">No transactions yet. Add your first one.</p>';
 }
 
 document.getElementById('chart-year-select').addEventListener('change', () => {
@@ -419,62 +426,141 @@ document.getElementById('chart-year-select').addEventListener('change', () => {
 
 // ── Render: Transactions ──────────────────────────────────────────────────────
 
+let showType = '';
+
 function renderTransactions() {
-  populateFilterCategory();
+  populateFilters();
   applyFilters();
+}
+
+const sumType = (list, type) => list.filter(t => t.type === type).reduce((s, t) => s + t.amount, 0);
+const signed = n => (n > 0 ? '+' : '') + money(n);
+
+function monthName(ym) {
+  const [y, m] = ym.split('-').map(Number);
+  return new Date(y, m - 1, 1).toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
 }
 
 function applyFilters() {
   const month = document.getElementById('filter-month').value;
-  const type = document.getElementById('filter-type').value;
   const cat = document.getElementById('filter-category').value;
-  const search = document.getElementById('filter-search').value.toLowerCase();
+  const search = document.getElementById('filter-search').value.trim().toLowerCase();
+  const filtered = !!(month || cat || search || showType);
 
-  let txs = [...data.transactions];
-  if (month) txs = txs.filter(t => t.date.startsWith(month));
-  if (type) txs = txs.filter(t => t.type === type);
-  if (cat) txs = txs.filter(t => t.category === cat);
-  if (search) txs = txs.filter(t => t.description.toLowerCase().includes(search) || t.category.toLowerCase().includes(search));
+  const txs = data.transactions.filter(t =>
+    (!month || t.date.startsWith(month)) &&
+    (!showType || t.type === showType) &&
+    (!cat || t.category === cat) &&
+    (!search || [t.description, t.category, t.notes].some(v => String(v || '').toLowerCase().includes(search)))
+  ).sort((a, b) => b.date.localeCompare(a.date));
 
-  txs.sort((a,b) => b.date.localeCompare(a.date));
+  document.querySelectorAll('#filter-type button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.show === showType)));
+  ['filter-month', 'filter-category'].forEach(id => {
+    const sel = document.getElementById(id);
+    sel.classList.toggle('is-on', !!sel.value);
+  });
+  document.getElementById('clear-filters').hidden = !filtered;
+  renderTxHero(txs, month, filtered);
 
-  const container = document.getElementById('transactions-list');
-  if (!txs.length) {
-    container.innerHTML = emptyState('No transactions match your filters.');
-    return;
-  }
-  container.innerHTML = txs.map(txHTML).join('');
+  const byMonth = new Map();
+  txs.forEach(t => {
+    const key = t.date.slice(0, 7);
+    if (!byMonth.has(key)) byMonth.set(key, []);
+    byMonth.get(key).push(t);
+  });
+  document.getElementById('transactions-list').innerHTML = txs.length
+    ? [...byMonth].map(monthHTML).join('')
+    : `<p class="ledger-empty tx-none">${filtered ? 'Nothing matches these filters.' : 'No transactions yet. Add your first one.'}</p>`;
 }
 
-['filter-month','filter-type','filter-category','filter-search'].forEach(id => {
+function renderTxHero(txs, month, filtered) {
+  const income = sumType(txs, 'income');
+  const expense = sumType(txs, 'expense');
+  const net = income - expense;
+  const hero = document.getElementById('tx-hero');
+  const what = { '': 'Net balance', income: 'Income', expense: 'Expenses' }[showType];
+  document.getElementById('tx-hero-label').textContent = `${what} · ${month ? monthName(month) : 'All months'}`;
+  setFigure('tx-net', money(showType === 'expense' ? expense : net));
+  hero.classList.toggle('is-negative', net < 0);
+  // The bar compares money in with money out, so it needs both.
+  setSplit(hero, income, showType ? 0 : income + expense);
+  document.getElementById('tx-hero-key').innerHTML =
+    `<span class="yours">${money(income)} in</span><span class="owed">${money(expense)} out</span>`;
+  const total = data.transactions.length;
+  document.getElementById('tx-hero-line').textContent =
+    `${filtered ? `${txs.length} of ` : ''}${total} ${total === 1 ? 'transaction' : 'transactions'}`;
+}
+
+function monthHTML([ym, txs]) {
+  const income = sumType(txs, 'income');
+  const expense = sumType(txs, 'expense');
+  const net = income - expense;
+  const parts = [income && `${money(income)} in`, expense && `${money(expense)} out`].filter(Boolean).join(' · ');
+  return `
+    <section class="tx-month">
+      <header class="tx-month-head">
+        <div><h2>${monthName(ym)}</h2><p>${parts}</p></div>
+        <span class="tx-month-net ${net < 0 ? 'is-out' : 'is-in'}">${signed(net)}</span>
+      </header>
+      <div class="ledger-list">${txs.map(txRow).join('')}</div>
+    </section>`;
+}
+
+['filter-month', 'filter-category', 'filter-search'].forEach(id => {
   document.getElementById(id).addEventListener('input', applyFilters);
-  document.getElementById(id).addEventListener('change', applyFilters);
 });
 
-document.getElementById('clear-filters').addEventListener('click', () => {
-  ['filter-month','filter-type','filter-category','filter-search'].forEach(id => {
-    document.getElementById(id).value = '';
-  });
+document.getElementById('filter-type').addEventListener('click', e => {
+  const btn = e.target.closest('[data-show]');
+  if (!btn) return;
+  showType = btn.dataset.show;
   applyFilters();
 });
 
-function txHTML(t) {
-  const d = new Date(t.date + 'T00:00:00');
-  const dateStr = d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+document.getElementById('clear-filters').addEventListener('click', () => {
+  showType = '';
+  ['filter-month', 'filter-category', 'filter-search'].forEach(id => { document.getElementById(id).value = ''; });
+  applyFilters();
+});
+
+// Category → [icon, colour]. Income is green, spending uses warm and neutral tones.
+const TX_LOOKS = {
+  'Food & Dining': ['food', '#B4462F'], 'Groceries': ['basket', '#8C6D2A'], 'Transportation': ['vehicle', '#5C6B4E'],
+  'Housing': ['property', '#8C3420'], 'Utilities': ['bolt', '#B8862B'], 'Healthcare': ['health', '#C0503A'],
+  'Entertainment': ['play', '#7A4A2A'], 'Shopping': ['bag', '#C96A3F'], 'Education': ['school', '#5C4A1E'],
+  'Travel': ['plane', '#A8703A'], 'Subscriptions': ['repeat', '#6E5A48'], 'Personal Care': ['heart', '#B0604A'],
+  'Gifts': ['gift', '#9C3A25'],
+  'Salary': ['work', '#2D4A1E'], 'Freelance': ['laptop', '#4F7A3A'], 'Investments': ['investment', '#3F7D5A'],
+  'Rental': ['property', '#5E8A45'], 'Business': ['shop', '#3D6B2A'], 'Bonus': ['star', '#6E8F2F'],
+  'Gift': ['gift', '#5E8A45'], 'Refund': ['refund', '#4A7566'],
+};
+
+// One transaction; tapping it opens the edit sheet.
+function txRow(t) {
+  const isIn = t.type === 'income';
+  const [icon, color] = TX_LOOKS[t.category] || (isIn ? ['cash', '#5E8A45'] : ['bill', '#7A8471']);
+  const day = new Date(t.date + 'T00:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+  const amount = (isIn ? '+' : '-') + money(t.amount);
   return `
-    <div class="tx-item">
-      <div class="tx-icon ${t.type}">${catIcon(t.category)}</div>
-      <div class="tx-details">
-        <div class="tx-desc">${escHtml(t.description)}<span class="tx-cat">${escHtml(t.category)}</span></div>
-        <div class="tx-meta">${dateStr}${t.notes ? ' · ' + escHtml(t.notes) : ''}</div>
-      </div>
-      <div class="tx-amount ${t.type}">${t.type === 'income' ? '+' : '-'}${fmt(t.amount)}</div>
-      <div class="tx-actions">
-        <button class="btn btn-icon" onclick="openModal(data.transactions.find(x=>x.id==='${t.id}'))" title="Edit">✏️</button>
-        <button class="btn btn-icon btn-danger" onclick="deleteTransaction('${t.id}')" title="Delete">🗑️</button>
-      </div>
-    </div>`;
+    <button type="button" class="ledger-row" data-tx="${escHtml(t.id)}" aria-label="Edit ${escHtml(t.description)}, ${amount}, ${day}">
+      <span class="ledger-icon" style="background:${color}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${LINE_ICONS[icon]}</svg></span>
+      <span class="ledger-main">
+        <span class="ledger-text">
+          <span class="ledger-name">${escHtml(t.description)}</span>
+          <span class="ledger-meta">${day} · ${escHtml(t.category)}${t.notes ? ' · ' + escHtml(t.notes) : ''}</span>
+        </span>
+        <span class="ledger-amount ${isIn ? 'is-in' : 'is-out'}">${amount}</span>
+      </span>
+      ${CHEVRON}
+    </button>`;
 }
+
+['transactions-list', 'recent-list'].forEach(id => {
+  document.getElementById(id).addEventListener('click', e => {
+    const row = e.target.closest('[data-tx]');
+    if (row) openModal(data.transactions.find(t => String(t.id) === row.dataset.tx));
+  });
+});
 
 // ── Render: Assets & Liabilities ──────────────────────────────────────────────
 
@@ -490,7 +576,24 @@ const LINE_ICONS = {
   card: '<rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3 10h18M7 14.5h3"/>',
   school: '<path d="M12 5l9 4.5-9 4.5-9-4.5z"/><path d="M7 11.7V16c2.8 2 7.2 2 10 0v-4.3"/>',
   bill: '<path d="M6.5 4h11v16l-2.75-1.8L12 20l-2.75-1.8L6.5 20z"/><path d="M9.5 9h5M9.5 13h5"/>',
+  food: '<path d="M7 4v16M4.5 4v4.5a2.5 2.5 0 0 0 5 0V4"/><path d="M17 20v-6.5M17 13.5c-2 0-3-1.7-3-4.5s1.2-5 3-5z"/>',
+  basket: '<path d="M3 5h2.5l2 10.5h10L19.5 8H6.2"/><path d="M9 19.5h.01M16 19.5h.01"/>',
+  bolt: '<path d="M13 3L5.5 13.5H12L11 21l7.5-10.5H12z"/>',
+  health: '<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8.5v7M8.5 12h7"/>',
+  play: '<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10.5 9.3v5.4l4.3-2.7z"/>',
+  bag: '<path d="M5.5 8.5h13l1 11.5h-15z"/><path d="M9 11V7a3 3 0 0 1 6 0v4"/>',
+  plane: '<path d="M20.5 3.5L3.5 10.5l6.5 3.5 3.5 6.5z"/><path d="M10 14l4.5-4.5"/>',
+  repeat: '<path d="M5 11V9.5A2.5 2.5 0 0 1 7.5 7H19M16 4l3 3-3 3"/><path d="M19 13v1.5a2.5 2.5 0 0 1-2.5 2.5H5M8 20l-3-3 3-3"/>',
+  heart: '<path d="M12 19.5S4 15 4 9.3A4.2 4.2 0 0 1 12 7.4a4.2 4.2 0 0 1 8 1.9c0 5.7-8 10.2-8 10.2z"/>',
+  gift: '<path d="M4 9h16v3.5H4zM5.5 12.5V20h13v-7.5M12 9v11"/><path d="M12 9C9 9 7.5 7.8 7.5 6.2S10.500 4 12 9c1.500-5 4.500-4.400 4.500-2.800S15 9 12 9z"/>',
+  work: '<rect x="3.5" y="8" width="17" height="11.5" rx="2.5"/><path d="M9 8V6.5A1.500 1.500 0 0 1 10.500 5h3A1.500 1.500 0 0 1 15 6.500V8M3.500 13h17"/>',
+  laptop: '<rect x="5" y="5" width="14" height="10" rx="2"/><path d="M3 18.500h18"/>',
+  shop: '<path d="M5 11v8.500h14V11"/><path d="M4 9.500L5.500 4.500h13L20 9.500a2.600 2.600 0 0 1-5.300 0 2.700 2.700 0 0 1-5.400 0 2.600 2.600 0 0 1-5.300 0z"/><path d="M10 19.500V15h4v4.500"/>',
+  star: '<path d="M12 4l2.500 5.100 5.600.8-4 4 .9 5.600-5-2.700-5 2.700.9-5.600-4-4 5.600-.8z"/>',
+  refund: '<path d="M8.500 5L4.500 9l4 4"/><path d="M4.500 9H15a4.750 4.750 0 0 1 0 9.500H9"/>',
 };
+
+const CHEVRON = '<svg class="ledger-chevron" viewBox="0 0 8 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.5 1.5L7 7l-5.5 5.5"/></svg>';
 
 const isLiability = a => a.type === 'liability';
 const assetType = a => (ASSET_COLORS[a.type] ? a.type : 'other');
@@ -557,7 +660,7 @@ function renderLedger(prefix, items, total, describe, emptyMsg) {
         </span>
         <span class="ledger-amount">${money(amountOf(r.a))}</span>
       </span>
-      <svg class="ledger-chevron" viewBox="0 0 8 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.5 1.5L7 7l-5.5 5.5"/></svg>
+      ${CHEVRON}
     </button>`).join('') : `<p class="ledger-empty">${emptyMsg}</p>`;
 }
 
@@ -665,13 +768,6 @@ function updateSidebarNetWorth() {
   const nw = totalAssets - totalLiab;
   document.getElementById('sidebar-net-worth').textContent = fmt(nw);
   document.getElementById('sidebar-net-worth').className = 'nw-value ' + (nw >= 0 ? 'text-green' : 'text-red');
-}
-
-function emptyState(msg) {
-  return `<div class="empty-state">
-    <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-    <p>${msg}</p>
-  </div>`;
 }
 
 function escHtml(s) {
