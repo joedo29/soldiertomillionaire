@@ -1,5 +1,6 @@
 import type { MetadataRoute } from 'next'
 import { client } from '@/lib/sanity'
+import { apps } from '@/lib/apps'
 import { tools } from '@/lib/tools'
 
 const BASE = 'https://www.soldiertomillionaire.com'
@@ -11,6 +12,7 @@ const staticRoutes = [
   '/strategy',
   '/resources',
   '/tools',
+  '/apps',
   '/military-wealth-path',
   '/military-benefits',
   '/blog',
@@ -44,6 +46,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       url: `${BASE}${route}`,
       changeFrequency: 'monthly' as const,
       priority: 0.8,
+    })),
+    ...apps.map((app) => ({
+      url: `${BASE}/apps/${app.slug}`,
+      changeFrequency: 'monthly' as const,
+      priority: 0.6,
     })),
     ...posts.map((post) => ({
       url: `${BASE}/blog/${post.slug}`,

@@ -1,0 +1,122 @@
+import type { Metadata } from 'next'
+import Image from 'next/image'
+import Link from 'next/link'
+import { notFound } from 'next/navigation'
+import { apps, SUPPORT_EMAIL } from '@/lib/apps'
+
+type Props = { params: Promise<{ slug: string }> }
+
+export const generateStaticParams = () => apps.map(({ slug }) => ({ slug }))
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { slug } = await params
+  const app = apps.find((a) => a.slug === slug)
+  if (!app) return {}
+  const url = `https://www.soldiertomillionaire.com/apps/${slug}`
+  return {
+    title: app.name,
+    description: app.tagline,
+    alternates: { canonical: url },
+    openGraph: { title: app.name, description: app.tagline, url, images: [{ url: `/apps/${slug}/icon.png`, width: 512, height: 512, alt: `${app.name} icon` }] },
+    twitter: { card: 'summary' },
+  }
+}
+
+export default async function AppPage({ params }: Props) {
+  const { slug } = await params
+  const app = apps.find((a) => a.slug === slug)
+  if (!app) notFound()
+  const email = `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent(app.name)}`
+
+  return (
+    <main className="rx">
+      <header className="ap-hero rx-army">
+        <Image className="ap-icon" src={`/apps/${slug}/icon.png`} alt={`${app.name} icon`} width={132} height={132} priority />
+        <h1>{app.name}</h1>
+        <p className="ap-tagline">{app.tagline}</p>
+        <ul className="ap-facts">
+          {[app.audience, app.devices, app.price].map((fact) => <li key={fact}>{fact}</li>)}
+        </ul>
+        {app.appStoreUrl
+          ? <a className="rx-pill rx-pill-gold" href={app.appStoreUrl}>Get it on the App Store</a>
+          : <p className="ap-soon">Coming to the App Store</p>}
+        <nav className="ap-jump" aria-label="On this page">
+          <a href="#support">Support</a>
+          <a href="#privacy">Privacy policy</a>
+        </nav>
+      </header>
+
+      <section className="ap-section">
+        <h2>What it does</h2>
+        <ul className="ap-features">
+          {app.features.map((feature) => <li key={feature}>{feature}</li>)}
+        </ul>
+      </section>
+
+      {app.screenshots.length > 0 && (
+        <div className="ap-shots" role="region" aria-label={`${app.name} screenshots`} tabIndex={0}>
+          {app.screenshots.map((s) => (
+            <Image key={s.file} src={`/apps/${slug}/${s.file}`} alt={s.alt} width={720} height={1564} sizes="250px" />
+          ))}
+        </div>
+      )}
+
+      <section className="ap-section" id="support">
+        <div className="ap-support">
+          <h2>Support</h2>
+          <p>Have a question, or did something go wrong? Email me and tell me which device you use.</p>
+          <a className="rx-pill rx-pill-gold" href={email}>{SUPPORT_EMAIL}</a>
+        </div>
+      </section>
+
+      <section className="ap-section ap-policy" id="privacy">
+        <h2>Privacy policy</h2>
+        <div className="prose">
+          <p>For the {app.name} app. Last updated {app.policyDate}.</p>
+          <p className="ap-short">
+            <strong>
+              {app.name} collects no personal data. It has no accounts, and everything you do in it stays on your device.
+            </strong>
+          </p>
+
+          <h3>What stays on your device</h3>
+          <p>
+            The app saves {app.saves}. This is stored only on your device, and I can’t see it. If you back up your
+            device, Apple may include the app’s data in your own backup.
+          </p>
+
+          <h3>Accounts, ads and tracking</h3>
+          <p>
+            There is nothing to sign up for or sign in to. The app contains no ads, analytics or tracking tools, and I
+            don’t share or sell any information, because the app never gives me any.
+          </p>
+
+          {app.extraPrivacy?.map((s) => (
+            <div key={s.heading}>
+              <h3>{s.heading}</h3>
+              <p>{s.text}</p>
+            </div>
+          ))}
+
+          <h3>Deleting your data</h3>
+          <p>Deleting the app from your device removes everything it saved there.</p>
+
+          <h3>If you email me</h3>
+          <p>I’ll have your email address and what you wrote. I use them only to reply to you.</p>
+
+          <h3>This website</h3>
+          <p>
+            This page is on soldiertomillionaire.com, which uses analytics and cookies. They are separate from the app,
+            and <Link href="/privacy">the website’s privacy policy</Link> covers them.
+          </p>
+
+          <h3>Changes and contact</h3>
+          <p>
+            If this policy changes, I’ll update this page and its date. Questions go to{' '}
+            <a href={email}>{SUPPORT_EMAIL}</a>.
+          </p>
+        </div>
+      </section>
+    </main>
+  )
+}

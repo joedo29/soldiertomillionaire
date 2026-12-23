@@ -1,0 +1,74 @@
+export interface AppInfo {
+  /** The page address: /apps/<slug>. Its pictures go in public/apps/<slug>/. */
+  slug: string
+  name: string
+  /** One sentence, shown on /apps, at the top of the app's page and in search results. */
+  tagline: string
+  audience: string
+  devices: string
+  price: string
+  /** What the app does, one item per line. */
+  features: string[]
+  /** Pictures in public/apps/<slug>/, with a description for people who can't see them. */
+  screenshots: { file: string; alt: string }[]
+  /** Add this when the app is live. Until then the page says "Coming to the App Store". */
+  appStoreUrl?: string
+  /** When this app's privacy policy last changed. */
+  policyDate: string
+  /** What the app keeps on the device, to finish the sentence "The app saves ...". */
+  saves: string
+  /** Extra policy sections, for an app that asks for the camera, microphone, location and so on. */
+  extraPrivacy?: { heading: string; text: string }[]
+}
+
+/** The support address on every app page. */
+export const SUPPORT_EMAIL = 'joedo0209@gmail.com'
+
+// ADD AN APP
+// 1. Copy one whole { ... } block below, paste it after the last one, and change the words.
+// 2. Make the folder public/apps/<slug>/ with icon.png (512 x 512) and any screenshots.
+// The /apps page, the app's own page and the sitemap pick it up automatically.
+//
+// The App Store asks for two links:
+//   Support URL:         https://www.soldiertomillionaire.com/apps/<slug>
+//   Privacy Policy URL:  https://www.soldiertomillionaire.com/apps/<slug>#privacy
+//
+// Every page's policy says the app collects no data and has no accounts, ads or tracking. If an app
+// ever gets ads, analytics or accounts, change the policy in app/apps/[slug]/page.tsx for it first.
+export const apps: AppInfo[] = [
+  {
+    slug: 'hello-pip',
+    name: 'Hello Pip',
+    tagline: 'A learning app for toddlers. Pip, a friendly shark in a red wagon, teaches animals, colors, numbers and shapes.',
+    audience: 'Ages 2 to 3',
+    devices: 'iPhone, iPad and Mac',
+    price: 'Free',
+    features: [
+      '44 animals, 10 colors, 10 shapes and the numbers 1 to 10, each with its own short lesson',
+      'Small games in every lesson: feed the animals, pop bubbles, match, count, paint and trace',
+      'Pip says every word out loud, so your child doesn’t need to read',
+      'Works without the internet',
+      'A grown-ups area, behind a multiplication question, where you can record Pip’s lines in your own voice',
+    ],
+    screenshots: [
+      { file: '1.jpg', alt: 'A winding path of animals to tap, with a giraffe next' },
+      { file: '2.jpg', alt: 'A lesson showing an elephant while Pip says hello to it' },
+      { file: '3.jpg', alt: 'A game that puts three lions in order from small to big' },
+      { file: '4.jpg', alt: 'The colors path, with blue next' },
+      { file: '5.jpg', alt: 'The numbers path, with three next' },
+      { file: '6.jpg', alt: 'A lesson about the triangle and its three sides' },
+    ],
+    policyDate: 'December 23, 2026',
+    saves: 'which lessons are finished, a few settings, and any lines a parent chooses to record',
+    extraPrivacy: [
+      {
+        heading: 'Microphone and voice',
+        text: 'The app uses the microphone only when a parent taps to record in the grown-ups area. If a parent allows it, Pip can also speak with the Personal Voice they made in their device’s settings. Recordings and voices are never sent anywhere.',
+      },
+      {
+        heading: 'Children',
+        text: 'Hello Pip is made for young children. It collects no information from them or from their parents. Parents can erase recordings at any time in the grown-ups area.',
+      },
+    ],
+  },
+]

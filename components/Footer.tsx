@@ -7,6 +7,7 @@ const footerLinks = [
   { href: '/strategy',          label: 'Start Here' },
   { href: '/resources',         label: 'Resources' },
   { href: '/tools',             label: 'Free Tools' },
+  { href: '/apps',              label: 'Apps' },
   { href: '/military-wealth-path', label: 'Wealth Path' },
   { href: '/military-benefits', label: 'Benefits' },
   { href: '/blog',              label: 'Blog' },

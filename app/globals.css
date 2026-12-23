@@ -6475,3 +6475,35 @@ select:disabled { cursor: not-allowed; opacity: 0.6; }
   input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea { font-size: 16px !important; }
   .vr-cond-name, .contact-form-card, .cx-side { min-width: 0; }
 }
+
+/* ══════════════════════════════════════
+   APPS (/apps and /apps/<slug>, from lib/apps.ts)
+══════════════════════════════════════ */
+.ap-icon { width: 132px; height: 132px; border-radius: 30px; box-shadow: 0 18px 40px -16px rgba(0,0,0,0.55), 0 0 0 3px var(--gold); }
+.rx-tile.ap-tile { min-height: 0; justify-content: center; gap: 28px; padding: 56px 28px; }
+.ap-tile .rx-links { margin: 24px 0 0; }
+
+.ap-hero { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 56px 20px 48px; }
+.ap-hero h1 { font-size: clamp(44px, 9vw, 76px); font-weight: 700; line-height: 1.02; margin-top: 26px; }
+.ap-tagline { max-width: 600px; margin-top: 14px; font-size: clamp(18px, 2.2vw, 22px); line-height: 1.4; color: rgba(255,255,255,0.88); }
+.ap-facts { list-style: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 22px 0 24px; }
+.ap-facts li { padding: 6px 14px; border-radius: 999px; background: rgba(26,31,20,0.35); font-size: 14px; font-weight: 500; }
+.ap-soon { font-size: 16px; font-weight: 600; color: var(--gold-light); }
+.ap-jump { display: flex; gap: 12px; margin-top: 14px; }
+.ap-jump a { padding: 10px 8px; font-size: 15px; font-weight: 500; text-decoration: underline; text-underline-offset: 4px; }
+
+.ap-section { max-width: 760px; margin: 0 auto; padding: 56px 20px 0; scroll-margin-top: var(--nav-h); }
+.ap-section > h2, .ap-support h2 { font-size: clamp(30px, 4.4vw, 42px); font-weight: 700; line-height: 1.1; }
+.ap-features { list-style: none; display: grid; gap: 14px; margin-top: 22px; font-size: 17px; line-height: 1.5; }
+.ap-features li { display: grid; grid-template-columns: 26px 1fr; gap: 14px; }
+.ap-features li::before { content: '✓'; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--gold); color: var(--dark); font-size: 14px; font-weight: 700; }
+
+.ap-shots { display: flex; justify-content: safe center; gap: 14px; overflow-x: auto; padding: 44px 20px 14px; scroll-snap-type: x proximity; scrollbar-width: thin; }
+.ap-shots img { flex: none; width: 210px; height: auto; border-radius: 22px; scroll-snap-align: center; }
+
+.ap-support { border-radius: var(--rx-r); background: var(--dark); color: #fff; padding: 44px 24px; text-align: center; }
+.ap-support p { max-width: 460px; margin: 10px auto 22px; font-size: 17px; color: rgba(255,255,255,0.78); }
+.ap-support .rx-pill { max-width: 100%; overflow-wrap: anywhere; }
+.ap-policy { padding-bottom: 88px; }
+.ap-policy .prose { margin-top: 12px; }
+.ap-short { border-left: 4px solid var(--gold); background: var(--bg-2); border-radius: 0 14px 14px 0; padding: 18px 20px; }
