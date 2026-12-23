@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
-  <link rel="stylesheet" href="/finance-app/styles.css?v=2026-12-23d" />
+  <link rel="stylesheet" href="/finance-app/styles.css?v=2026-12-23e" />
 </head>
 <body>
   <div class="app">
@@ -175,42 +175,30 @@
         </div>
         <input type="file" id="import-file-input" accept=".json" style="display:none" />
 
-        <div class="stats-grid">
-          <div class="stat-card income">
-            <div class="stat-icon">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+        <div class="dash-grid">
+          <section class="nw-hero dash-balance" id="dash-balance" aria-labelledby="stat-balance-label">
+            <div class="nw-hero-label" id="stat-balance-label">Net balance</div>
+            <div class="nw-hero-value" id="stat-balance">$0</div>
+            <div class="nw-hero-split" id="dash-split">
+              <div class="nw-hero-bar" aria-hidden="true"><span class="is-yours"></span><span class="is-owed"></span></div>
+              <div class="nw-hero-key" id="dash-key"></div>
             </div>
-            <div>
-              <div class="stat-label">Total Income</div>
-              <div class="stat-value" id="stat-income">$0</div>
-            </div>
+            <p class="nw-hero-line" id="dash-line">Add income and expenses to see your balance.</p>
+          </section>
+          <div class="dash-tile is-income">
+            <span class="dash-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 17l5.5-5.5 4 4L20 9"/><path d="M15 9h5v5"/></svg></span>
+            <div class="dash-label" id="stat-income-label">Income</div>
+            <div class="dash-value" id="stat-income">$0</div>
           </div>
-          <div class="stat-card expense">
-            <div class="stat-icon">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 18 13.5 8.5 8.5 13.5 1 6"/><polyline points="17 18 23 18 23 12"/></svg>
-            </div>
-            <div>
-              <div class="stat-label">Total Expenses</div>
-              <div class="stat-value" id="stat-expense">$0</div>
-            </div>
+          <div class="dash-tile is-expense">
+            <span class="dash-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7l5.5 5.5 4-4L20 15"/><path d="M15 15h5v-5"/></svg></span>
+            <div class="dash-label" id="stat-expense-label">Expenses</div>
+            <div class="dash-value" id="stat-expense">$0</div>
           </div>
-          <div class="stat-card asset">
-            <div class="stat-icon">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-            </div>
-            <div>
-              <div class="stat-label">Total Assets</div>
-              <div class="stat-value" id="stat-assets">$0</div>
-            </div>
-          </div>
-          <div class="stat-card balance">
-            <div class="stat-icon">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
-            </div>
-            <div>
-              <div class="stat-label">Net Balance</div>
-              <div class="stat-value" id="stat-balance">$0</div>
-            </div>
+          <div class="dash-tile is-asset">
+            <span class="dash-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5L12 5l8 4.5z"/><path d="M6.5 10v7M12 10v7M17.5 10v7M4 19.5h16"/></svg></span>
+            <div class="dash-label">Total assets</div>
+            <div class="dash-value" id="stat-assets">$0</div>
           </div>
         </div>
 
@@ -265,12 +253,12 @@
           <h1>Assets &amp; Liabilities</h1>
         </div>
 
-        <section class="nw-hero" aria-labelledby="nw-hero-label">
+        <section class="nw-hero" id="nw-hero" aria-labelledby="nw-hero-label">
           <div class="nw-hero-label" id="nw-hero-label">Net worth</div>
           <div class="nw-hero-value" id="net-worth-total">$0</div>
           <p class="nw-hero-line" id="nw-hero-line"></p>
-          <div class="nw-hero-split" id="nw-hero-split">
-            <div class="nw-hero-bar" aria-hidden="true"><span class="is-yours" id="nw-bar-yours"></span><span class="is-owed" id="nw-bar-owed"></span></div>
+          <div class="nw-hero-split">
+            <div class="nw-hero-bar" aria-hidden="true"><span class="is-yours"></span><span class="is-owed"></span></div>
             <div class="nw-hero-key" id="nw-hero-key"></div>
           </div>
         </section>
@@ -432,6 +420,6 @@
     </a>
   </nav>
 
-  <script src="/finance-app/app.js?v=2026-12-23d"></script>
+  <script src="/finance-app/app.js?v=2026-12-23e"></script>
 </body>
 </html>

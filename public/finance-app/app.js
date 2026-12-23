@@ -303,16 +303,26 @@ function renderYearStats(year) {
   const totalAssets  = data.assets.filter(a => a.type !== 'liability').reduce((s,a) => s+a.value, 0);
   const balance = totalIncome - totalExpense;
 
-  document.getElementById('stat-income').textContent = fmt(totalIncome);
-  document.getElementById('stat-expense').textContent = fmt(totalExpense);
-  document.getElementById('stat-assets').textContent = fmt(totalAssets);
-  document.getElementById('stat-balance').textContent = fmt(balance);
-  document.getElementById('stat-balance').className = 'stat-value ' + (balance >= 0 ? 'text-green' : 'text-red');
+  setFigure('stat-income', money(totalIncome));
+  setFigure('stat-expense', money(totalExpense));
+  setFigure('stat-assets', money(totalAssets));
+  setFigure('stat-balance', money(balance));
+  document.getElementById('stat-income-label').textContent = `${year} income`;
+  document.getElementById('stat-expense-label').textContent = `${year} expenses`;
+  document.getElementById('stat-balance-label').textContent = `${year} net balance`;
 
-  // Update labels to show the active year
-  document.querySelector('#stat-income').closest('.stat-card').querySelector('.stat-label').textContent  = `${year} Income`;
-  document.querySelector('#stat-expense').closest('.stat-card').querySelector('.stat-label').textContent = `${year} Expenses`;
-  document.querySelector('#stat-balance').closest('.stat-card').querySelector('.stat-label').textContent = `${year} Net Balance`;
+  // The bar is income split into kept and spent, or, when spending is higher,
+  // spending split into the part income covered and the part it didn't.
+  const over = balance < 0;
+  const whole = over ? totalExpense : totalIncome;
+  const first = over ? totalIncome : balance;
+  const tile = document.getElementById('dash-balance');
+  tile.classList.toggle('is-negative', over);
+  setSplit(tile, first, whole);
+  document.getElementById('dash-line').hidden = whole > 0;
+  document.getElementById('dash-key').innerHTML = over
+    ? `<span class="yours">${percent(first, whole)} covered</span><span class="owed">${percent(whole - first, whole)} overspent</span>`
+    : `<span class="yours">${percent(first, whole)} kept</span><span class="owed">${percent(whole - first, whole)} spent</span>`;
 
   updateSidebarNetWorth();
 }
@@ -516,6 +526,18 @@ function setFigure(id, text) {
   el.style.setProperty('--len', Math.max(text.length, 7));
 }
 
+// Fills a dark tile's two-part bar: `first` out of `whole`. Hidden when there is nothing to show.
+function setSplit(tile, first, whole) {
+  const part = Math.max(0, first);
+  const rest = Math.max(0, whole - part);
+  const [a, b] = tile.querySelectorAll('.nw-hero-bar span');
+  tile.querySelector('.nw-hero-split').hidden = !(whole > 0);
+  a.style.flexGrow = part;
+  b.style.flexGrow = rest;
+  a.hidden = part <= 0;
+  b.hidden = rest <= 0;
+}
+
 function renderLedger(prefix, items, total, describe, emptyMsg) {
   const sorted = [...items].sort((a, b) => amountOf(b) - amountOf(a));
   const rows = sorted.map((a, i) => ({ a, ...describe(a, i) }));
@@ -554,7 +576,7 @@ function renderAssets() {
     'Nothing owed. Add a loan or credit card if you have one.');
 
   setFigure('net-worth-total', money(netWorth));
-  document.querySelector('.nw-hero').classList.toggle('is-negative', netWorth < 0);
+  document.getElementById('nw-hero').classList.toggle('is-negative', netWorth < 0);
   document.getElementById('nw-hero-line').innerHTML = data.assets.length
     ? `You own <strong class="own">${money(owned)}</strong> and owe <strong class="owe">${money(owed)}</strong>.`
     : 'Add what you own and what you owe to see your net worth.';
@@ -564,11 +586,7 @@ function renderAssets() {
   const under = netWorth < 0;
   const whole = under ? owed : owned;
   const first = Math.max(0, under ? owned : netWorth);
-  document.getElementById('nw-hero-split').hidden = !(whole > 0);
-  document.getElementById('nw-bar-yours').style.flexGrow = first;
-  document.getElementById('nw-bar-owed').style.flexGrow = Math.max(0, whole - first);
-  document.getElementById('nw-bar-yours').hidden = first <= 0;
-  document.getElementById('nw-bar-owed').hidden = whole - first <= 0;
+  setSplit(document.getElementById('nw-hero'), first, whole);
   document.getElementById('nw-hero-key').innerHTML = under
     ? `<span class="yours">${percent(first, whole)} of your debt covered by assets</span><span class="owed">${percent(whole - first, whole)} not covered</span>`
     : `<span class="yours">${percent(first, whole)} is yours</span><span class="owed">${percent(whole - first, whole)} is owed</span>`;
@@ -793,6 +811,10 @@ seedDemoData();
 data = loadData();
 renderDashboard();
 populateYearSelects();
+
+// The chart remembers label widths from its first draw. Rebuild it once the web font is in,
+// or the wider letters get cut off at the left edge.
+document.fonts?.load('11px "DM Sans"').then(renderMonthlyChart).catch(() => {});
 
 // Show welcome modal on first visit
 if (!localStorage.getItem('ft_help_seen')) {
