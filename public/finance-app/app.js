@@ -134,7 +134,7 @@ function setTxType(type, category, force) {
   document.getElementById('modal-title').textContent = `${editing ? 'Edit' : 'Add'} ${type}`;
   document.getElementById('tx-desc').placeholder = type === 'income' ? 'e.g. Monthly salary' : 'e.g. Grocery shopping';
   document.getElementById('save-tx-btn').textContent = editing ? 'Save changes' : `Add ${type}`;
-  txModal.classList.toggle('is-income', type === 'income');
+  txModal.classList.toggle('is-green', type === 'income');
   populateCategorySelect(type, category, force);
   showCategoryIcon();
   txModal.querySelectorAll('[data-tx-type]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.txType === type)));
@@ -143,15 +143,19 @@ function setTxType(type, category, force) {
 // The chosen category's own icon and colour, as in the transaction list.
 function showCategoryIcon() {
   const [icon, color] = txLook({ type: txType, category: document.getElementById('tx-category').value });
-  const tile = document.getElementById('tx-category-icon');
-  tile.style.background = color;
-  tile.innerHTML = lineIcon(icon);
+  fillIcon('tx-category-icon', icon, color);
 }
 
 // --len lets the CSS shrink a long amount so it always fits.
-function fitAmount() {
-  const len = document.getElementById('tx-amount').value.length;
-  document.getElementById('tx-figure').style.setProperty('--len', Math.max(len + 1, 7));
+function fitAmount(id) {
+  const input = document.getElementById(id);
+  input.parentElement.style.setProperty('--len', Math.max(input.value.length + 1, 7));
+}
+
+function fillIcon(id, icon, color = '') {
+  const tile = document.getElementById(id);
+  tile.style.background = color;
+  tile.innerHTML = lineIcon(icon);
 }
 
 function openModal(tx = null) {
@@ -166,7 +170,7 @@ function openModal(tx = null) {
     document.getElementById('tx-notes').value = tx.notes || '';
   }
   setTxType(tx?.type === 'income' ? 'income' : 'expense', tx?.category, true);
-  fitAmount();
+  fitAmount('tx-amount');
   txModal.classList.add('open');
   txModal.querySelector('.entry-scroll').scrollTop = 0;
   // On touch screens, leave the keyboard down so the whole sheet is visible first.
@@ -182,7 +186,7 @@ document.getElementById('open-add-modal').addEventListener('click', () => openMo
 document.getElementById('open-add-modal-2').addEventListener('click', () => openModal());
 document.getElementById('close-modal').addEventListener('click', closeModal);
 document.getElementById('tx-category').addEventListener('change', showCategoryIcon);
-document.getElementById('tx-amount').addEventListener('input', fitAmount);
+document.getElementById('tx-amount').addEventListener('input', () => fitAmount('tx-amount'));
 txModal.addEventListener('click', e => {
   if (e.target === txModal) return closeModal();
   const typeBtn = e.target.closest('[data-tx-type]');
@@ -243,10 +247,22 @@ function setAssetKind(kind) {
   const editing = !!document.getElementById('asset-edit-id').value;
   document.getElementById('asset-modal-title').textContent = `${editing ? 'Edit' : 'Add'} ${kind}`;
   document.getElementById('asset-name').placeholder = owed ? 'e.g. Car loan' : 'e.g. Savings account';
-  document.getElementById('asset-value-label').textContent = owed ? 'Amount owed ($)' : 'Value ($)';
+  document.getElementById('asset-value-label').textContent = owed ? 'What you owe' : "What it's worth";
+  document.getElementById('save-asset-btn').textContent = editing ? 'Save changes' : `Add ${kind}`;
   document.getElementById('asset-type-group').hidden = owed;
-  document.getElementById('asset-fields').classList.toggle('is-single', owed);
+  assetModal.classList.toggle('is-green', !owed);
+  showAssetIcons();
   assetModal.querySelectorAll('[data-kind]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.kind === kind)));
+}
+
+// A debt has no type, so its icon follows the name: card, car, home, school or a plain bill.
+function showAssetIcons() {
+  const owed = assetKind === 'liability';
+  const type = document.getElementById('asset-type').value;
+  document.getElementById('asset-name-row').classList.toggle('is-colored', owed);
+  if (owed) fillIcon('asset-name-icon', debtIcon(document.getElementById('asset-name').value), DEBT_COLORS[0]);
+  else fillIcon('asset-name-icon', 'lines');
+  fillIcon('asset-type-icon', type, ASSET_COLORS[type]);
 }
 
 function openAssetModal(asset = null, kind = 'asset') {
@@ -261,9 +277,11 @@ function openAssetModal(asset = null, kind = 'asset') {
     kind = isLiability(asset) ? 'liability' : 'asset';
   }
   setAssetKind(kind);
+  fitAmount('asset-value');
   assetModal.classList.add('open');
+  assetModal.querySelector('.entry-scroll').scrollTop = 0;
   // On touch screens, leave the keyboard down so the whole sheet is visible first.
-  if (!asset && matchMedia('(hover: hover) and (pointer: fine)').matches) document.getElementById('asset-name').focus();
+  if (!asset && matchMedia('(hover: hover) and (pointer: fine)').matches) document.getElementById('asset-value').focus();
 }
 
 function closeAssetModal() {
@@ -274,7 +292,9 @@ function closeAssetModal() {
 document.getElementById('open-asset-modal').addEventListener('click', () => openAssetModal(null, 'asset'));
 document.getElementById('open-liability-modal').addEventListener('click', () => openAssetModal(null, 'liability'));
 document.getElementById('close-asset-modal').addEventListener('click', closeAssetModal);
-document.getElementById('cancel-asset-modal').addEventListener('click', closeAssetModal);
+document.getElementById('asset-name').addEventListener('input', showAssetIcons);
+document.getElementById('asset-type').addEventListener('change', showAssetIcons);
+document.getElementById('asset-value').addEventListener('input', () => fitAmount('asset-value'));
 assetModal.addEventListener('click', e => {
   if (e.target === assetModal) return closeAssetModal();
   const kindBtn = e.target.closest('[data-kind]');
@@ -595,6 +615,7 @@ const ASSET_COLORS = { investment: '#2D4A1E', property: '#3F7D5A', cash: '#5E8A4
 const DEBT_COLORS = ['#B4462F', '#C96A3F', '#8C3420', '#A8703A'];
 
 const LINE_ICONS = {
+  lines: '<path d="M5 7h14M5 12h14M5 17h8"/>',
   cash: '<rect x="3" y="6" width="18" height="12" rx="2.5"/><circle cx="12" cy="12" r="2.5"/><path d="M6.5 12h.01M17.5 12h.01"/>',
   investment: '<path d="M4 17l5.5-5.5 4 4L20 9"/><path d="M15 9h5v5"/>',
   property: '<path d="M4 11.5L12 5l8 6.5"/><path d="M6.5 10v9h11v-9"/><path d="M10.5 19v-4.5h3V19"/>',
