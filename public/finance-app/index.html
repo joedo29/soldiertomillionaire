@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
-  <link rel="stylesheet" href="/finance-app/styles.css?v=2026-12-16" />
+  <link rel="stylesheet" href="/finance-app/styles.css?v=2026-12-23" />
 </head>
 <body>
   <div class="app">
@@ -262,21 +262,46 @@
       <!-- Assets Page -->
       <div class="page" id="page-assets">
         <div class="page-header">
-          <h1>Assets</h1>
-          <button class="btn btn-primary" id="open-asset-modal">+ Add Asset</button>
+          <h1>Assets &amp; Liabilities</h1>
         </div>
-        <div class="stats-grid" style="grid-template-columns: repeat(3, 1fr);">
-          <div class="stat-card income">
-            <div><div class="stat-label">Total Assets</div><div class="stat-value" id="asset-total">$0</div></div>
+
+        <section class="nw-hero" aria-labelledby="nw-hero-label">
+          <div class="nw-hero-label" id="nw-hero-label">Net worth</div>
+          <div class="nw-hero-value" id="net-worth-total">$0</div>
+          <p class="nw-hero-line" id="nw-hero-line"></p>
+          <div class="nw-hero-split" id="nw-hero-split">
+            <div class="nw-hero-bar" aria-hidden="true"><span class="is-yours" id="nw-bar-yours"></span><span class="is-owed" id="nw-bar-owed"></span></div>
+            <div class="nw-hero-key" id="nw-hero-key"></div>
           </div>
-          <div class="stat-card expense">
-            <div><div class="stat-label">Total Liabilities</div><div class="stat-value" id="liability-total">$0</div></div>
-          </div>
-          <div class="stat-card balance">
-            <div><div class="stat-label">Net Worth</div><div class="stat-value" id="net-worth-total">$0</div></div>
-          </div>
+        </section>
+
+        <div class="ledger-grid">
+          <section class="ledger is-assets" aria-labelledby="ledger-assets-title">
+            <div class="ledger-head">
+              <div>
+                <h2 id="ledger-assets-title">Assets</h2>
+                <p>What you own</p>
+              </div>
+              <button class="ledger-add" id="open-asset-modal">+ Add asset</button>
+            </div>
+            <div class="ledger-total" id="asset-total">$0</div>
+            <div class="ledger-bar" id="asset-bar" aria-hidden="true"></div>
+            <div class="ledger-list" id="asset-list"></div>
+          </section>
+
+          <section class="ledger is-liabilities" aria-labelledby="ledger-liabilities-title">
+            <div class="ledger-head">
+              <div>
+                <h2 id="ledger-liabilities-title">Liabilities</h2>
+                <p>What you owe</p>
+              </div>
+              <button class="ledger-add" id="open-liability-modal">+ Add liability</button>
+            </div>
+            <div class="ledger-total" id="liability-total">$0</div>
+            <div class="ledger-bar" id="liability-bar" aria-hidden="true"></div>
+            <div class="ledger-list" id="liability-list"></div>
+          </section>
         </div>
-        <div id="assets-grid" class="assets-grid"></div>
       </div>
 
       <!-- Monthly Summary Page -->
@@ -338,39 +363,43 @@
     </div>
   </div>
 
-  <!-- Add Asset Modal -->
-  <div class="modal-overlay" id="asset-modal">
+  <!-- Add Asset / Liability Modal -->
+  <div class="modal-overlay" id="asset-modal" role="dialog" aria-modal="true" aria-labelledby="asset-modal-title">
     <div class="modal">
       <div class="modal-header">
-        <h2 id="asset-modal-title">Add Asset</h2>
-        <button class="modal-close" id="close-asset-modal">&times;</button>
+        <h2 id="asset-modal-title">Add asset</h2>
+        <button class="modal-close" id="close-asset-modal" aria-label="Close">&times;</button>
       </div>
       <form id="asset-form">
         <input type="hidden" id="asset-edit-id" />
-        <div class="form-group">
-          <label>Asset Name</label>
-          <input type="text" id="asset-name" placeholder="e.g. Savings Account" required />
+        <div class="kind-switch" role="group" aria-label="Asset or liability">
+          <button type="button" data-kind="asset" aria-pressed="true">Something I own</button>
+          <button type="button" data-kind="liability" aria-pressed="false">Something I owe</button>
         </div>
-        <div class="form-row">
-          <div class="form-group">
-            <label>Type</label>
+        <div class="form-group">
+          <label for="asset-name">Name</label>
+          <input type="text" id="asset-name" required />
+        </div>
+        <div class="form-row" id="asset-fields">
+          <div class="form-group" id="asset-type-group">
+            <label for="asset-type">Type</label>
             <select id="asset-type">
-              <option value="cash">Cash & Bank</option>
+              <option value="cash">Cash &amp; Bank</option>
               <option value="investment">Investment</option>
               <option value="property">Property</option>
               <option value="vehicle">Vehicle</option>
-              <option value="liability">Liability (Debt)</option>
               <option value="other">Other</option>
             </select>
           </div>
           <div class="form-group">
-            <label>Value ($)</label>
+            <label for="asset-value" id="asset-value-label">Value ($)</label>
             <input type="number" id="asset-value" placeholder="0.00" step="0.01" required />
           </div>
         </div>
         <div class="modal-actions">
+          <button type="button" class="btn btn-delete" id="delete-asset-btn" hidden>Delete</button>
           <button type="button" class="btn btn-ghost" id="cancel-asset-modal">Cancel</button>
-          <button type="submit" class="btn btn-primary">Save Asset</button>
+          <button type="submit" class="btn btn-primary">Save</button>
         </div>
       </form>
     </div>
@@ -403,6 +432,6 @@
     </a>
   </nav>
 
-  <script src="/finance-app/app.js?v=2026-12-16"></script>
+  <script src="/finance-app/app.js?v=2026-12-23"></script>
 </body>
 </html>

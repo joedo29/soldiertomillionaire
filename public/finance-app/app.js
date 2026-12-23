@@ -191,30 +191,57 @@ function deleteTransaction(id) {
   refreshAll();
 }
 
-// ── Modal: Asset ──────────────────────────────────────────────────────────────
+// ── Modal: Asset / Liability ──────────────────────────────────────────────────
 
-function openAssetModal(asset = null) {
-  const modal = document.getElementById('asset-modal');
-  document.getElementById('asset-form').reset();
-  document.getElementById('asset-edit-id').value = '';
-  if (asset) {
-    document.getElementById('asset-modal-title').textContent = 'Edit Asset';
-    document.getElementById('asset-edit-id').value = asset.id;
-    document.getElementById('asset-name').value = asset.name;
-    document.getElementById('asset-type').value = asset.type;
-    document.getElementById('asset-value').value = asset.value;
-  } else {
-    document.getElementById('asset-modal-title').textContent = 'Add Asset';
-  }
-  modal.classList.add('open');
+const assetModal = document.getElementById('asset-modal');
+let assetKind = 'asset';
+let assetModalOpener = null;
+
+function setAssetKind(kind) {
+  assetKind = kind;
+  const owed = kind === 'liability';
+  const editing = !!document.getElementById('asset-edit-id').value;
+  document.getElementById('asset-modal-title').textContent = `${editing ? 'Edit' : 'Add'} ${kind}`;
+  document.getElementById('asset-name').placeholder = owed ? 'e.g. Car loan' : 'e.g. Savings account';
+  document.getElementById('asset-value-label').textContent = owed ? 'Amount owed ($)' : 'Value ($)';
+  document.getElementById('asset-type-group').hidden = owed;
+  document.getElementById('asset-fields').classList.toggle('is-single', owed);
+  assetModal.querySelectorAll('[data-kind]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.kind === kind)));
 }
 
-function closeAssetModal() { document.getElementById('asset-modal').classList.remove('open'); }
+function openAssetModal(asset = null, kind = 'asset') {
+  assetModalOpener = document.activeElement;
+  document.getElementById('asset-form').reset();
+  document.getElementById('asset-edit-id').value = asset ? asset.id : '';
+  document.getElementById('delete-asset-btn').hidden = !asset;
+  if (asset) {
+    document.getElementById('asset-name').value = asset.name;
+    if (!isLiability(asset)) document.getElementById('asset-type').value = assetType(asset);
+    document.getElementById('asset-value').value = asset.value;
+    kind = isLiability(asset) ? 'liability' : 'asset';
+  }
+  setAssetKind(kind);
+  assetModal.classList.add('open');
+  if (!asset) document.getElementById('asset-name').focus();
+}
 
-document.getElementById('open-asset-modal').addEventListener('click', () => openAssetModal());
+function closeAssetModal() {
+  assetModal.classList.remove('open');
+  if (assetModalOpener?.isConnected) assetModalOpener.focus();
+}
+
+document.getElementById('open-asset-modal').addEventListener('click', () => openAssetModal(null, 'asset'));
+document.getElementById('open-liability-modal').addEventListener('click', () => openAssetModal(null, 'liability'));
 document.getElementById('close-asset-modal').addEventListener('click', closeAssetModal);
 document.getElementById('cancel-asset-modal').addEventListener('click', closeAssetModal);
-document.getElementById('asset-modal').addEventListener('click', e => { if (e.target === e.currentTarget) closeAssetModal(); });
+assetModal.addEventListener('click', e => {
+  if (e.target === assetModal) return closeAssetModal();
+  const kindBtn = e.target.closest('[data-kind]');
+  if (kindBtn) setAssetKind(kindBtn.dataset.kind);
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && assetModal.classList.contains('open')) closeAssetModal();
+});
 
 document.getElementById('asset-form').addEventListener('submit', e => {
   e.preventDefault();
@@ -222,11 +249,11 @@ document.getElementById('asset-form').addEventListener('submit', e => {
   const asset = {
     id: id || uid(),
     name: document.getElementById('asset-name').value.trim(),
-    type: document.getElementById('asset-type').value,
+    type: assetKind === 'liability' ? 'liability' : document.getElementById('asset-type').value,
     value: parseFloat(document.getElementById('asset-value').value),
   };
   if (id) {
-    const idx = data.assets.findIndex(a => a.id === id);
+    const idx = data.assets.findIndex(a => String(a.id) === id);
     if (idx !== -1) data.assets[idx] = asset;
   } else {
     data.assets.push(asset);
@@ -237,13 +264,16 @@ document.getElementById('asset-form').addEventListener('submit', e => {
   updateSidebarNetWorth();
 });
 
-function deleteAsset(id) {
-  if (!confirm('Delete this asset?')) return;
-  data.assets = data.assets.filter(a => a.id !== id);
+document.getElementById('delete-asset-btn').addEventListener('click', () => {
+  const id = document.getElementById('asset-edit-id').value;
+  const asset = data.assets.find(a => String(a.id) === id);
+  if (!asset || !confirm(`Delete "${asset.name}"?`)) return;
+  data.assets = data.assets.filter(a => a !== asset);
   saveData(data);
+  closeAssetModal();
   renderAssets();
   updateSidebarNetWorth();
-}
+});
 
 // ── Render: Dashboard ─────────────────────────────────────────────────────────
 
@@ -429,37 +459,118 @@ function txHTML(t) {
     </div>`;
 }
 
-// ── Render: Assets ────────────────────────────────────────────────────────────
+// ── Render: Assets & Liabilities ──────────────────────────────────────────────
+
+const ASSET_COLORS = { investment: '#2D4A1E', property: '#3F7D5A', cash: '#5E8A45', vehicle: '#7A9A4E', other: '#7A8471' };
+const DEBT_COLORS = ['#B4462F', '#C96A3F', '#8C3420', '#A8703A'];
+
+const LINE_ICONS = {
+  cash: '<rect x="3" y="6" width="18" height="12" rx="2.5"/><circle cx="12" cy="12" r="2.5"/><path d="M6.5 12h.01M17.5 12h.01"/>',
+  investment: '<path d="M4 17l5.5-5.5 4 4L20 9"/><path d="M15 9h5v5"/>',
+  property: '<path d="M4 11.5L12 5l8 6.5"/><path d="M6.5 10v9h11v-9"/><path d="M10.5 19v-4.5h3V19"/>',
+  vehicle: '<path d="M4 16v-3.5l2-5h12l2 5V16z"/><path d="M4.5 12.5h15"/><path d="M6.5 16v2M17.5 16v2"/>',
+  other: '<path d="M12 4l7.5 4v8L12 20l-7.5-4V8z"/><path d="M4.5 8L12 12l7.5-4M12 12v8"/>',
+  card: '<rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3 10h18M7 14.5h3"/>',
+  school: '<path d="M12 5l9 4.5-9 4.5-9-4.5z"/><path d="M7 11.7V16c2.8 2 7.2 2 10 0v-4.3"/>',
+  bill: '<path d="M6.5 4h11v16l-2.75-1.8L12 20l-2.75-1.8L6.5 20z"/><path d="M9.5 9h5M9.5 13h5"/>',
+};
+
+const isLiability = a => a.type === 'liability';
+const assetType = a => (ASSET_COLORS[a.type] ? a.type : 'other');
+const amountOf = a => Number(a.value) || 0;
+const sumOf = list => list.reduce((s, a) => s + amountOf(a), 0);
+
+// Whole dollars stay short; cents only show when there are any.
+function money(n) {
+  const cents = Math.round(n * 100) % 100 !== 0;
+  return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', minimumFractionDigits: cents ? 2 : 0, maximumFractionDigits: cents ? 2 : 0 }).format(n);
+}
+
+function percent(part, whole) {
+  if (!(whole > 0) || !(part > 0)) return '0%';
+  const p = (part / whole) * 100;
+  if (p < 1) return '<1%';
+  if (p > 99 && p < 100) return '>99%';
+  return Math.round(p) + '%';
+}
+
+function debtIcon(name) {
+  if (/card|visa|amex|mastercard/i.test(name)) return 'card';
+  if (/student|school|college|tuition/i.test(name)) return 'school';
+  if (/mortgage|home|house|heloc/i.test(name)) return 'property';
+  if (/\b(car|auto|truck|vehicle|motorcycle)\b/i.test(name)) return 'vehicle';
+  return 'bill';
+}
+
+// --len lets the CSS size a figure so that long amounts always fit their tile.
+function setFigure(id, text) {
+  const el = document.getElementById(id);
+  el.textContent = text;
+  el.style.setProperty('--len', Math.max(text.length, 7));
+}
+
+function renderLedger(prefix, items, total, describe, emptyMsg) {
+  const sorted = [...items].sort((a, b) => amountOf(b) - amountOf(a));
+  const rows = sorted.map((a, i) => ({ a, ...describe(a, i) }));
+  setFigure(`${prefix}-total`, money(total));
+
+  document.getElementById(`${prefix}-bar`).innerHTML = rows
+    .filter(r => amountOf(r.a) > 0)
+    .map(r => `<span style="flex-grow:${amountOf(r.a)};background:${r.color}"></span>`).join('');
+
+  document.getElementById(`${prefix}-list`).innerHTML = rows.length ? rows.map(r => `
+    <button type="button" class="ledger-row" data-id="${escHtml(r.a.id)}" aria-label="Edit ${escHtml(r.a.name)}, ${money(amountOf(r.a))}">
+      <span class="ledger-icon" style="background:${r.color}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${LINE_ICONS[r.icon]}</svg></span>
+      <span class="ledger-main">
+        <span class="ledger-text">
+          <span class="ledger-name">${escHtml(r.a.name)}</span>
+          <span class="ledger-meta">${r.meta}</span>
+        </span>
+        <span class="ledger-amount">${money(amountOf(r.a))}</span>
+      </span>
+      <svg class="ledger-chevron" viewBox="0 0 8 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.5 1.5L7 7l-5.5 5.5"/></svg>
+    </button>`).join('') : `<p class="ledger-empty">${emptyMsg}</p>`;
+}
 
 function renderAssets() {
-  const totalAssets = data.assets.filter(a => a.type !== 'liability').reduce((s,a) => s+a.value, 0);
-  const totalLiab = data.assets.filter(a => a.type === 'liability').reduce((s,a) => s+a.value, 0);
-  const netWorth = totalAssets - totalLiab;
+  const assets = data.assets.filter(a => !isLiability(a));
+  const debts = data.assets.filter(isLiability);
+  const owned = sumOf(assets);
+  const owed = sumOf(debts);
+  const netWorth = owned - owed;
 
-  document.getElementById('asset-total').textContent = fmt(totalAssets);
-  document.getElementById('liability-total').textContent = fmt(totalLiab);
-  document.getElementById('net-worth-total').textContent = fmt(netWorth);
-  document.getElementById('net-worth-total').className = 'stat-value ' + (netWorth >= 0 ? 'text-green' : 'text-red');
+  renderLedger('asset', assets, owned,
+    a => ({ color: ASSET_COLORS[assetType(a)], icon: assetType(a), meta: `${ASSET_TYPE_LABELS[assetType(a)]} · ${percent(amountOf(a), owned)}` }),
+    'Add your savings, investments, home or car.');
+  renderLedger('liability', debts, owed,
+    (a, i) => ({ color: DEBT_COLORS[i % DEBT_COLORS.length], icon: debtIcon(a.name), meta: `${percent(amountOf(a), owed)} of what you owe` }),
+    'Nothing owed. Add a loan or credit card if you have one.');
 
-  const grid = document.getElementById('assets-grid');
-  if (!data.assets.length) {
-    grid.innerHTML = `<div style="grid-column:1/-1">${emptyState('No assets yet. Add your savings, investments, and debts.')}</div>`;
-    return;
-  }
+  setFigure('net-worth-total', money(netWorth));
+  document.querySelector('.nw-hero').classList.toggle('is-negative', netWorth < 0);
+  document.getElementById('nw-hero-line').innerHTML = data.assets.length
+    ? `You own <strong class="own">${money(owned)}</strong> and owe <strong class="owe">${money(owed)}</strong>.`
+    : 'Add what you own and what you owe to see your net worth.';
 
-  grid.innerHTML = data.assets.map(a => `
-    <div class="asset-card">
-      <div class="asset-card-header">
-        <span class="asset-type-badge ${a.type}">${ASSET_TYPE_LABELS[a.type]}</span>
-        <div class="asset-actions">
-          <button class="btn btn-icon" onclick="openAssetModal(data.assets.find(x=>x.id==='${a.id}'))" title="Edit">✏️</button>
-          <button class="btn btn-icon btn-danger" onclick="deleteAsset('${a.id}')" title="Delete">🗑️</button>
-        </div>
-      </div>
-      <div class="asset-name">${escHtml(a.name)}</div>
-      <div class="asset-value ${a.type === 'liability' ? 'negative' : 'positive'}">${a.type === 'liability' ? '-' : ''}${fmt(a.value)}</div>
-    </div>`).join('');
+  // The bar is everything you own, split into the part that is yours and the part still owed.
+  // When debts are larger, it is everything you owe, split into covered and not covered.
+  const under = netWorth < 0;
+  const whole = under ? owed : owned;
+  const first = Math.max(0, under ? owned : netWorth);
+  document.getElementById('nw-hero-split').hidden = !(whole > 0);
+  document.getElementById('nw-bar-yours').style.flexGrow = first;
+  document.getElementById('nw-bar-owed').style.flexGrow = Math.max(0, whole - first);
+  document.getElementById('nw-bar-yours').hidden = first <= 0;
+  document.getElementById('nw-bar-owed').hidden = whole - first <= 0;
+  document.getElementById('nw-hero-key').innerHTML = under
+    ? `<span class="yours">${percent(first, whole)} of your debt covered by assets</span><span class="owed">${percent(whole - first, whole)} not covered</span>`
+    : `<span class="yours">${percent(first, whole)} is yours</span><span class="owed">${percent(whole - first, whole)} is owed</span>`;
 }
+
+document.getElementById('page-assets').addEventListener('click', e => {
+  const row = e.target.closest('.ledger-row');
+  if (row) openAssetModal(data.assets.find(a => String(a.id) === row.dataset.id));
+});
 
 // ── Render: Monthly Summary ───────────────────────────────────────────────────
 
