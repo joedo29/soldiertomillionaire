@@ -54,6 +54,9 @@ function showPage(id) {
   document.querySelector(`.nav-item[data-page="${id}"]`)?.classList.add('active');
   document.querySelector(`.mobile-nav-item[data-page="${id}"]`)?.classList.add('active');
   document.querySelector('.main').scrollTop = 0;
+  document.querySelectorAll('.nav-item, .mobile-nav-item').forEach(n => {
+    if (n.dataset.page === id) n.setAttribute('aria-current', 'page'); else n.removeAttribute('aria-current');
+  });
   if (id === 'dashboard') renderDashboard();
   if (id === 'transactions') renderTransactions();
   if (id === 'assets') renderAssets();
@@ -796,12 +799,21 @@ document.getElementById('sum-list').addEventListener('click', e => {
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
 function updateSidebarNetWorth() {
-  const totalAssets = data.assets.filter(a => a.type !== 'liability').reduce((s,a) => s+a.value, 0);
-  const totalLiab = data.assets.filter(a => a.type === 'liability').reduce((s,a) => s+a.value, 0);
-  const nw = totalAssets - totalLiab;
-  document.getElementById('sidebar-net-worth').textContent = fmt(nw);
-  document.getElementById('sidebar-net-worth').className = 'nw-value ' + (nw >= 0 ? 'text-green' : 'text-red');
+  const owned = sumOf(data.assets.filter(a => !isLiability(a)));
+  const owed = sumOf(data.assets.filter(isLiability));
+  const tile = document.getElementById('side-worth');
+  const under = owned < owed;
+  const whole = under ? owed : owned;
+  const first = Math.max(0, under ? owned : owned - owed);
+  setFigure('sidebar-net-worth', money(owned - owed));
+  tile.classList.toggle('is-negative', under);
+  setSplit(tile, first, whole);
+  document.getElementById('side-worth-key').innerHTML = under
+    ? `<span class="owed">${percent(whole - first, whole)} not covered</span>`
+    : `<span class="yours">${percent(first, whole)} is yours</span>`;
 }
+
+document.getElementById('side-worth').addEventListener('click', () => showPage('assets'));
 
 function escHtml(s) {
   return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
