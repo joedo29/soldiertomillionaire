@@ -75,4 +75,40 @@ export const apps: AppInfo[] = [
       },
     ],
   },
+  {
+    slug: 'pocket-qr',
+    name: 'Pocket QR',
+    tagline: 'Scan QR codes and barcodes, see where a link goes before you open it, and make codes of your own.',
+    audience: 'For everyone',
+    devices: 'iPhone',
+    price: 'Free',
+    features: [
+      'Scans QR codes and barcodes with the camera, with a flashlight button for dark places',
+      'Reads codes from pictures in your photo library',
+      'Shows the full web address and asks before opening any link',
+      'Warns you about some common tricks, like misspelled big-brand names and shortened links',
+      'Keeps a searchable history, with favorites',
+      'Makes codes for links, text, Wi-Fi and contact cards, with a title under the code if you want one',
+      'Has a home screen widget that opens the scanner',
+    ],
+    screenshots: [
+      { file: '1.jpg', alt: 'The scanner pointed at a poster with a QR code' },
+      { file: '2.jpg', alt: 'A scanned link, with its full web address above the Open link button' },
+      { file: '3.jpg', alt: 'A warning on a link that hides where it really goes' },
+      { file: '4.jpg', alt: 'The history, with favorites at the top' },
+      { file: '5.jpg', alt: 'A finished QR code titled Guest Wi-Fi, with buttons to save or share it' },
+    ],
+    policyDate: 'December 24, 2026',
+    saves: 'your scan history, including any Wi-Fi passwords in codes you scan, and which scans are favorites',
+    extraPrivacy: [
+      {
+        heading: 'Camera and photos',
+        text: 'The app uses the camera only to read codes. It doesn’t take or keep pictures. When you scan from a photo, the app sees only the photo you pick. It adds a picture to your library only when you tap Save to Photos.',
+      },
+      {
+        heading: 'Links and sharing',
+        text: 'Links are checked on your phone, and nothing is looked up online. The check can’t catch every bad link. If you open a link, that website has its own privacy policy. If you share a code, it goes only where you send it.',
+      },
+    ],
+  },
 ]
