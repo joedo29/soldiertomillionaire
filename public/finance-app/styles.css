@@ -903,7 +903,7 @@ select option { background: #fff; color: var(--text); }
 .is-shared .shared-status:not([hidden]) { position: fixed; z-index: 1050; top: calc(12px + env(safe-area-inset-top)); left: 50%; display: block; width: max-content; max-width: calc(100vw - 32px); padding: 12px 20px; border-radius: 22px; background: #9C3A25; color: #fff; font-size: 14px; font-weight: 600; text-align: center; transform: translateX(-50%); }
 .is-shared .sample-note { display: none; }
 
-/* What you own, over time (shared tracker only) */
+/* What you own, over time */
 .hist { margin-bottom: 20px; padding: 28px 30px 22px; border-radius: 32px; background: radial-gradient(120% 90% at 100% 0%, #F6E7BF 0%, rgba(246,231,191,0) 60%), linear-gradient(160deg, #FCF9F2, #F1F3E6); }
 .hist[hidden] { display: none; }
 .hist h2 { font-size: 20px; font-weight: 700; letter-spacing: -0.03em; }
@@ -928,11 +928,13 @@ select option { background: #fff; color: var(--text); }
 @media (max-width: 640px) { .hist { margin-bottom: 12px; padding: 22px 18px 16px; border-radius: 28px; } .hist-value { font-size: 36px; } .hist-plot { height: 200px; } }
 @media (max-width: 440px) { .hist-change { flex-direction: row; align-items: center; flex-basis: 100%; } }
 
-/* Investing (shared tracker only) */
-:root:not(.is-shared) .shared-only { display: none !important; }
-.is-shared #add-modal .kind-switch { grid-template-columns: repeat(3, 1fr); }
-.is-shared #filter-type { grid-template-columns: repeat(4, auto); }
-.is-shared #filter-type button { padding: 0 11px; font-size: 14px; }
+.hist-soon { margin-bottom: 20px; padding: 18px 24px; border-radius: 24px; background: #F9F5EE; color: #566050; font-size: 15px; line-height: 1.45; }
+.hist-soon[hidden] { display: none; }
+
+/* Investing */
+#add-modal .kind-switch { grid-template-columns: repeat(3, 1fr); }
+#filter-type { grid-template-columns: repeat(4, auto); }
+#filter-type button { padding: 0 11px; font-size: 14px; }
 .ledger.is-invest .ledger-head { margin-bottom: 20px; }
 .sum-bar.is-invest b { color: #1F5C57; }
 .kind-switch button.is-invest[aria-pressed="true"] { background: #1F5C57; }
@@ -956,13 +958,14 @@ select option { background: #fff; color: var(--text); }
 .invest-pick strong { color: #1F5C57; }
 .is-invest .mc-plot { min-height: 220px; max-height: 400px; margin-top: 14px; }
 .is-invest .mc-bars i { max-width: 26px; }
-@media (min-width: 1101px) { .is-shared #page-dashboard .dash-grid { grid-template-columns: minmax(0, 1.5fr) repeat(2, minmax(0, 1fr)); } .is-shared #page-dashboard .dash-balance { grid-row: 1 / 3; display: flex; flex-direction: column; justify-content: center; } }
+@media (min-width: 1101px) { #page-dashboard .dash-grid { grid-template-columns: minmax(0, 1.5fr) repeat(2, minmax(0, 1fr)); } #page-dashboard .dash-balance { grid-row: 1 / 3; display: flex; flex-direction: column; justify-content: center; } }
 @media (max-width: 1100px) {
-  .is-shared #page-dashboard .dash-tile.is-asset { grid-column: auto; display: flex; align-items: stretch; }
-  .is-shared #page-dashboard .dash-tile.is-asset .dash-icon { margin: 0 0 18px; }
-  .is-shared #page-dashboard .dash-tile.is-asset .dash-label { margin-top: auto; }
-  .is-shared #page-dashboard .dash-tile.is-asset .dash-value { margin-top: 6px; font-size: min(34px, calc(158cqw / var(--len, 8))); }
+  #page-dashboard .dash-tile.is-asset { grid-column: auto; display: flex; align-items: stretch; }
+  #page-dashboard .dash-tile.is-asset .dash-icon { margin: 0 0 18px; }
+  #page-dashboard .dash-tile.is-asset .dash-label { margin-top: auto; }
+  #page-dashboard .dash-tile.is-asset .dash-value { margin-top: 6px; font-size: min(34px, calc(158cqw / var(--len, 8))); }
 }
 @media (max-width: 960px) { .invest-body { grid-template-columns: minmax(0, 1fr); gap: 20px; } }
-@media (max-width: 640px) { .ledger.is-invest { margin-bottom: 12px; } .is-shared #filter-type button, .is-shared #add-modal .kind-switch button { padding: 0 4px; font-size: 14px; } .is-invest .mc-plot { min-height: 200px; } }
-@media (max-width: 1100px) { .is-shared #filter-type { grid-template-columns: repeat(4, 1fr); } }
+@media (max-width: 640px) { .ledger.is-invest { margin-bottom: 12px; } #filter-type button, #add-modal .kind-switch button { padding: 0 4px; font-size: 14px; } .is-invest .mc-plot { min-height: 200px; } }
+@media (max-width: 1100px) { #filter-type { grid-template-columns: repeat(4, 1fr); } }
+@media (max-width: 374px) { .ledger.is-invest .ledger-head { flex-wrap: wrap; } }

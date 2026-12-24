@@ -7,7 +7,7 @@
   <link rel="canonical" href="https://www.soldiertomillionaire.com/tracker" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/finance-app/styles.css?v=2026-12-25a" />
+  <link rel="stylesheet" href="/finance-app/styles.css?v=2026-12-25b" />
   <script>if (/^\/family\/?$/.test(location.pathname)) document.documentElement.classList.add('is-shared')</script>
 </head>
 <body>
@@ -78,8 +78,8 @@
           <section class="help-tile is-assets">
             <h3>What it does</h3>
             <ul>
-              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Tracks income and expenses</li>
-              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Adds up what you own and owe</li>
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Tracks income, spending and investing</li>
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Charts what you own, month by month</li>
               <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Shows where your money goes</li>
               <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Sums up every month and year</li>
             </ul>
@@ -105,6 +105,10 @@
             <div class="ledger-row">
               <span class="ledger-icon" style="background:#2D4A1E"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10.500" width="14" height="9.500" rx="2.500"/><path d="M8.500 10.500V8a3.500 3.500 0 0 1 7 0v2.500"/></svg></span>
               <span class="ledger-text"><span class="ledger-name">Your entries stay in this browser</span><span class="ledger-meta">Clearing your browser data erases them, so keep a backup.</span></span>
+            </div>
+            <div class="ledger-row">
+              <span class="ledger-icon" style="background:#1F5C57"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 17l5.500-5.500 4 4L20 9M14.500 9H20v5.500"/></svg></span>
+              <span class="ledger-text"><span class="ledger-name">Your totals are saved every month</span><span class="ledger-meta">Update your balances once a month and the chart on the Assets screen fills in.</span></span>
             </div>
           </div>
         </section>
@@ -180,7 +184,7 @@
             <div class="dash-label" id="stat-expense-label">Expenses</div>
             <div class="dash-value" id="stat-expense">$0</div>
           </div>
-          <div class="dash-tile is-invest shared-only">
+          <div class="dash-tile is-invest">
             <span class="dash-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20v-8"/><path d="M12 12c0-3.500 2.500-6 7-6 0 4-2.500 6-7 6z"/><path d="M12 15c0-3-2.200-5-6.500-5 0 3.500 2.300 5 6.500 5z"/></svg></span>
             <div class="dash-label" id="stat-invested-label">Invested</div>
             <div class="dash-value" id="stat-invested">$0</div>
@@ -262,7 +266,7 @@
             <button type="button" data-show="" aria-pressed="true">All</button>
             <button type="button" data-show="income" aria-pressed="false">Income</button>
             <button type="button" data-show="expense" class="is-out" aria-pressed="false">Expenses</button>
-            <button type="button" data-show="investment" class="is-invest shared-only" aria-pressed="false">Invested</button>
+            <button type="button" data-show="investment" class="is-invest" aria-pressed="false">Invested</button>
           </div>
           <select id="filter-month" class="tx-pick" aria-label="Month"></select>
           <select id="filter-category" class="tx-pick" aria-label="Category"></select>
@@ -322,7 +326,9 @@
           <div class="hist-years" id="hist-years" aria-hidden="true"></div>
         </section>
 
-        <section class="ledger is-invest shared-only" aria-labelledby="invest-title">
+        <p class="hist-soon" id="hist-soon" hidden>This month’s total is saved. Keep your balances up to date, and a chart of what you own will start here next month.</p>
+
+        <section class="ledger is-invest" aria-labelledby="invest-title">
           <div class="ledger-head">
             <div>
               <h2 id="invest-title">Investing</h2>
@@ -449,7 +455,7 @@
           <div class="kind-switch" role="group" aria-label="Kind of entry">
             <button type="button" data-tx-type="expense" class="is-out" aria-pressed="true">Expense</button>
             <button type="button" data-tx-type="income" aria-pressed="false">Income</button>
-            <button type="button" data-tx-type="investment" class="is-invest shared-only" aria-pressed="false">Investment</button>
+            <button type="button" data-tx-type="investment" class="is-invest" aria-pressed="false">Investment</button>
           </div>
           <div class="entry-amount">
             <label for="tx-amount">Amount</label>
@@ -472,7 +478,7 @@
             <div class="entry-row" id="tx-account-row" hidden>
               <span class="entry-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6v12M6 12h12"/></svg></span>
               <label for="tx-account">Account name</label>
-              <input type="text" id="tx-account" placeholder="e.g. Joe's 401(k)" autocomplete="off" />
+              <input type="text" id="tx-account" placeholder="e.g. Roth IRA" autocomplete="off" />
             </div>
             <div class="entry-row">
               <span class="entry-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5.500" width="16" height="14.500" rx="3"/><path d="M4 10.500h16M8.500 3.500v4M15.500 3.500v4"/></svg></span>
@@ -609,6 +615,6 @@
     </button>
   </nav>
 
-  <script src="/finance-app/app.js?v=2026-12-25a"></script>
+  <script src="/finance-app/app.js?v=2026-12-25b"></script>
 </body>
 </html>

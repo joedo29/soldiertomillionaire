@@ -17,10 +17,11 @@ const ASSET_TYPE_LABELS = {
 const SHARED = location.pathname.replace(/\/$/, '') === '/family';
 
 function loadData() {
-  if (SHARED) return { transactions: [], assets: [] };
+  if (SHARED) return { transactions: [], assets: [], history: [] };
   return {
     transactions: JSON.parse(localStorage.getItem('ft_transactions') || '[]'),
     assets: JSON.parse(localStorage.getItem('ft_assets') || '[]'),
+    history: JSON.parse(localStorage.getItem('ft_history') || '[]'),
   };
 }
 
@@ -28,6 +29,19 @@ function saveData(data) {
   if (SHARED) { Shared.save(); return; }
   localStorage.setItem('ft_transactions', JSON.stringify(data.transactions));
   localStorage.setItem('ft_assets', JSON.stringify(data.assets));
+  recordMonth(data);
+}
+
+// Keeps one total per month of what is owned and owed, always the latest for the current month.
+// The shared tracker's database does this itself.
+function recordMonth(data) {
+  const month = today().slice(0, 7) + '-01';
+  // The samples' made-up past goes once none of the sample assets are left.
+  const samples = data.history.some(h => h.sample) && findSamples().assets.length > 0;
+  const past = data.history.filter(h => h.month !== month && (samples || !h.sample));
+  const total = debt => data.assets.filter(a => isLiability(a) === debt).reduce((sum, a) => sum + (Number(a.value) || 0), 0);
+  data.history = data.assets.length ? [...past, { month, owned: total(false), owed: total(true) }].sort((a, b) => a.month.localeCompare(b.month)) : past;
+  localStorage.setItem('ft_history', JSON.stringify(data.history));
 }
 
 let data = loadData();
@@ -907,7 +921,126 @@ function renderAssets() {
   document.getElementById('nw-hero-key').innerHTML = under
     ? `<span class="yours">${percent(first, whole)} of your debt covered by assets</span><span class="owed">${percent(whole - first, whole)} not covered</span>`
     : `<span class="yours">${percent(first, whole)} is yours</span><span class="owed">${percent(whole - first, whole)} is owed</span>`;
-  if (SHARED) { Shared.renderHistory(); renderInvesting(); }
+  renderHistory();
+  renderInvesting();
+}
+
+// ── What you own, over time ──
+let histPick = null, histDot = null, histGlide = 0;
+const monthNo = h => Number(h.month.slice(0, 4)) * 12 + Number(h.month.slice(5, 7)) - 1;
+
+function renderHistory() {
+  const points = data.history.map(h => ({ at: monthNo(h), owned: Number(h.owned), owed: Number(h.owed) }));
+  while (points.length && !points[0].owned) points.shift();
+  document.getElementById('hist').hidden = points.length < 2;
+  document.getElementById('hist-soon').hidden = points.length !== 1;
+  if (points.length < 2) return;
+  const n = points.length, last = n - 1;
+  const start = points[0].at, span = points[last].at - start;
+  const top = niceTop(Math.max(...points.map(p => p.owned)));
+  const X = points.map(p => ((p.at - start) / span) * 100), Y = points.map(p => 100 - (p.owned / top) * 100);
+
+  // A smooth curve that passes through every point and never dips or bulges between two of them.
+  const rise = X.slice(1).map((v, i) => (Y[i + 1] - Y[i]) / (v - X[i]));
+  const lean = X.map((_, i) => {
+    if (i === 0) return rise[0];
+    if (i === last) return rise[last - 1];
+    const a = rise[i - 1], b = rise[i];
+    return a * b <= 0 ? 0 : (2 * a * b) / (a + b);
+  });
+  const heightAt = x => {
+    let i = 0;
+    while (i < last - 1 && x > X[i + 1]) i++;
+    const w = X[i + 1] - X[i], t = (x - X[i]) / w, u = 1 - t;
+    return u * u * u * Y[i] + 3 * u * u * t * (Y[i] + lean[i] * w / 3) + 3 * u * t * t * (Y[i + 1] - lean[i + 1] * w / 3) + t * t * t * Y[i + 1];
+  };
+  const f = v => v.toFixed(2);
+  const line = X.slice(1).reduce((d, x, i) => {
+    const w = (x - X[i]) / 3;
+    return `${d}C${f(X[i] + w)} ${f(Y[i] + lean[i] * w)} ${f(x - w)} ${f(Y[i + 1] - lean[i + 1] * w)} ${f(x)} ${f(Y[i + 1])}`;
+  }, `M${f(X[0])} ${f(Y[0])}`);
+  ['hist-line', 'hist-ahead'].forEach(id => document.getElementById(id).setAttribute('d', line));
+  document.getElementById('hist-area').setAttribute('d', `${line}L100 100L0 100Z`);
+  document.getElementById('hist-top').textContent = shortMoney(top);
+  document.getElementById('hist-mid').textContent = shortMoney(top / 2);
+  // Years along the bottom, or months while there is less than a year and a half to show.
+  const short = span < 18, marks = [];
+  for (let m = short ? start : Math.ceil(start / 12) * 12; m <= start + span; m += short ? 1 : 12) marks.push(m);
+  const every = Math.ceil(marks.length / (short ? 6 : 7));
+  document.getElementById('hist-years').innerHTML = marks.filter((_, i) => (marks.length - 1 - i) % every === 0)
+    .map(m => `<span style="left:${((m - start) / span) * 100}%">${short ? MONTHS[m % 12] : m / 12}</span>`).join('');
+
+  const range = document.getElementById('hist-range'), plot = document.getElementById('hist-plot');
+  range.max = last;
+  const near = at => points.reduce((best, p, i) => (Math.abs(p.at - at) < Math.abs(points[best].at - at) ? i : best), 0);
+  const nameOf = p => `${longMonth(p.at % 12)} ${Math.floor(p.at / 12)}`;
+
+  const place = x => {
+    histDot = x;
+    plot.style.setProperty('--x', `${x}%`);
+    plot.style.setProperty('--y', `${heightAt(x)}%`);
+  };
+  // Once let go, the dot glides along the curve to the closest month.
+  const glideTo = x => {
+    cancelAnimationFrame(histGlide);
+    if (histDot === null || matchMedia('(prefers-reduced-motion: reduce)').matches) return place(x);
+    let before = performance.now();
+    const step = now => {
+      const gap = x - histDot;
+      if (Math.abs(gap) < 0.05) return place(x);
+      place(histDot + gap * (1 - Math.exp(Math.min(0, before - now) / 55)));
+      before = now;
+      histGlide = requestAnimationFrame(step);
+    };
+    histGlide = requestAnimationFrame(step);
+  };
+
+  let shown = -1;
+  const figures = i => {
+    if (i === shown) return;
+    shown = i;
+    const p = points[i], grown = p.owned - points[0].owned;
+    document.getElementById('hist-when').textContent = nameOf(p);
+    setFigure('hist-value', money(p.owned));
+    // Older months in the shared tracker were recorded without debts, so a zero there means unknown.
+    document.getElementById('hist-net').textContent = p.owed ? `${money(p.owned - p.owed)} after debts` : SHARED ? 'Debts not recorded' : 'Nothing owed';
+    document.getElementById('hist-grown').textContent = i ? `${grown < 0 ? '−' : '+'}${money(Math.abs(grown))}` : 'Starting point';
+    document.getElementById('hist-grown').classList.toggle('is-down', grown < 0);
+    document.getElementById('hist-since').textContent = i ? `since ${nameOf(points[0])}` : '';
+    range.value = i;
+    range.setAttribute('aria-valuetext', `${nameOf(p)}: ${money(p.owned)}`);
+  };
+  const show = () => {
+    const i = histPick === null ? last : near(histPick);
+    figures(i);
+    glideTo(X[i]);
+  };
+
+  // The dot follows the cursor or finger; the figures show the closest month on record.
+  let before = histPick;
+  const follow = e => {
+    const box = plot.getBoundingClientRect();
+    const x = Math.min(100, Math.max(0, ((e.clientX - box.left) / box.width) * 100));
+    histPick = start + (x / 100) * span;
+    plot.classList.add('is-sliding');
+    cancelAnimationFrame(histGlide);
+    place(x); // no easing here, so the dot stays right under the cursor or finger
+    figures(near(histPick));
+  };
+  const settle = () => {
+    if (!plot.classList.contains('is-sliding')) return;
+    plot.classList.remove('is-sliding');
+    histPick = points[near(histPick)].at;
+    show();
+  };
+  plot.onpointerdown = e => { if (e.button) return; before = histPick; plot.setPointerCapture(e.pointerId); follow(e); };
+  plot.onpointermove = e => { if (e.pointerType === 'mouse' || e.buttons) follow(e); };
+  plot.onpointerup = e => { if (e.pointerType !== 'mouse') settle(); };
+  // The finger turned out to be scrolling the page: put the dot back.
+  plot.onpointercancel = () => { plot.classList.remove('is-sliding'); histPick = before; show(); };
+  plot.onpointerleave = e => { if (e.pointerType === 'mouse') settle(); };
+  range.oninput = () => { histPick = points[Number(range.value)].at; show(); };
+  if (!plot.classList.contains('is-sliding')) show();
 }
 
 // ── Investing: what went into each account ──
@@ -1147,6 +1280,10 @@ function sampleEntries() {
     { id: uid(), type: 'expense', date: `${py}-${pm}-08`, description: 'Groceries',         amount: 185,  category: 'Groceries',    notes: '' },
     { id: uid(), type: 'expense', date: `${py}-${pm}-14`, description: 'Weekend trip',      amount: 420,  category: 'Travel',       notes: '' },
     { id: uid(), type: 'expense', date: `${py}-${pm}-19`, description: 'Gym membership',    amount: 45,   category: 'Personal Care',notes: '' },
+    { id: uid(), type: 'investment', date: `${y}-${m}-15`, description: '401k',              amount: 500, category: '401k',            notes: '' },
+    { id: uid(), type: 'investment', date: `${y}-${m}-16`, description: 'Stock Portfolio',   amount: 250, category: 'Stock Portfolio', notes: '' },
+    { id: uid(), type: 'investment', date: `${py}-${pm}-15`, description: '401k',            amount: 500, category: '401k',            notes: '' },
+    { id: uid(), type: 'investment', date: `${py}-${pm}-16`, description: 'Stock Portfolio', amount: 200, category: 'Stock Portfolio', notes: '' },
   ];
 
   const assets = [
@@ -1158,14 +1295,23 @@ function sampleEntries() {
     { id: uid(), name: 'Credit Card',      type: 'liability',  value: 1800  },
   ];
 
-  return { txs, assets };
+  // The eleven months before this one, oldest first.
+  const past = [[64100, 29600], [65300, 29100], [67200, 28500], [68000, 28200], [70400, 27500], [72900, 26900],
+    [73600, 26400], [76800, 25800], [79500, 25300], [81200, 24700], [84100, 24200]];
+  const history = past.map(([owned, owed], i) => {
+    const d = new Date(y, now.getMonth() - past.length + i, 1);
+    return { month: `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-01`, owned, owed, sample: true };
+  });
+
+  return { txs, assets, history };
 }
 
 function seedDemoData() {
   if (localStorage.getItem('ft_seeded')) return;
-  const { txs, assets } = sampleEntries();
+  const { txs, assets, history } = sampleEntries();
   data.transactions = txs;
   data.assets = assets;
+  data.history = history;
   saveData(data);
   localStorage.setItem('ft_seeded', '1');
 }
@@ -1249,14 +1395,18 @@ function readBackup(text) {
   if (!Array.isArray(file?.transactions) || !Array.isArray(file?.assets)) return null;
   const number = v => (v === null || v === '' || typeof v === 'boolean' ? NaN : Number(v));
   const text_ = v => (v == null ? '' : String(v));
-  const okTx = t => t && ['income', 'expense', ...(SHARED ? ['investment'] : [])].includes(t.type) && /^\d{4}-(0[1-9]|1[0-2])-\d{2}$/.test(t.date) && Number.isFinite(number(t.amount));
+  const okTx = t => t && ['income', 'expense', 'investment'].includes(t.type) && /^\d{4}-(0[1-9]|1[0-2])-\d{2}$/.test(t.date) && Number.isFinite(number(t.amount));
   const okAsset = a => a && Number.isFinite(number(a.value));
-  if (!file.transactions.every(okTx) || !file.assets.every(okAsset)) return null;
+  // Backups made before the monthly history existed don't have one.
+  const past = file.history ?? [];
+  const okMonth = h => h && /^\d{4}-(0[1-9]|1[0-2])-01$/.test(h.month) && Number.isFinite(number(h.owned)) && Number.isFinite(number(h.owed));
+  if (!file.transactions.every(okTx) || !file.assets.every(okAsset) || !Array.isArray(past) || !past.every(okMonth)) return null;
   return {
     exportedAt: file.exportedAt,
     add: file.add === true, // a file of extra entries, which joins what is there and replaces nothing
     transactions: file.transactions.map(t => ({ ...t, id: t.id ?? uid(), amount: number(t.amount), description: text_(t.description), category: text_(t.category) || 'Other', notes: text_(t.notes) })),
     assets: file.assets.map(a => ({ ...a, id: a.id ?? uid(), value: number(a.value), name: text_(a.name), type: text_(a.type) || 'other' })),
+    history: past.map(h => ({ month: h.month, owned: number(h.owned), owed: number(h.owed), ...(h.sample === true && { sample: true }) })),
   };
 }
 
@@ -1327,11 +1477,12 @@ document.getElementById('import-go').addEventListener('click', () => {
   const join = (now, more) => { const ids = new Set(now.map(e => String(e.id))); return [...now, ...more.filter(e => !ids.has(String(e.id)))]; };
   data.transactions = add ? join(data.transactions, pendingImport.transactions) : pendingImport.transactions;
   data.assets = add ? join(data.assets, pendingImport.assets) : pendingImport.assets;
-  saveData(data);
   if (!SHARED) {
+    if (!add) data.history = pendingImport.history;
     localStorage.setItem('ft_seeded', '1'); // prevent re-seeding
     localStorage.removeItem('ft_samples_gone'); // an old backup can still hold samples
   }
+  saveData(data);
   closeImport();
   refreshAll();
   toast(add ? 'Your entries are added.' : 'Your backup is loaded.');
@@ -1376,11 +1527,12 @@ if (SHARED) {
   (async () => {
     await load('/finance-app/shared-config.js?v=2');
     await load('/finance-app/supabase-2.118.0.js');
-    await load('/finance-app/shared.js?v=4');
+    await load('/finance-app/shared.js?v=5');
   })().catch(() => { document.getElementById('signin-error').textContent = 'This page didn’t load fully. Refresh to try again.'; });
 } else {
   seedDemoData();
   data = loadData();
+  recordMonth(data); // so a month without changes still gets its point
   renderDashboard();
   populateYearSelects();
 
