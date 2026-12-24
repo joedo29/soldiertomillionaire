@@ -882,3 +882,23 @@ select option { background: #fff; color: var(--text); }
 .sample-note .btn:hover { background: #574208; }
 .sample-note .btn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 @media (max-width: 640px) { .sample-note { flex-direction: column; align-items: stretch; padding: 20px; } }
+
+/* ── The private shared tracker at /family ── */
+.signin, .shared-foot, .shared-status { display: none; }
+.is-shared:not(.is-in) .app, .is-shared:not(.is-in) .mobile-nav, .is-shared.is-in .signin { display: none; }
+.is-shared:not(.is-in) .signin { position: fixed; inset: 0; display: flex; overflow-y: auto; padding: 20px; background: #fff; }
+.signin-card { width: 100%; max-width: 420px; margin: auto; padding: 12px 12px 24px; border-radius: 32px; background: #F9F5EE; }
+.signin-hero { margin: 0; }
+.signin-hero h1 { margin-top: 28px; color: #fff; font-size: 38px; font-weight: 700; line-height: 1.05; letter-spacing: -0.04em; }
+.signin form { padding: 22px 12px 0; }
+.signin label { display: block; margin: 0 0 6px 4px; font-size: 14px; font-weight: 600; letter-spacing: 0; text-transform: none; color: #566050; }
+.signin input { width: 100%; height: 54px; margin-bottom: 16px; padding: 0 18px; border: 0; border-radius: 18px; background: #fff; color: #1A1F14; font: 500 17px/1 inherit; font-family: inherit; }
+.signin input:focus { outline: none; box-shadow: inset 0 0 0 2px #2D4A1E; }
+.signin .entry-save { margin-top: 6px; background: #2D4A1E; }
+.signin .entry-save:disabled { opacity: 0.7; cursor: default; }
+.signin-error { padding: 16px 16px 0; color: #9C3A25; font-size: 15px; font-weight: 600; text-align: center; }
+.signin-error:empty { display: none; }
+.is-shared .shared-foot { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 4px 14px; padding: 28px 0 8px; color: #566050; font-size: 14px; }
+.shared-foot button { min-height: 44px; padding: 0 6px; border: 0; background: none; color: #2D4A1E; font: inherit; font-weight: 700; cursor: pointer; }
+.is-shared .shared-status:not([hidden]) { position: fixed; z-index: 1050; top: calc(12px + env(safe-area-inset-top)); left: 50%; display: block; width: max-content; max-width: calc(100vw - 32px); padding: 12px 20px; border-radius: 22px; background: #9C3A25; color: #fff; font-size: 14px; font-weight: 600; text-align: center; transform: translateX(-50%); }
+.is-shared .sample-note { display: none; }

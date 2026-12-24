@@ -7,9 +7,26 @@
   <link rel="canonical" href="https://www.soldiertomillionaire.com/tracker" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/finance-app/styles.css?v=2026-12-24a" />
+  <link rel="stylesheet" href="/finance-app/styles.css?v=2026-12-24b" />
+  <script>if (/^\/family\/?$/.test(location.pathname)) document.documentElement.classList.add('is-shared')</script>
 </head>
 <body>
+  <main class="signin" id="signin">
+    <div class="signin-card">
+      <header class="nw-hero signin-hero">
+        <span class="help-brand">★ Soldier<b>2</b>Millionaire</span>
+        <h1>Our finances</h1>
+      </header>
+      <form id="signin-form">
+        <label for="signin-email">Email</label>
+        <input type="email" id="signin-email" autocomplete="username" required />
+        <label for="signin-password">Password</label>
+        <input type="password" id="signin-password" autocomplete="current-password" required />
+        <button type="submit" class="entry-save" id="signin-go">Sign in</button>
+      </form>
+      <p class="signin-error" id="signin-error" role="alert"></p>
+    </div>
+  </main>
   <div class="app">
     <!-- Sidebar -->
     <aside class="sidebar">
@@ -208,6 +225,7 @@
           <div class="card-header"><h3>Recent Transactions</h3></div>
           <div id="recent-list" class="ledger-list"></div>
         </div>
+        <p class="shared-foot"><span id="shared-me"></span><button type="button" id="sign-out">Sign out</button></p>
       </div>
 
       <!-- Transactions Page -->
@@ -493,6 +511,7 @@
     </div>
   </div>
 
+  <div class="shared-status" id="shared-status" role="status" hidden></div>
   <div class="toast" id="toast" role="status"></div>
 
   <!-- Mobile bottom nav -->
@@ -518,6 +537,6 @@
     </button>
   </nav>
 
-  <script src="/finance-app/app.js?v=2026-12-24a"></script>
+  <script src="/finance-app/app.js?v=2026-12-24b"></script>
 </body>
 </html>

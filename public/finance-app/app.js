@@ -12,7 +12,12 @@ const ASSET_TYPE_LABELS = {
   vehicle: 'Vehicle', liability: 'Liability', other: 'Other',
 };
 
+// /family is the private copy two people share. Its entries come from a database (shared.js)
+// and are never written to this browser's storage, which belongs to the public tracker.
+const SHARED = location.pathname.replace(/\/$/, '') === '/family';
+
 function loadData() {
+  if (SHARED) return { transactions: [], assets: [] };
   return {
     transactions: JSON.parse(localStorage.getItem('ft_transactions') || '[]'),
     assets: JSON.parse(localStorage.getItem('ft_assets') || '[]'),
@@ -20,6 +25,7 @@ function loadData() {
 }
 
 function saveData(data) {
+  if (SHARED) { Shared.save(); return; }
   localStorage.setItem('ft_transactions', JSON.stringify(data.transactions));
   localStorage.setItem('ft_assets', JSON.stringify(data.assets));
 }
@@ -207,6 +213,7 @@ document.getElementById('transaction-form').addEventListener('submit', e => {
   if (id) {
     const idx = data.transactions.findIndex(t => String(t.id) === id);
     if (idx !== -1) data.transactions[idx] = tx;
+    else data.transactions.push(tx);
   } else {
     data.transactions.push(tx);
   }
@@ -223,7 +230,7 @@ document.getElementById('delete-tx-btn').addEventListener('click', () => {
   const isIn = tx.type === 'income';
   const day = new Date(tx.date + 'T00:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
   askDelete({ kind: isIn ? 'income' : 'expense', icon, color, name: tx.description, meta: `${day} · ${tx.category}`, amount: (isIn ? '+' : '-') + money(tx.amount), isIn }, () => {
-    data.transactions = data.transactions.filter(t => t !== tx);
+    data.transactions = data.transactions.filter(t => t.id !== tx.id);
     saveData(data);
     closeModal();
     refreshAll();
@@ -362,6 +369,7 @@ document.getElementById('asset-form').addEventListener('submit', e => {
   if (id) {
     const idx = data.assets.findIndex(a => String(a.id) === id);
     if (idx !== -1) data.assets[idx] = asset;
+    else data.assets.push(asset);
   } else {
     data.assets.push(asset);
   }
@@ -380,7 +388,7 @@ document.getElementById('delete-asset-btn').addEventListener('click', () => {
     kind: owed ? 'liability' : 'asset', icon: owed ? debtIcon(asset.name) : assetType(asset), color: owed ? DEBT_COLORS[0] : ASSET_COLORS[assetType(asset)],
     name: asset.name, meta: owed ? 'Something you owe' : ASSET_TYPE_LABELS[assetType(asset)], amount: money(amountOf(asset)), isIn: !owed,
   }, () => {
-    data.assets = data.assets.filter(a => a !== asset);
+    data.assets = data.assets.filter(a => a.id !== asset.id);
     saveData(data);
     closeAssetModal();
     renderAssets();
@@ -682,7 +690,7 @@ function txRow(t) {
       <span class="ledger-main">
         <span class="ledger-text">
           <span class="ledger-name">${escHtml(t.description)}</span>
-          <span class="ledger-meta">${day} · ${escHtml(t.category)}${t.notes ? ' · ' + escHtml(t.notes) : ''}</span>
+          <span class="ledger-meta">${day} · ${escHtml(t.category)}${SHARED ? ' · ' + escHtml(Shared.addedBy(t.id)) : ''}${t.notes ? ' · ' + escHtml(t.notes) : ''}</span>
         </span>
         <span class="ledger-amount ${isIn ? 'is-in' : 'is-out'}">${amount}</span>
       </span>
@@ -955,6 +963,7 @@ function refreshAll() {
   const activePage = document.querySelector('.page.active').id.replace('page-','');
   if (activePage === 'dashboard') renderDashboard();
   if (activePage === 'transactions') renderTransactions();
+  if (activePage === 'assets') renderAssets();
   if (activePage === 'summary') renderSummary();
   updateSidebarNetWorth();
 }
@@ -1026,6 +1035,7 @@ function findSamples() {
 }
 
 function renderSampleNote() {
+  if (SHARED) return;
   const { txs, assets } = findSamples();
   const count = txs.length + assets.length;
   // Once they're gone, stop looking, so a real entry that happens to match a sample is never offered.
@@ -1109,7 +1119,7 @@ function openImport(backup) {
   show('import-save-first', ok && data.transactions.length + data.assets.length > 0);
   document.getElementById('import-title').textContent = ok ? 'Replace everything?' : "This file won't work";
   document.getElementById('import-text').textContent = ok
-    ? "The backup takes the place of everything in your tracker. This can't be undone."
+    ? `The backup takes the place of everything in your tracker${SHARED ? ', for both of you' : ''}. This can't be undone.`
     : "It isn't a tracker backup, or it's damaged. Nothing in your tracker was changed.";
   document.getElementById('import-go').textContent = ok ? 'Replace with this backup' : 'Choose another file';
   if (ok) {
@@ -1157,8 +1167,10 @@ document.getElementById('import-go').addEventListener('click', () => {
   data.transactions = pendingImport.transactions;
   data.assets = pendingImport.assets;
   saveData(data);
-  localStorage.setItem('ft_seeded', '1'); // prevent re-seeding
-  localStorage.removeItem('ft_samples_gone'); // an old backup can still hold samples
+  if (!SHARED) {
+    localStorage.setItem('ft_seeded', '1'); // prevent re-seeding
+    localStorage.removeItem('ft_samples_gone'); // an old backup can still hold samples
+  }
   closeImport();
   refreshAll();
   toast('Your backup is loaded.');
@@ -1171,7 +1183,7 @@ let helpOpener = null;
 
 function openHelpModal() {
   helpOpener = document.activeElement;
-  document.getElementById('dismiss-help-modal').textContent = localStorage.getItem('ft_help_seen') ? 'Done' : 'Get started';
+  document.getElementById('dismiss-help-modal').textContent = SHARED || localStorage.getItem('ft_help_seen') ? 'Done' : 'Get started';
   helpModal.classList.add('open');
   const scroller = helpModal.querySelector('.help-scroll');
   scroller.scrollTop = 0;
@@ -1180,7 +1192,7 @@ function openHelpModal() {
 
 function closeHelpModal() {
   helpModal.classList.remove('open');
-  localStorage.setItem('ft_help_seen', '1');
+  if (!SHARED) localStorage.setItem('ft_help_seen', '1');
   if (helpOpener?.isConnected) helpOpener.focus({ preventScroll: true });
 }
 
@@ -1198,13 +1210,19 @@ document.addEventListener('keydown', (e) => {
 
 // ── Init ──────────────────────────────────────────────────────────────────────
 
-seedDemoData();
-data = loadData();
-renderDashboard();
-populateYearSelects();
+if (SHARED) {
+  const load = src => new Promise((ok, no) => document.body.append(Object.assign(document.createElement('script'), { src, onload: ok, onerror: no })));
+  (async () => {
+    await load('/finance-app/shared-config.js?v=1');
+    await load('/finance-app/supabase-2.118.0.js');
+    await load('/finance-app/shared.js?v=1');
+  })().catch(() => { document.getElementById('signin-error').textContent = 'This page didn’t load fully. Refresh to try again.'; });
+} else {
+  seedDemoData();
+  data = loadData();
+  renderDashboard();
+  populateYearSelects();
 
-
-// Show welcome modal on first visit
-if (!localStorage.getItem('ft_help_seen')) {
-  setTimeout(openHelpModal, 400);
+  // Show welcome modal on first visit
+  if (!localStorage.getItem('ft_help_seen')) setTimeout(openHelpModal, 400);
 }

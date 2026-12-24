@@ -22,10 +22,15 @@ const nextConfig: NextConfig = {
       { source: '/finance-app/index.html', destination: '/tracker', permanent: true },
     ]
   },
+  async headers() {
+    return [{ source: '/family', headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }, { key: 'X-Frame-Options', value: 'DENY' }] }]
+  },
   async rewrites() {
     return [
       // Finance tracker at /tracker (primary URL shown in nav)
       { source: '/tracker', destination: '/finance-app/index.html' },
+      // The same page as a private, signed-in tracker that two people share (shared.js)
+      { source: '/family', destination: '/finance-app/index.html' },
     ]
   },
 }
