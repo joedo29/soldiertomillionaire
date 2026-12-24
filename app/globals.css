@@ -6477,11 +6477,9 @@ select:disabled { cursor: not-allowed; opacity: 0.6; }
 }
 
 /* ══════════════════════════════════════
-   APPS (/apps and /apps/<slug>, from lib/apps.ts)
+   PROJECTS (/projects) and APPS (/apps/<slug>)
 ══════════════════════════════════════ */
 .ap-icon { width: 132px; height: 132px; border-radius: 30px; box-shadow: 0 18px 40px -16px rgba(0,0,0,0.55), 0 0 0 3px var(--gold); }
-.rx-tile.ap-tile { min-height: 0; justify-content: center; gap: 28px; padding: 56px 28px; }
-.ap-tile .rx-links { margin: 24px 0 0; }
 
 .ap-hero { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 56px 20px 48px; }
 .ap-hero h1 { font-size: clamp(44px, 9vw, 76px); font-weight: 700; line-height: 1.02; margin-top: 26px; }
@@ -6507,3 +6505,67 @@ select:disabled { cursor: not-allowed; opacity: 0.6; }
 .ap-policy { padding-bottom: 88px; }
 .ap-policy .prose { margin-top: 12px; }
 .ap-short { border-left: 4px solid var(--gold); background: var(--bg-2); border-radius: 0 14px 14px 0; padding: 18px 20px; }
+.ap-back { align-self: flex-start; margin: -32px 0 12px; padding: 10px 6px; font-size: 15px; font-weight: 600; color: rgba(255,255,255,0.88); }
+.ap-back::before { content: '‹'; margin-right: 7px; }
+.ap-back:hover { color: #fff; }
+
+.pj-jump { display: inline-flex; gap: 4px; margin-top: 28px; padding: 5px; border-radius: 999px; background: var(--bg-2); }
+.pj-jump a { padding: 10px 18px; border-radius: 999px; font-size: 15px; font-weight: 600; color: var(--dark); transition: background 0.2s; }
+.pj-jump a:hover { background: #fff; }
+.pj-section { max-width: 1200px; margin: 0 auto; padding: 32px 14px 28px; scroll-margin-top: var(--nav-h); }
+.pj-head { padding: 0 6px 22px; }
+.pj-head h2 { font-size: clamp(32px, 4.6vw, 48px); font-weight: 700; line-height: 1.05; color: var(--dark); }
+.pj-head p { max-width: 640px; margin-top: 8px; font-size: 18px; line-height: 1.45; color: var(--text-light); }
+.pj-section h3 { font-family: 'DM Sans', -apple-system, sans-serif; font-weight: 700; letter-spacing: -0.02em; line-height: 1.1; }
+
+.pj-feature { display: grid; grid-template-columns: minmax(0, 1fr); overflow: hidden; border-radius: var(--rx-r); transition: transform 0.5s var(--ease), box-shadow 0.5s var(--ease); }
+.pj-feature:hover { transform: scale(1.008); box-shadow: 0 24px 50px -28px rgba(26,31,20,0.45); }
+.pj-feature-copy { padding: 40px 24px 0; text-align: center; }
+.pj-feature .ap-icon { width: 104px; height: 104px; border-radius: 24px; margin: 0 auto 26px; }
+.pj-feature h3 { font-size: clamp(38px, 5vw, 58px); }
+.pj-feature-copy > p:not(.rx-kicker) { max-width: 440px; margin: 12px auto 0; font-size: 18px; line-height: 1.45; color: rgba(255,255,255,0.85); }
+.pj-phones { display: flex; justify-content: center; overflow: hidden; gap: 14px; height: 330px; margin-top: 38px; }
+.pj-phones img { flex: none; width: 190px; height: auto; align-self: flex-start; border-radius: 22px; box-shadow: 0 24px 40px -20px rgba(0,0,0,0.6); transition: transform 0.6s var(--ease); }
+.pj-phones img:nth-child(2) { margin-top: 26px; }
+.pj-feature:hover .pj-phones img { transform: translateY(-8px); }
+
+.pj-list { list-style: none; display: grid; gap: 12px; margin-top: 14px; }
+.pj-list a { display: flex; align-items: center; gap: 16px; height: 100%; padding: 16px; border-radius: 22px; background: var(--bg-2); transition: background 0.2s; }
+.pj-list a:hover { background: #F1EADC; }
+.pj-list img { flex: none; width: 72px; height: 72px; border-radius: 17px; }
+.pj-list-copy { flex: 1; min-width: 0; display: grid; gap: 3px; color: var(--text-light); font-size: 14px; line-height: 1.4; }
+.pj-list-copy strong { font-size: 18px; letter-spacing: -0.01em; color: var(--dark); }
+.pj-list-copy > span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.pj-list-copy small { font-size: 13px; font-weight: 600; color: var(--army-light); }
+.pj-view { flex: none; padding: 7px 16px; border-radius: 999px; background: #fff; font-size: 14px; font-weight: 700; color: var(--army); }
+
+.pj-sites { display: grid; gap: 16px; }
+.pj-site { display: flex; flex-direction: column; overflow: hidden; border-radius: var(--rx-r); background: var(--bg-2); color: var(--dark); transition: transform 0.4s var(--ease), box-shadow 0.4s var(--ease); }
+.pj-site:hover { transform: translateY(-5px); box-shadow: 0 24px 44px -28px rgba(26,31,20,0.5); }
+.pj-site img { display: block; width: 100%; height: auto; border-bottom: 1px solid var(--border); }
+.pj-site > div { flex: 1; display: flex; flex-direction: column; align-items: flex-start; padding: 22px 22px 24px; }
+.pj-site h3 { font-size: 25px; }
+.pj-site p:not(.pj-kind) { margin: 8px 0 18px; font-size: 16px; line-height: 1.5; color: var(--text-light); }
+.pj-site .rx-more { margin-top: auto; }
+.pj-kind { font-size: 13px; font-weight: 600; color: #7A5F1B; margin-bottom: 6px; }
+
+.pj-hire { display: grid; justify-items: center; gap: 22px; padding: 44px 24px; border-radius: var(--rx-r); text-align: center; }
+.pj-hire h2 { font-size: clamp(28px, 3.6vw, 40px); font-weight: 700; line-height: 1.1; }
+.pj-hire p:not(.rx-kicker) { max-width: 560px; margin-top: 10px; font-size: 17px; line-height: 1.5; color: rgba(255,255,255,0.75); }
+.pj-money { padding: 56px 20px 88px; text-align: center; }
+.pj-money h2 { font-size: clamp(26px, 3.4vw, 36px); font-weight: 700; color: var(--dark); }
+.pj-money p { margin-top: 8px; font-size: 17px; color: var(--text-light); }
+@media (min-width: 820px) {
+  .pj-section { padding: 40px 24px 36px; }
+  .pj-feature { grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); align-items: center; min-height: 540px; }
+  .pj-feature-copy { padding: 48px 0 48px 52px; text-align: left; }
+  .pj-feature .ap-icon { margin: 0 0 26px; }
+  .pj-feature-copy > p:not(.rx-kicker) { margin-left: 0; }
+  .pj-feature .ap-facts { justify-content: flex-start; }
+  .pj-phones { height: 100%; margin: 0; padding: 52px 0 0 24px; justify-content: safe center; overflow: hidden; }
+  .pj-phones img { width: clamp(180px, 18vw, 232px); }
+  .pj-list { grid-template-columns: 1fr 1fr; }
+  .pj-sites { grid-template-columns: repeat(3, 1fr); }
+  .pj-hire { grid-template-columns: auto 1fr auto; justify-items: start; align-items: center; gap: 36px; padding: 52px; text-align: left; }
+}
+@media (prefers-reduced-motion: reduce) { .pj-feature, .pj-phones img, .pj-site { transition: none; } }

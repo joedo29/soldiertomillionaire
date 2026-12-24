@@ -16,7 +16,7 @@ const links = [
     label: 'Free Tools',
     activePaths: ['/tools', '/military-wealth-path', '/tracker'],
   },
-  { href: '/apps',              label: 'Apps' },
+  { href: '/projects',          label: 'Projects', activePaths: ['/projects', '/apps'] },
   { href: '/book',              label: 'Book a Session', cta: true },
 ]
 

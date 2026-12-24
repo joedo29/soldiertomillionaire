@@ -12,7 +12,7 @@ const staticRoutes = [
   '/strategy',
   '/resources',
   '/tools',
-  '/apps',
+  '/projects',
   '/military-wealth-path',
   '/military-benefits',
   '/blog',

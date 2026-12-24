@@ -1,4 +1,11 @@
+'use client'
+import { usePathname } from 'next/navigation'
+
 export default function WhatsAppButton() {
+  // Its message is about money questions, which doesn't fit the project and app pages.
+  const path = usePathname()
+  if (path === '/projects' || path.startsWith('/apps/')) return null
+
   const href =
     'https://wa.me/14254493635?text=Hi%20Joe%2C%20I%20found%20you%20on%20Soldier%20to%20Millionaire%20and%20have%20a%20question%20about%20my%20finances.'
 

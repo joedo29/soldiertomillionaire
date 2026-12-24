@@ -2,7 +2,7 @@ export interface AppInfo {
   /** The page address: /apps/<slug>. Its pictures go in public/apps/<slug>/. */
   slug: string
   name: string
-  /** One sentence, shown on /apps, at the top of the app's page and in search results. */
+  /** One sentence, shown on /projects, at the top of the app's page and in search results. */
   tagline: string
   audience: string
   devices: string
@@ -21,13 +21,17 @@ export interface AppInfo {
   extraPrivacy?: { heading: string; text: string }[]
 }
 
+/** Shown on /projects. It changes by itself once the app has an appStoreUrl. */
+export const appStatus = (app: AppInfo) => (app.appStoreUrl ? 'On the App Store' : 'Coming to the App Store')
+
 /** The support address on every app page. */
 export const SUPPORT_EMAIL = 'joedo0209@gmail.com'
 
 // ADD AN APP
 // 1. Copy one whole { ... } block below, paste it after the last one, and change the words.
 // 2. Make the folder public/apps/<slug>/ with icon.png (512 x 512) and any screenshots.
-// The /apps page, the app's own page and the sitemap pick it up automatically.
+// The /projects page, the app's own page and the sitemap pick it up automatically. The first app in this
+// list gets the big tile on /projects, and its first three screenshots show there.
 //
 // The App Store asks for two links:
 //   Support URL:         https://www.soldiertomillionaire.com/apps/<slug>
@@ -51,12 +55,12 @@ export const apps: AppInfo[] = [
       'A grown-ups area, behind a multiplication question, where you can record Pip’s lines in your own voice',
     ],
     screenshots: [
-      { file: '1.jpg', alt: 'A winding path of animals to tap, with a giraffe next' },
       { file: '2.jpg', alt: 'A lesson showing an elephant while Pip says hello to it' },
       { file: '3.jpg', alt: 'A game that puts three lions in order from small to big' },
       { file: '4.jpg', alt: 'The colors path, with blue next' },
       { file: '5.jpg', alt: 'The numbers path, with three next' },
       { file: '6.jpg', alt: 'A lesson about the triangle and its three sides' },
+      { file: '1.jpg', alt: 'A winding path of animals to tap, with a giraffe next' },
     ],
     policyDate: 'December 23, 2026',
     saves: 'which lessons are finished, a few settings, and any lines a parent chooses to record',

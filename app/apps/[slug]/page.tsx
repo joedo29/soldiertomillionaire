@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import Image from 'next/image'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { apps, SUPPORT_EMAIL } from '@/lib/apps'
+import { apps, appStatus, SUPPORT_EMAIL } from '@/lib/apps'
 
 type Props = { params: Promise<{ slug: string }> }
 
@@ -17,8 +17,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: app.name,
     description: app.tagline,
     alternates: { canonical: url },
-    openGraph: { title: app.name, description: app.tagline, url, images: [{ url: `/apps/${slug}/icon.png`, width: 512, height: 512, alt: `${app.name} icon` }] },
-    twitter: { card: 'summary' },
+    openGraph: { title: app.name, description: app.tagline, url, siteName: 'Soldier to Millionaire', type: 'website' },
   }
 }
 
@@ -28,9 +27,25 @@ export default async function AppPage({ params }: Props) {
   if (!app) notFound()
   const email = `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent(app.name)}`
 
+  const details = {
+    '@context': 'https://schema.org',
+    '@type': 'SoftwareApplication',
+    name: app.name,
+    description: app.tagline,
+    url: `https://www.soldiertomillionaire.com/apps/${slug}`,
+    image: `https://www.soldiertomillionaire.com/apps/${slug}/icon.png`,
+    operatingSystem: 'iOS',
+    availableOnDevice: app.devices,
+    author: { '@type': 'Person', name: 'Joe Do' },
+    offers: { '@type': 'Offer', price: app.price === 'Free' ? '0' : app.price.replace(/[^0-9.]/g, ''), priceCurrency: 'USD' },
+    ...(app.appStoreUrl && { installUrl: app.appStoreUrl }),
+  }
+
   return (
     <main className="rx">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(details) }} />
       <header className="ap-hero rx-army">
+        <Link className="ap-back" href="/projects#apps">All projects</Link>
         <Image className="ap-icon" src={`/apps/${slug}/icon.png`} alt={`${app.name} icon`} width={132} height={132} priority />
         <h1>{app.name}</h1>
         <p className="ap-tagline">{app.tagline}</p>
@@ -39,12 +54,20 @@ export default async function AppPage({ params }: Props) {
         </ul>
         {app.appStoreUrl
           ? <a className="rx-pill rx-pill-gold" href={app.appStoreUrl}>Get it on the App Store</a>
-          : <p className="ap-soon">Coming to the App Store</p>}
+          : <p className="ap-soon">{appStatus(app)}</p>}
         <nav className="ap-jump" aria-label="On this page">
           <a href="#support">Support</a>
           <a href="#privacy">Privacy policy</a>
         </nav>
       </header>
+
+      {app.screenshots.length > 0 && (
+        <div className="ap-shots" role="region" aria-label={`${app.name} screenshots`} tabIndex={0}>
+          {app.screenshots.map((s, i) => (
+            <Image key={s.file} src={`/apps/${slug}/${s.file}`} alt={s.alt} width={720} height={1564} sizes="250px" priority={i < 3} />
+          ))}
+        </div>
+      )}
 
       <section className="ap-section">
         <h2>What it does</h2>
@@ -52,14 +75,6 @@ export default async function AppPage({ params }: Props) {
           {app.features.map((feature) => <li key={feature}>{feature}</li>)}
         </ul>
       </section>
-
-      {app.screenshots.length > 0 && (
-        <div className="ap-shots" role="region" aria-label={`${app.name} screenshots`} tabIndex={0}>
-          {app.screenshots.map((s) => (
-            <Image key={s.file} src={`/apps/${slug}/${s.file}`} alt={s.alt} width={720} height={1564} sizes="250px" />
-          ))}
-        </div>
-      )}
 
       <section className="ap-section" id="support">
         <div className="ap-support">
