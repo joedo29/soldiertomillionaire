@@ -1213,7 +1213,7 @@ document.addEventListener('keydown', (e) => {
 if (SHARED) {
   const load = src => new Promise((ok, no) => document.body.append(Object.assign(document.createElement('script'), { src, onload: ok, onerror: no })));
   (async () => {
-    await load('/finance-app/shared-config.js?v=1');
+    await load('/finance-app/shared-config.js?v=2');
     await load('/finance-app/supabase-2.118.0.js');
     await load('/finance-app/shared.js?v=1');
   })().catch(() => { document.getElementById('signin-error').textContent = 'This page didn’t load fully. Refresh to try again.'; });
