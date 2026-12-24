@@ -115,13 +115,16 @@ function populateCategorySelect(type, keep = '', force = false) {
   }
 }
 
-// Where money can be invested: the accounts on the Assets screen, then any others used since last year.
+// Where money can be invested. The public tracker offers common account types, then any others the
+// person has used since last year. The shared one offers the accounts on its Assets screen instead.
+const ACCOUNT_TYPES = ['Personal Roth IRA', 'Personal traditional IRA', 'Employer Roth 401(k)', 'Employer 401(k)',
+  'TSP', 'HSA', 'Brokerage account', '529 college savings', 'Cash savings'];
 const NEW_ACCOUNT = '__new';
 function investAccounts() {
   const since = String(new Date().getFullYear() - 1);
   const used = data.transactions.filter(t => t.type === 'investment' && t.date >= since).sort((x, y) => y.date.localeCompare(x.date));
   const names = data.assets.filter(x => !['property', 'vehicle', 'liability'].includes(x.type)).map(x => x.name.trim());
-  return [...new Set([...names.sort(), ...used.map(t => t.category)])].filter(Boolean);
+  return [...new Set([...(SHARED ? names.sort() : ACCOUNT_TYPES), ...used.map(t => t.category)])].filter(Boolean);
 }
 
 // Rebuilds the month and category filters from the data, keeping the current choice.
@@ -1280,10 +1283,10 @@ function sampleEntries() {
     { id: uid(), type: 'expense', date: `${py}-${pm}-08`, description: 'Groceries',         amount: 185,  category: 'Groceries',    notes: '' },
     { id: uid(), type: 'expense', date: `${py}-${pm}-14`, description: 'Weekend trip',      amount: 420,  category: 'Travel',       notes: '' },
     { id: uid(), type: 'expense', date: `${py}-${pm}-19`, description: 'Gym membership',    amount: 45,   category: 'Personal Care',notes: '' },
-    { id: uid(), type: 'investment', date: `${y}-${m}-15`, description: '401k',              amount: 500, category: '401k',            notes: '' },
-    { id: uid(), type: 'investment', date: `${y}-${m}-16`, description: 'Stock Portfolio',   amount: 250, category: 'Stock Portfolio', notes: '' },
-    { id: uid(), type: 'investment', date: `${py}-${pm}-15`, description: '401k',            amount: 500, category: '401k',            notes: '' },
-    { id: uid(), type: 'investment', date: `${py}-${pm}-16`, description: 'Stock Portfolio', amount: 200, category: 'Stock Portfolio', notes: '' },
+    { id: uid(), type: 'investment', date: `${y}-${m}-15`, description: 'Employer Roth 401(k)', amount: 500, category: 'Employer Roth 401(k)', notes: '' },
+    { id: uid(), type: 'investment', date: `${y}-${m}-16`, description: 'Brokerage account', amount: 250, category: 'Brokerage account', notes: '' },
+    { id: uid(), type: 'investment', date: `${py}-${pm}-15`, description: 'Employer Roth 401(k)', amount: 500, category: 'Employer Roth 401(k)', notes: '' },
+    { id: uid(), type: 'investment', date: `${py}-${pm}-16`, description: 'Brokerage account', amount: 200, category: 'Brokerage account', notes: '' },
   ];
 
   const assets = [
@@ -1324,7 +1327,9 @@ function findSamples() {
   const txKey = t => [t.type, t.date.slice(8), t.description, t.amount, t.category, t.notes || ''].join('|');
   const assetKey = a => [a.type, a.name, a.value].join('|');
   const list = sampleEntries();
-  const txKeys = new Set(list.txs.map(txKey));
+  // On its first day the investment samples were named after accounts; those still count as samples.
+  const firstNames = { 'Employer Roth 401(k)': '401k', 'Brokerage account': 'Stock Portfolio' };
+  const txKeys = new Set([...list.txs, ...list.txs.filter(t => t.type === 'investment').map(t => ({ ...t, description: firstNames[t.category], category: firstNames[t.category] }))].map(txKey));
   const assetKeys = new Set(list.assets.map(assetKey));
   const txs = data.transactions.filter(t => txKeys.has(txKey(t)));
   const assets = data.assets.filter(a => assetKeys.has(assetKey(a)));
