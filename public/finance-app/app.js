@@ -1101,6 +1101,7 @@ function readBackup(text) {
   if (!file.transactions.every(okTx) || !file.assets.every(okAsset)) return null;
   return {
     exportedAt: file.exportedAt,
+    add: file.add === true, // a file of extra entries, which joins what is there and replaces nothing
     transactions: file.transactions.map(t => ({ ...t, id: t.id ?? uid(), amount: number(t.amount), description: text_(t.description), category: text_(t.category) || 'Other', notes: text_(t.notes) })),
     assets: file.assets.map(a => ({ ...a, id: a.id ?? uid(), value: number(a.value), name: text_(a.name), type: text_(a.type) || 'other' })),
   };
@@ -1117,12 +1118,15 @@ function openImport(backup) {
   const ok = !!backup;
   const show = (id, on) => { document.getElementById(id).hidden = !on; };
   show('import-pair', ok);
-  show('import-save-first', ok && data.transactions.length + data.assets.length > 0);
-  document.getElementById('import-title').textContent = ok ? 'Replace everything?' : "This file won't work";
-  document.getElementById('import-text').textContent = ok
+  const add = ok && backup.add;
+  show('import-save-first', ok && !add && data.transactions.length + data.assets.length > 0);
+  document.getElementById('import-title').textContent = add ? 'Add these entries?' : ok ? 'Replace everything?' : "This file won't work";
+  document.getElementById('import-text').textContent = add
+    ? 'They join what’s already in your tracker. Nothing is replaced or removed.'
+    : ok
     ? `The backup takes the place of everything in your tracker${SHARED ? ', for both of you' : ''}. This can't be undone.`
     : "It isn't a tracker backup, or it's damaged. Nothing in your tracker was changed.";
-  document.getElementById('import-go').textContent = ok ? 'Replace with this backup' : 'Choose another file';
+  document.getElementById('import-go').textContent = add ? 'Add these entries' : ok ? 'Replace with this backup' : 'Choose another file';
   if (ok) {
     const fill = (id, d) => {
       document.getElementById(id).textContent = plural(d.transactions.length, 'transaction', 'transactions');
@@ -1132,7 +1136,7 @@ function openImport(backup) {
     fill('import-now', data);
     fill('import-new', backup);
     const made = new Date(backup.exportedAt);
-    document.getElementById('import-new-title').textContent = backup.exportedAt && !isNaN(made)
+    document.getElementById('import-new-title').textContent = add ? 'To be added' : backup.exportedAt && !isNaN(made)
       ? `Backup from ${made.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}` : 'In this backup';
   }
   importModal.classList.add('open');
@@ -1165,8 +1169,11 @@ importInput.addEventListener('change', async () => {
 
 document.getElementById('import-go').addEventListener('click', () => {
   if (!pendingImport) { closeImport(); importInput.click(); return; }
-  data.transactions = pendingImport.transactions;
-  data.assets = pendingImport.assets;
+  const { add } = pendingImport;
+  // Entries that are already here are skipped, so adding the same file twice changes nothing.
+  const join = (now, more) => { const ids = new Set(now.map(e => String(e.id))); return [...now, ...more.filter(e => !ids.has(String(e.id)))]; };
+  data.transactions = add ? join(data.transactions, pendingImport.transactions) : pendingImport.transactions;
+  data.assets = add ? join(data.assets, pendingImport.assets) : pendingImport.assets;
   saveData(data);
   if (!SHARED) {
     localStorage.setItem('ft_seeded', '1'); // prevent re-seeding
@@ -1174,7 +1181,7 @@ document.getElementById('import-go').addEventListener('click', () => {
   }
   closeImport();
   refreshAll();
-  toast('Your backup is loaded.');
+  toast(add ? 'Your entries are added.' : 'Your backup is loaded.');
 });
 
 // ── Disclaimer / Help Modal ───────────────────────────────────────────────────
