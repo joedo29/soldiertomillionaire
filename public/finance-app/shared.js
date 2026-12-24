@@ -152,7 +152,7 @@ window.Shared = (() => {
       plot.style.setProperty('--x', `${x}%`);
       plot.style.setProperty('--y', `${heightAt(x)}%`);
     };
-    // The dot glides along the curve to where it is going.
+    // Once let go, the dot glides along the curve to the closest month.
     const glideTo = x => {
       cancelAnimationFrame(glide);
       if (dotAt === null || matchMedia('(prefers-reduced-motion: reduce)').matches) return place(x);
@@ -167,8 +167,11 @@ window.Shared = (() => {
       glide = requestAnimationFrame(step);
     };
 
-    const show = (x) => {
-      const i = pickedPoint === null ? last : near(pickedPoint), p = points[i], grown = p.owned - points[0].owned;
+    let shown = -1;
+    const figures = i => {
+      if (i === shown) return;
+      shown = i;
+      const p = points[i], grown = p.owned - points[0].owned;
       $('hist-when').textContent = nameOf(p);
       setFigure('hist-value', money(p.owned));
       // Debts were not recorded before this tracker, so net worth is shown only where it is known.
@@ -178,7 +181,11 @@ window.Shared = (() => {
       $('hist-since').textContent = i ? `since ${nameOf(points[0])}` : '';
       range.value = i;
       range.setAttribute('aria-valuetext', `${nameOf(p)}: ${money(p.owned)}`);
-      glideTo(x ?? X[i]);
+    };
+    const show = () => {
+      const i = pickedPoint === null ? last : near(pickedPoint);
+      figures(i);
+      glideTo(X[i]);
     };
 
     // The dot follows the cursor or finger; the figures show the closest month on record.
@@ -188,7 +195,9 @@ window.Shared = (() => {
       const x = Math.min(100, Math.max(0, ((e.clientX - box.left) / box.width) * 100));
       pickedPoint = start + (x / 100) * span;
       plot.classList.add('is-sliding');
-      show(x);
+      cancelAnimationFrame(glide);
+      place(x); // no easing here, so the dot stays right under the cursor or finger
+      figures(near(pickedPoint));
     };
     const settle = () => {
       if (!plot.classList.contains('is-sliding')) return;
