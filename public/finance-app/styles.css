@@ -872,3 +872,13 @@ select option { background: #fff; color: var(--text); }
 .confirm-item .ledger-amount.is-out { color: #9C3A25; }
 .entry-save.is-danger { background: #9C3A25; }
 .entry-save.is-danger:hover { background: #842F1D; }
+
+/* ── Sample entries note ── */
+.sample-note { display: flex; align-items: center; justify-content: space-between; gap: 16px 24px; margin-bottom: 16px; padding: 18px 18px 18px 24px; border-radius: 24px; background: #F7EED6; }
+.sample-note[hidden] { display: none; }
+.sample-note h2 { font-size: 18px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.25; color: #6B5212; }
+.sample-note p { margin-top: 3px; font-size: 15px; line-height: 1.4; color: #566050; }
+.sample-note .btn { flex-shrink: 0; justify-content: center; min-height: 44px; padding-inline: 20px; background: #6B5212; color: #fff; }
+.sample-note .btn:hover { background: #574208; }
+.sample-note .btn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+@media (max-width: 640px) { .sample-note { flex-direction: column; align-items: stretch; padding: 20px; } }

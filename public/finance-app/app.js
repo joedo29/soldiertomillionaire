@@ -241,11 +241,16 @@ document.addEventListener('focusout', () => setTimeout(() => {
 const deleteModal = document.getElementById('delete-modal');
 let onDelete = null;
 let deleteOpener = null;
+let deleteDone = '';
 
 function askDelete(item, onYes) {
   onDelete = onYes;
   deleteOpener = document.activeElement;
-  document.getElementById('delete-title').textContent = `Delete this ${item.kind}?`;
+  deleteDone = item.done || 'Deleted.';
+  document.getElementById('delete-title').textContent = item.title || `Delete this ${item.kind}?`;
+  document.getElementById('delete-text').textContent = item.text || "This can't be undone.";
+  document.getElementById('delete-yes').textContent = item.yes || 'Delete';
+  document.getElementById('delete-no').textContent = item.no || 'Keep it';
   document.getElementById('delete-item').innerHTML = `
     <span class="ledger-icon" style="background:${item.color}">${lineIcon(item.icon)}</span>
     <span class="ledger-main">
@@ -267,7 +272,7 @@ document.getElementById('delete-yes').addEventListener('click', () => {
   const run = onDelete;
   closeDelete();
   run?.();
-  toast('Deleted.');
+  toast(deleteDone);
 });
 deleteModal.addEventListener('click', e => { if (e.target === deleteModal) closeDelete(); });
 // Runs before the edit sheet's own handler, so Escape closes only this one.
@@ -390,6 +395,7 @@ let pickedCategory = null;  // index into the category list, or null for the tot
 
 function renderDashboard() {
   pickedMonth = pickedCategory = null;
+  renderSampleNote();
   populateYearSelects();
   const year = document.getElementById('chart-year-select').value || String(new Date().getFullYear());
   renderYearStats(year);
@@ -953,11 +959,9 @@ function refreshAll() {
   updateSidebarNetWorth();
 }
 
-// ── Seed data (only on first load) ───────────────────────────────────────────
+// ── Sample entries (added on the first visit only) ───────────────────────────────────────────
 
-function seedDemoData() {
-  if (localStorage.getItem('ft_seeded')) return;
-
+function sampleEntries() {
   const now = new Date();
   const y = now.getFullYear();
   const m = String(now.getMonth() + 1).padStart(2, '0');
@@ -991,11 +995,65 @@ function seedDemoData() {
     { id: uid(), name: 'Credit Card',      type: 'liability',  value: 1800  },
   ];
 
+  return { txs, assets };
+}
+
+function seedDemoData() {
+  if (localStorage.getItem('ft_seeded')) return;
+  const { txs, assets } = sampleEntries();
   data.transactions = txs;
   data.assets = assets;
   saveData(data);
   localStorage.setItem('ft_seeded', '1');
 }
+
+// The sample entries still in the tracker, unchanged. An entry counts only if its details match a
+// sample and it was created in the same moment as the others (ids start with the time), so anything
+// a person added or edited is never included.
+function findSamples() {
+  if (localStorage.getItem('ft_samples_gone')) return { txs: [], assets: [] };
+  const txKey = t => [t.type, t.date.slice(8), t.description, t.amount, t.category, t.notes || ''].join('|');
+  const assetKey = a => [a.type, a.name, a.value].join('|');
+  const list = sampleEntries();
+  const txKeys = new Set(list.txs.map(txKey));
+  const assetKeys = new Set(list.assets.map(assetKey));
+  const txs = data.transactions.filter(t => txKeys.has(txKey(t)));
+  const assets = data.assets.filter(a => assetKeys.has(assetKey(a)));
+  const madeAt = e => parseInt(String(e.id).slice(0, 8), 36);
+  const first = Math.min(...[...txs, ...assets].map(madeAt));
+  const together = e => madeAt(e) - first < 2000;
+  return { txs: txs.filter(together), assets: assets.filter(together) };
+}
+
+function renderSampleNote() {
+  const { txs, assets } = findSamples();
+  const count = txs.length + assets.length;
+  // Once they're gone, stop looking, so a real entry that happens to match a sample is never offered.
+  if (!count) localStorage.setItem('ft_samples_gone', '1');
+  document.getElementById('sample-note').hidden = !count;
+  document.getElementById('sample-title').textContent = count === data.transactions.length + data.assets.length
+    ? 'These are sample entries' : 'Sample entries are mixed in with yours';
+}
+
+document.getElementById('clear-samples').addEventListener('click', () => {
+  const { txs, assets } = findSamples();
+  const debts = assets.filter(isLiability).length;
+  const parts = [[txs.length, 'transaction', 'transactions'], [assets.length - debts, 'asset', 'assets'], [debts, 'liability', 'liabilities']]
+    .filter(p => p[0]).map(p => plural(...p));
+  askDelete({
+    title: 'Clear the sample entries?', text: "Anything you added or changed stays. This can't be undone.", yes: 'Clear samples', no: 'Keep them',
+    done: txs.length + assets.length === data.transactions.length + data.assets.length ? 'Samples cleared. Add your first entry.' : 'Samples cleared.',
+    icon: 'other', color: '#6B5212', name: 'Sample entries', meta: parts.join(', '), amount: '',
+  }, () => {
+    const gone = new Set([...txs, ...assets]);
+    data.transactions = data.transactions.filter(t => !gone.has(t));
+    data.assets = data.assets.filter(a => !gone.has(a));
+    localStorage.setItem('ft_samples_gone', '1');
+    saveData(data);
+    refreshAll();
+    document.getElementById('open-add-modal').focus({ preventScroll: true });
+  });
+});
 
 // ── Export / Import ───────────────────────────────────────────────────────────
 
@@ -1100,6 +1158,7 @@ document.getElementById('import-go').addEventListener('click', () => {
   data.assets = pendingImport.assets;
   saveData(data);
   localStorage.setItem('ft_seeded', '1'); // prevent re-seeding
+  localStorage.removeItem('ft_samples_gone'); // an old backup can still hold samples
   closeImport();
   refreshAll();
   toast('Your backup is loaded.');
