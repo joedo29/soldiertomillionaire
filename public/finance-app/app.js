@@ -91,10 +91,23 @@ function fillSelect(sel, options) {
 // `keep` stays selected when it exists for this type; imported data may use its own categories.
 function populateCategorySelect(type, keep = '', force = false) {
   const sel = document.getElementById('tx-category');
-  const cats = [...CATEGORIES[type]];
+  const cats = type === 'investment' ? investAccounts() : [...CATEGORIES[type]];
   if (force && keep && !cats.includes(keep)) cats.push(keep);
-  fillSelect(sel, cats.map(c => [c, c]));
+  fillSelect(sel, [...cats.map(c => [c, c]), ...(type === 'investment' ? [[NEW_ACCOUNT, 'Another account…']] : [])]);
   if (cats.includes(keep)) sel.value = keep;
+  else if (type === 'investment') {
+    const last = data.transactions.filter(t => t.type === type).reduce((x, y) => (!x || y.date >= x.date ? y : x), null);
+    if (last && cats.includes(last.category)) sel.value = last.category;
+  }
+}
+
+// Where money can be invested: the accounts on the Assets screen, then any others used since last year.
+const NEW_ACCOUNT = '__new';
+function investAccounts() {
+  const since = String(new Date().getFullYear() - 1);
+  const used = data.transactions.filter(t => t.type === 'investment' && t.date >= since).sort((x, y) => y.date.localeCompare(x.date));
+  const names = data.assets.filter(x => !['property', 'vehicle', 'liability'].includes(x.type)).map(x => x.name.trim());
+  return [...new Set([...names.sort(), ...used.map(t => t.category)])].filter(Boolean);
 }
 
 // Rebuilds the month and category filters from the data, keeping the current choice.
@@ -137,6 +150,12 @@ function setTxType(type, category, force) {
   document.getElementById('tx-desc').placeholder = type === 'income' ? 'e.g. Monthly salary' : 'e.g. Grocery shopping';
   document.getElementById('save-tx-btn').textContent = editing ? 'Save changes' : `Add ${type}`;
   txModal.classList.toggle('is-green', type === 'income');
+  txModal.classList.toggle('is-teal', type === 'investment');
+  // An investment is named after its account, so it needs no description.
+  const investing = type === 'investment';
+  document.getElementById('tx-desc-row').hidden = investing;
+  document.getElementById('tx-desc').required = !investing;
+  document.getElementById('tx-category-label').textContent = investing ? 'Account' : 'Category';
   populateCategorySelect(type, category, force);
   showCategoryIcon();
   txModal.querySelectorAll('[data-tx-type]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.txType === type)));
@@ -146,6 +165,9 @@ function setTxType(type, category, force) {
 function showCategoryIcon() {
   const [icon, color] = txLook({ type: txType, category: document.getElementById('tx-category').value });
   fillIcon('tx-category-icon', icon, color);
+  const adding = txType === 'investment' && document.getElementById('tx-category').value === NEW_ACCOUNT;
+  document.getElementById('tx-account-row').hidden = !adding;
+  document.getElementById('tx-account').required = adding;
 }
 
 // --len lets the CSS shrink a long amount so it always fits.
@@ -160,7 +182,7 @@ function fillIcon(id, icon, color = '') {
   tile.innerHTML = lineIcon(icon);
 }
 
-function openModal(tx = null) {
+function openModal(tx = null, type = 'expense') {
   txModalOpener = document.activeElement;
   document.getElementById('transaction-form').reset();
   document.getElementById('edit-id').value = tx ? tx.id : '';
@@ -171,7 +193,7 @@ function openModal(tx = null) {
     document.getElementById('tx-amount').value = tx.amount;
     document.getElementById('tx-notes').value = tx.notes || '';
   }
-  setTxType(tx?.type === 'income' ? 'income' : 'expense', tx?.category, true);
+  setTxType(tx ? tx.type : type, tx?.category, true);
   fitAmount('tx-amount');
   txModal.classList.add('open');
   txModal.querySelector('.entry-scroll').scrollTop = 0;
@@ -201,13 +223,19 @@ document.addEventListener('keydown', e => {
 document.getElementById('transaction-form').addEventListener('submit', e => {
   e.preventDefault();
   const id = document.getElementById('edit-id').value;
+  let category = document.getElementById('tx-category').value;
+  if (category === NEW_ACCOUNT) {
+    const typed = document.getElementById('tx-account').value.trim();
+    if (!typed) return document.getElementById('tx-account').focus();
+    category = investAccounts().find(n => n.toLowerCase() === typed.toLowerCase()) || typed;
+  }
   const tx = {
     id: id || uid(),
     type: txType,
     date: document.getElementById('tx-date').value,
-    description: document.getElementById('tx-desc').value.trim(),
+    description: txType === 'investment' ? category : document.getElementById('tx-desc').value.trim(),
     amount: parseFloat(document.getElementById('tx-amount').value),
-    category: document.getElementById('tx-category').value,
+    category,
     notes: document.getElementById('tx-notes').value.trim(),
   };
   if (id) {
@@ -227,9 +255,8 @@ document.getElementById('delete-tx-btn').addEventListener('click', () => {
   const tx = data.transactions.find(t => String(t.id) === id);
   if (!tx) return;
   const [icon, color] = txLook(tx);
-  const isIn = tx.type === 'income';
   const day = new Date(tx.date + 'T00:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
-  askDelete({ kind: isIn ? 'income' : 'expense', icon, color, name: tx.description, meta: `${day} · ${tx.category}`, amount: (isIn ? '+' : '-') + money(tx.amount), isIn }, () => {
+  askDelete({ kind: tx.type, icon, color, name: tx.description, meta: `${day} · ${txKind(tx)}`, amount: txAmount(tx), tone: txTone(tx) }, () => {
     data.transactions = data.transactions.filter(t => t.id !== tx.id);
     saveData(data);
     closeModal();
@@ -262,7 +289,7 @@ function askDelete(item, onYes) {
     <span class="ledger-icon" style="background:${item.color}">${lineIcon(item.icon)}</span>
     <span class="ledger-main">
       <span class="ledger-text"><span class="ledger-name">${escHtml(item.name)}</span><span class="ledger-meta">${escHtml(item.meta)}</span></span>
-      <span class="ledger-amount ${item.isIn ? 'is-in' : 'is-out'}">${item.amount}</span>
+      <span class="ledger-amount ${item.tone || (item.isIn ? 'is-in' : 'is-out')}">${item.amount}</span>
     </span>`;
   deleteModal.classList.add('open');
   document.getElementById('delete-no').focus({ preventScroll: true });
@@ -433,10 +460,16 @@ function renderYearStats(year) {
   const whole = over ? totalExpense : totalIncome;
   const first = over ? totalIncome : balance;
   const tile = document.getElementById('dash-balance');
+  const invested = sumType(yearTx, 'investment');
   tile.classList.toggle('is-negative', over);
   setSplit(tile, first, whole);
-  document.getElementById('dash-line').hidden = whole > 0;
-  document.getElementById('dash-key').innerHTML = over
+  const note = whole > 0 ? investedNote(totalIncome, totalExpense, invested) : 'Add income and expenses to see your balance.';
+  document.getElementById('dash-line').hidden = !note;
+  document.getElementById('dash-line').textContent = note;
+  setFigure('stat-invested', money(invested));
+  document.getElementById('stat-invested-label').textContent = `${year} invested`;
+  if (invested && !over && whole > 0) setIncomeSplit(tile, document.getElementById('dash-key'), totalIncome, totalExpense, invested, v => percent(v, totalIncome));
+  else document.getElementById('dash-key').innerHTML = over
     ? `<span class="yours">${percent(first, whole)} covered</span><span class="owed">${percent(whole - first, whole)} overspent</span>`
     : `<span class="yours">${percent(first, whole)} kept</span><span class="owed">${percent(whole - first, whole)} spent</span>`;
 
@@ -457,10 +490,11 @@ function renderMonthlyChart() {
   const year = chartYear();
   const months = MONTHS.map((_, m) => {
     const txs = data.transactions.filter(t => t.date.startsWith(`${year}-${String(m + 1).padStart(2, '0')}`));
-    return { m, count: txs.length, income: sumType(txs, 'income'), expense: sumType(txs, 'expense') };
+    return { m, count: txs.length, income: sumType(txs, 'income'), expense: sumType(txs, 'expense'), invested: sumType(txs, 'investment') };
   });
   const active = months.filter(r => r.count);
-  const peak = Math.max(...months.flatMap(r => [r.income, r.expense]));
+  const peak = Math.max(...months.flatMap(r => [r.income, r.expense, r.invested]));
+  const invests = months.some(r => r.invested);
   const empty = !(peak > 0);
   document.getElementById('mc-body').hidden = empty;
   document.getElementById('mc-none').hidden = !empty;
@@ -473,14 +507,16 @@ function renderMonthlyChart() {
   document.getElementById('mc-net').classList.toggle('is-out', now.income < now.expense);
   document.getElementById('mc-in').textContent = `${money(now.income)} in`;
   document.getElementById('mc-out').textContent = `${money(now.expense)} out`;
+  document.getElementById('mc-invested').textContent = `${money(now.invested)} invested`;
+  document.getElementById('mc-invested').hidden = !invests;
 
   const top = niceTop(peak);
   document.getElementById('mc-top').textContent = shortMoney(top);
   document.getElementById('mc-mid').textContent = shortMoney(top / 2);
   const bar = (cls, v) => `<i class="${cls}" style="height:${(v / top) * 100}%"${v > 0 ? '' : ' hidden'}></i>`;
   document.getElementById('mc-cols').innerHTML = months.map(r => `
-    <button type="button" class="mc-col" data-month="${r.m}" aria-pressed="${r.m === now.m}" aria-label="${longMonth(r.m)}: ${money(r.income)} in, ${money(r.expense)} out">
-      <span class="mc-bars">${bar('is-in', r.income)}${bar('is-out', r.expense)}</span>
+    <button type="button" class="mc-col" data-month="${r.m}" aria-pressed="${r.m === now.m}" aria-label="${longMonth(r.m)}: ${money(r.income)} in, ${money(r.expense)} out${invests ? `, ${money(r.invested)} invested` : ''}">
+      <span class="mc-bars">${bar('is-in', r.income)}${bar('is-out', r.expense)}${bar('is-invest', r.invested)}</span>
       <span class="mc-name">${MONTHS[r.m][0]}<span>${MONTHS[r.m].slice(1)}</span></span>
     </button>`).join('');
 }
@@ -616,16 +652,19 @@ function applyFilters() {
 function renderTxHero(txs, month, filtered) {
   const income = sumType(txs, 'income');
   const expense = sumType(txs, 'expense');
+  const invested = sumType(txs, 'investment');
   const net = income - expense;
   const hero = document.getElementById('tx-hero');
-  const what = { '': 'Net balance', income: 'Income', expense: 'Expenses' }[showType];
+  // Filtering to one account leaves only investments, so total those.
+  const show = showType || (invested && txs.every(t => t.type === 'investment') ? 'investment' : '');
+  const what = { '': 'Net balance', income: 'Income', expense: 'Expenses', investment: 'Invested' }[show];
   document.getElementById('tx-hero-label').textContent = `${what} · ${month ? monthName(month) : 'All months'}`;
-  setFigure('tx-net', money(showType === 'expense' ? expense : net));
+  setFigure('tx-net', money({ expense, investment: invested }[show] ?? net));
   hero.classList.toggle('is-negative', net < 0);
   // The bar compares money in with money out, so it needs both.
-  setSplit(hero, income, showType ? 0 : income + expense);
+  setSplit(hero, income, show ? 0 : income + expense);
   document.getElementById('tx-hero-key').innerHTML =
-    `<span class="yours">${money(income)} in</span><span class="owed">${money(expense)} out</span>`;
+    `<span class="yours">${money(income)} in</span><span class="owed">${money(expense)} out</span>${invested ? `<span class="invested">${money(invested)} invested</span>` : ''}`;
   const total = data.transactions.length;
   document.getElementById('tx-hero-line').textContent =
     `${filtered ? `${txs.length} of ` : ''}${total} ${total === 1 ? 'transaction' : 'transactions'}`;
@@ -635,12 +674,14 @@ function monthHTML([ym, txs]) {
   const income = sumType(txs, 'income');
   const expense = sumType(txs, 'expense');
   const net = income - expense;
-  const parts = [income && `${money(income)} in`, expense && `${money(expense)} out`].filter(Boolean).join(' · ');
+  const invested = sumType(txs, 'investment');
+  const parts = [income && `${money(income)} in`, expense && `${money(expense)} out`, invested && `${money(invested)} invested`].filter(Boolean).join(' · ');
+  const only = invested && !income && !expense;
   return `
     <section class="tx-month">
       <header class="tx-month-head">
-        <div><h2>${monthName(ym)}</h2><p>${parts}</p></div>
-        <span class="tx-month-net ${net < 0 ? 'is-out' : 'is-in'}">${signed(net)}</span>
+        <div><h2>${monthName(ym)}</h2><p>${only ? 'Invested' : parts}</p></div>
+        <span class="tx-month-net ${only ? 'is-invest' : net < 0 ? 'is-out' : 'is-in'}">${only ? money(invested) : signed(net)}</span>
       </header>
       <div class="ledger-list">${txs.map(txRow).join('')}</div>
     </section>`;
@@ -675,24 +716,34 @@ const TX_LOOKS = {
   'Gift': ['gift', '#5E8A45'], 'Refund': ['refund', '#4A7566'],
 };
 
-const txLook = t => TX_LOOKS[t.category] || (t.type === 'income' ? ['cash', '#5E8A45'] : ['bill', '#7A8471']);
+const INVEST_COLORS = ['#1F5C57', '#3E8E86', '#2F746C', '#5FA39A', '#174844', '#7FB5AC'];
+function investLook(name) {
+  const icon = /529|college|school/i.test(name) ? 'school' : /hsa|health/i.test(name) ? 'health'
+    : /cash|saving/i.test(name) ? 'cash' : /401|403|tsp|employer/i.test(name) ? 'work' : 'investment';
+  return [icon, '#2F746C'];
+}
+// Invested money is neither income nor spending, so it carries no plus or minus.
+const txAmount = t => ({ income: '+', expense: '-' }[t.type] || '') + money(t.amount);
+const txTone = t => ({ income: 'is-in', expense: 'is-out' }[t.type] || 'is-invest');
+const txKind = t => (t.type === 'investment' ? 'Investment' : t.category);
+
+const txLook = t => t.type === 'investment' ? investLook(t.category) : TX_LOOKS[t.category] || (t.type === 'income' ? ['cash', '#5E8A45'] : ['bill', '#7A8471']);
 const lineIcon = icon => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${LINE_ICONS[icon]}</svg>`;
 
 // One transaction; tapping it opens the edit sheet.
 function txRow(t) {
-  const isIn = t.type === 'income';
   const [icon, color] = txLook(t);
   const day = new Date(t.date + 'T00:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
-  const amount = (isIn ? '+' : '-') + money(t.amount);
+  const amount = txAmount(t);
   return `
     <button type="button" class="ledger-row" data-tx="${escHtml(t.id)}" aria-label="Edit ${escHtml(t.description)}, ${amount}, ${day}">
       <span class="ledger-icon" style="background:${color}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${LINE_ICONS[icon]}</svg></span>
       <span class="ledger-main">
         <span class="ledger-text">
           <span class="ledger-name">${escHtml(t.description)}</span>
-          <span class="ledger-meta">${day} · ${escHtml(t.category)}${SHARED ? ' · ' + escHtml(Shared.addedBy(t.id)) : ''}${t.notes ? ' · ' + escHtml(t.notes) : ''}</span>
+          <span class="ledger-meta">${day} · ${escHtml(txKind(t))}${SHARED ? ' · ' + escHtml(Shared.addedBy(t.id)) : ''}${t.notes ? ' · ' + escHtml(t.notes) : ''}</span>
         </span>
-        <span class="ledger-amount ${isIn ? 'is-in' : 'is-out'}">${amount}</span>
+        <span class="ledger-amount ${txTone(t)}">${amount}</span>
       </span>
       ${CHEVRON}
     </button>`;
@@ -774,15 +825,34 @@ function setFigure(id, text) {
 }
 
 // Fills a dark tile's two-part bar: `first` out of `whole`. Hidden when there is nothing to show.
-function setSplit(tile, first, whole) {
+function setSplit(tile, first, whole, invested = 0) {
   const part = Math.max(0, first);
-  const rest = Math.max(0, whole - part);
-  const [a, b] = tile.querySelectorAll('.nw-hero-bar span');
+  const bar = tile.querySelector('.nw-hero-bar');
   tile.querySelector('.nw-hero-split').hidden = !(whole > 0);
-  a.style.flexGrow = part;
-  b.style.flexGrow = rest;
-  a.hidden = part <= 0;
-  b.hidden = rest <= 0;
+  if (invested > 0 && !bar.querySelector('.is-invested')) bar.querySelector('.is-yours').insertAdjacentHTML('afterend', '<span class="is-invested"></span>');
+  [['.is-yours', part], ['.is-invested', invested], ['.is-owed', Math.max(0, whole - part - invested)]].forEach(([cls, size]) => {
+    const el = bar.querySelector(cls);
+    if (!el) return;
+    el.style.flexGrow = size;
+    el.hidden = size <= 0;
+  });
+}
+
+// Money in, split into left over, invested and spent. `show` writes each part.
+function setIncomeSplit(tile, key, income, expense, invested, show) {
+  const kept = income - expense;
+  const fits = Math.min(invested, kept);
+  setSplit(tile, kept - fits, income, fits);
+  key.innerHTML = invested > kept
+    ? `<span class="invested">${money(invested)} invested</span><span class="owed">${money(expense)} spent</span>`
+    : `<span class="yours">${show(kept - fits)} left over</span><span class="invested">${show(invested)} invested</span><span class="owed">${show(expense)} spent</span>`;
+}
+
+// Said only when the bar can't show it.
+function investedNote(income, expense, invested) {
+  const kept = income - expense;
+  if (!invested || invested <= kept) return '';
+  return kept < 0 ? `You also invested ${money(invested)}.` : `You invested ${money(invested - kept)} more than was left after spending.`;
 }
 
 function renderLedger(prefix, items, total, describe, emptyMsg) {
@@ -837,11 +907,88 @@ function renderAssets() {
   document.getElementById('nw-hero-key').innerHTML = under
     ? `<span class="yours">${percent(first, whole)} of your debt covered by assets</span><span class="owed">${percent(whole - first, whole)} not covered</span>`
     : `<span class="yours">${percent(first, whole)} is yours</span><span class="owed">${percent(whole - first, whole)} is owed</span>`;
-  if (SHARED) Shared.renderHistory();
+  if (SHARED) { Shared.renderHistory(); renderInvesting(); }
 }
 
+// ── Investing: what went into each account ──
+
+let investYear = null;  // a year, 'all', or null for the latest year with entries
+let investPick = null;  // index of the picked month or year, or null for the latest
+
+function renderInvesting() {
+  const all = data.transactions.filter(t => t.type === 'investment');
+  const years = [...new Set(all.map(t => t.date.slice(0, 4)))].sort().reverse();
+  const none = !all.length;
+  if (investYear !== 'all' && !years.includes(investYear)) investYear = years[0] || null;
+  const sel = document.getElementById('invest-year');
+  fillSelect(sel, [...years.map(y => [y, y]), ['all', 'All years']]);
+  sel.value = investYear || 'all';
+  sel.hidden = none;
+  document.getElementById('invest-body').hidden = none;
+  document.getElementById('invest-none').hidden = !none;
+  if (none) return;
+
+  const every = investYear === 'all';
+  const list = every ? all : all.filter(t => t.date.startsWith(investYear));
+  const total = sumType(list, 'investment');
+  setFigure('invest-total', money(total));
+  document.getElementById('invest-when').textContent = every ? 'Invested in all years' : `Invested in ${investYear}`;
+
+  const spans = every
+    ? Array.from({ length: years[0] - years[years.length - 1] + 1 }, (_, i) => String(+years[years.length - 1] + i)).map(y => ({ key: y, name: y, label: y }))
+    : MONTHS.map((m, i) => ({ key: `${investYear}-${String(i + 1).padStart(2, '0')}`, name: `${m[0]}<span>${m.slice(1)}</span>`, label: `${longMonth(i)} ${investYear}` }));
+  spans.forEach(s => { s.value = sumType(list.filter(t => t.date.startsWith(s.key)), 'investment'); });
+  const latest = spans.reduce((last, s, i) => (s.value ? i : last), 0);
+  const now = spans[investPick ?? latest] || spans[latest];
+  document.getElementById('invest-pick').innerHTML = `${now.label} <strong>${money(now.value)}</strong>`;
+  const top = niceTop(Math.max(...spans.map(s => s.value), 1));
+  document.getElementById('invest-top').textContent = shortMoney(top);
+  document.getElementById('invest-mid').textContent = shortMoney(top / 2);
+  const cols = document.getElementById('invest-cols');
+  cols.style.gridTemplateColumns = `repeat(${spans.length}, minmax(0, 1fr))`;
+  cols.innerHTML = spans.map((s, i) => `
+    <button type="button" class="mc-col" data-span="${i}" aria-pressed="${s === now}" aria-label="${s.label}: ${money(s.value)} invested">
+      <span class="mc-bars"><i class="is-invest" style="height:${(s.value / top) * 100}%"${s.value ? '' : ' hidden'}></i></span>
+      <span class="mc-name">${s.name}</span>
+    </button>`).join('');
+
+  const byAccount = new Map();
+  list.forEach(t => byAccount.set(t.category, (byAccount.get(t.category) || 0) + t.amount));
+  const rows = [...byAccount].sort((x, y) => y[1] - x[1]).map(([name, value], i) => ({ name, value, icon: investLook(name)[0], color: INVEST_COLORS[i % INVEST_COLORS.length] }));
+  document.getElementById('invest-bar').innerHTML = rows.filter(r => r.value > 0).map(r => `<span style="flex-grow:${r.value};background:${r.color}"></span>`).join('');
+  document.getElementById('invest-list').innerHTML = rows.map(r => `
+    <button type="button" class="ledger-row" data-account="${escHtml(r.name)}" aria-label="${escHtml(r.name)}, ${money(r.value)}. Show entries">
+      <span class="ledger-icon" style="background:${r.color}">${lineIcon(r.icon)}</span>
+      <span class="ledger-main">
+        <span class="ledger-text"><span class="ledger-name">${escHtml(r.name)}</span><span class="ledger-meta">${percent(r.value, total)} of total</span></span>
+        <span class="ledger-amount">${money(r.value)}</span>
+      </span>
+      ${CHEVRON}
+    </button>`).join('');
+}
+
+document.getElementById('invest-year').addEventListener('change', e => { investYear = e.target.value; investPick = null; renderInvesting(); });
+document.getElementById('open-invest-modal').addEventListener('click', () => openModal(null, 'investment'));
+document.getElementById('invest-cols').addEventListener('click', e => {
+  const col = e.target.closest('[data-span]');
+  if (!col) return;
+  investPick = Number(col.dataset.span);
+  renderInvesting();
+  document.querySelector(`[data-span="${investPick}"]`).focus({ preventScroll: true });
+});
+// An account opens on the Transactions screen with only its entries showing.
+document.getElementById('invest-list').addEventListener('click', e => {
+  const row = e.target.closest('[data-account]');
+  if (!row) return;
+  showType = '';
+  ['filter-month', 'filter-search'].forEach(id => { document.getElementById(id).value = ''; });
+  showPage('transactions');
+  document.getElementById('filter-category').value = row.dataset.account;
+  applyFilters();
+});
+
 document.getElementById('page-assets').addEventListener('click', e => {
-  const row = e.target.closest('.ledger-row');
+  const row = e.target.closest('.ledger-row[data-id]');
   if (row) openAssetModal(data.assets.find(a => String(a.id) === row.dataset.id));
 });
 
@@ -872,7 +1019,7 @@ function buildSummary() {
     const txs = yearTx.filter(t => t.date.startsWith(key));
     const income = sumType(txs, 'income');
     const expense = sumType(txs, 'expense');
-    return { m, key, income, expense, net: income - expense, count: txs.length };
+    return { m, key, income, expense, invested: sumType(txs, 'investment'), net: income - expense, count: txs.length };
   });
   const active = months.filter(r => r.count);
 
@@ -883,8 +1030,14 @@ function buildSummary() {
   document.getElementById('sum-count').textContent = `${yearTx.length} ${yearTx.length === 1 ? 'transaction' : 'transactions'}`;
   setFigure('sum-net', money(income - expense));
   hero.classList.toggle('is-negative', income < expense);
+  const invested = sumType(yearTx, 'investment');
+  const note = investedNote(income, expense, invested);
+  document.getElementById('sum-line').hidden = !note;
+  document.getElementById('sum-line').textContent = note;
+  document.getElementById('sum-legend-invested').hidden = !invested;
   setSplit(hero, income, income + expense);
-  document.getElementById('sum-key').innerHTML =
+  if (invested && income > 0 && income >= expense) setIncomeSplit(hero, document.getElementById('sum-key'), income, expense, invested, money);
+  else document.getElementById('sum-key').innerHTML =
     `<span class="yours">${money(income)} in</span><span class="owed">${money(expense)} out</span>`;
 
   document.getElementById('sum-body').hidden = !active.length;
@@ -901,18 +1054,18 @@ function buildSummary() {
   // Averaged over months that have entries, in whole dollars.
   setFigure('sum-avg', signed(Math.round((income - expense) / active.length)));
 
-  const top = Math.max(...active.flatMap(r => [r.income, r.expense]), 1);
+  const top = Math.max(...active.flatMap(r => [r.income, r.expense, r.invested]), 1);
   const bar = (cls, amount) => `
         <span class="sum-bar ${cls}"><span class="sum-track">${amount ? `<i style="width:${(amount / top) * 100}%"></i>` : ''}</span><b>${money(amount)}</b></span>`;
   // Same column widths in every row, so bar lengths compare across months.
   const list = document.getElementById('sum-list');
   const longest = texts => Math.max(...texts.map(t => t.length));
-  list.style.setProperty('--amt', longest(active.flatMap(r => [money(r.income), money(r.expense)])));
+  list.style.setProperty('--amt', longest(active.flatMap(r => [money(r.income), money(r.expense), money(r.invested)])));
   list.style.setProperty('--net', longest(active.map(r => signed(r.net))));
   list.innerHTML = [...active].reverse().map(r => `
-    <button type="button" class="ledger-row sum-row" data-month="${r.key}" aria-label="${longMonth(r.m)}: ${money(r.income)} in, ${money(r.expense)} out, net ${signed(r.net)}. Show transactions">
+    <button type="button" class="ledger-row sum-row" data-month="${r.key}" aria-label="${longMonth(r.m)}: ${money(r.income)} in, ${money(r.expense)} out${invested ? `, ${money(r.invested)} invested` : ''}, net ${signed(r.net)}. Show transactions">
       <span class="sum-name"><span class="ledger-name">${longMonth(r.m)}</span><span class="ledger-meta">${r.count} ${r.count === 1 ? 'transaction' : 'transactions'}</span></span>
-      <span class="sum-bars">${bar('is-in', r.income)}${bar('is-out', r.expense)}</span>
+      <span class="sum-bars">${bar('is-in', r.income)}${bar('is-out', r.expense)}${invested ? bar('is-invest', r.invested) : ''}</span>
       <span class="sum-net ${r.net < 0 ? 'is-out' : 'is-in'}">${signed(r.net)}</span>
       ${CHEVRON}
     </button>`).join('');
@@ -1096,7 +1249,7 @@ function readBackup(text) {
   if (!Array.isArray(file?.transactions) || !Array.isArray(file?.assets)) return null;
   const number = v => (v === null || v === '' || typeof v === 'boolean' ? NaN : Number(v));
   const text_ = v => (v == null ? '' : String(v));
-  const okTx = t => t && ['income', 'expense'].includes(t.type) && /^\d{4}-(0[1-9]|1[0-2])-\d{2}$/.test(t.date) && Number.isFinite(number(t.amount));
+  const okTx = t => t && ['income', 'expense', ...(SHARED ? ['investment'] : [])].includes(t.type) && /^\d{4}-(0[1-9]|1[0-2])-\d{2}$/.test(t.date) && Number.isFinite(number(t.amount));
   const okAsset = a => a && Number.isFinite(number(a.value));
   if (!file.transactions.every(okTx) || !file.assets.every(okAsset)) return null;
   return {
