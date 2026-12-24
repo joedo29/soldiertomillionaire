@@ -17,7 +17,7 @@ window.Shared = (() => {
   let names = {};
   // What the database has, as far as this page knows. Anything that differs is still to be saved.
   let known, authors, newest;
-  let history = [], pickedPoint = null;
+  let history = [], pickedPoint = null, dotAt = null, glide = 0;
   let working = null, wantSync = false, retryTimer;
 
   function reset() {
@@ -28,6 +28,7 @@ window.Shared = (() => {
     data.assets = [];
     history = [];
     pickedPoint = null;
+    dotAt = null;
   }
 
   // ── Saving ──
@@ -107,11 +108,31 @@ window.Shared = (() => {
     while (points.length && !points[0].owned) points.shift();
     $('hist').hidden = points.length < 2;
     if (points.length < 2) return;
-    const start = points[0].at, span = points[points.length - 1].at - start;
+    const n = points.length, last = n - 1;
+    const start = points[0].at, span = points[last].at - start;
     const top = niceTop(Math.max(...points.map(p => p.owned)));
-    const x = p => ((p.at - start) / span) * 100, y = p => 100 - (p.owned / top) * 100;
-    const line = points.map((p, i) => `${i ? 'L' : 'M'}${x(p).toFixed(2)} ${y(p).toFixed(2)}`).join('');
-    $('hist-line').setAttribute('d', line);
+    const X = points.map(p => ((p.at - start) / span) * 100), Y = points.map(p => 100 - (p.owned / top) * 100);
+
+    // A smooth curve that passes through every point and never dips or bulges between two of them.
+    const rise = X.slice(1).map((v, i) => (Y[i + 1] - Y[i]) / (v - X[i]));
+    const lean = X.map((_, i) => {
+      if (i === 0) return rise[0];
+      if (i === last) return rise[last - 1];
+      const a = rise[i - 1], b = rise[i];
+      return a * b <= 0 ? 0 : (2 * a * b) / (a + b);
+    });
+    const heightAt = x => {
+      let i = 0;
+      while (i < last - 1 && x > X[i + 1]) i++;
+      const w = X[i + 1] - X[i], t = (x - X[i]) / w, u = 1 - t;
+      return u * u * u * Y[i] + 3 * u * u * t * (Y[i] + lean[i] * w / 3) + 3 * u * t * t * (Y[i + 1] - lean[i + 1] * w / 3) + t * t * t * Y[i + 1];
+    };
+    const f = v => v.toFixed(2);
+    const line = X.slice(1).reduce((d, x, i) => {
+      const w = (x - X[i]) / 3;
+      return `${d}C${f(X[i] + w)} ${f(Y[i] + lean[i] * w)} ${f(x - w)} ${f(Y[i + 1] - lean[i + 1] * w)} ${f(x)} ${f(Y[i + 1])}`;
+    }, `M${f(X[0])} ${f(Y[0])}`);
+    ['hist-line', 'hist-ahead'].forEach(id => $(id).setAttribute('d', line));
     $('hist-area').setAttribute('d', `${line}L100 100L0 100Z`);
     $('hist-top').textContent = shortMoney(top);
     $('hist-mid').textContent = shortMoney(top / 2);
@@ -121,33 +142,68 @@ window.Shared = (() => {
     $('hist-years').innerHTML = years.filter((_, i) => (years.length - 1 - i) % every === 0)
       .map(m => `<span style="left:${((m - start) / span) * 100}%">${m / 12}</span>`).join('');
 
-    const range = $('hist-range');
-    range.max = span;
-    const show = () => {
-      const p = pickedPoint === null ? points[points.length - 1]
-        : points.reduce((a, b) => (Math.abs(b.at - pickedPoint) < Math.abs(a.at - pickedPoint) ? b : a));
-      const when = `${longMonth(p.at % 12)} ${Math.floor(p.at / 12)}`;
-      $('hist-when').textContent = when;
+    const range = $('hist-range'), plot = $('hist-plot');
+    range.max = last;
+    const near = at => points.reduce((best, p, i) => (Math.abs(p.at - at) < Math.abs(points[best].at - at) ? i : best), 0);
+    const nameOf = p => `${longMonth(p.at % 12)} ${Math.floor(p.at / 12)}`;
+
+    const place = x => {
+      dotAt = x;
+      plot.style.setProperty('--x', `${x}%`);
+      plot.style.setProperty('--y', `${heightAt(x)}%`);
+    };
+    // The dot glides along the curve to where it is going.
+    const glideTo = x => {
+      cancelAnimationFrame(glide);
+      if (dotAt === null || matchMedia('(prefers-reduced-motion: reduce)').matches) return place(x);
+      let before = performance.now();
+      const step = now => {
+        const gap = x - dotAt;
+        if (Math.abs(gap) < 0.05) return place(x);
+        place(dotAt + gap * (1 - Math.exp(Math.min(0, before - now) / 55)));
+        before = now;
+        glide = requestAnimationFrame(step);
+      };
+      glide = requestAnimationFrame(step);
+    };
+
+    const show = (x) => {
+      const i = pickedPoint === null ? last : near(pickedPoint), p = points[i], grown = p.owned - points[0].owned;
+      $('hist-when').textContent = nameOf(p);
       setFigure('hist-value', money(p.owned));
       // Debts were not recorded before this tracker, so net worth is shown only where it is known.
-      $('hist-net').textContent = p.owed ? `${money(p.owned - p.owed)} after debts` : '';
-      $('hist-dot').style.left = `${x(p)}%`;
-      $('hist-dot').style.top = `${y(p)}%`;
-      range.value = p.at - start;
-      range.setAttribute('aria-valuetext', `${when}: ${money(p.owned)}`);
+      $('hist-net').textContent = p.owed ? `${money(p.owned - p.owed)} after debts` : 'Debts not recorded';
+      $('hist-grown').textContent = i ? `${grown < 0 ? '−' : '+'}${money(Math.abs(grown))}` : 'Starting point';
+      $('hist-grown').classList.toggle('is-down', grown < 0);
+      $('hist-since').textContent = i ? `since ${nameOf(points[0])}` : '';
+      range.value = i;
+      range.setAttribute('aria-valuetext', `${nameOf(p)}: ${money(p.owned)}`);
+      glideTo(x ?? X[i]);
     };
-    range.oninput = () => {
-      const was = pickedPoint, v = Number(range.value) + start;
-      // Arrow keys move one month; skip ahead to the next month that has a total.
-      pickedPoint = v;
-      if (was !== null && Math.abs(v - was) === 1 && !points.some(p => p.at === v)) {
-        const next = v > was ? points.find(p => p.at > was) : points.findLast(p => p.at < was);
-        if (next && range.matches(':focus-visible')) pickedPoint = next.at;
-      }
+
+    // The dot follows the cursor or finger; the figures show the closest month on record.
+    let before = pickedPoint;
+    const follow = e => {
+      const box = plot.getBoundingClientRect();
+      const x = Math.min(100, Math.max(0, ((e.clientX - box.left) / box.width) * 100));
+      pickedPoint = start + (x / 100) * span;
+      plot.classList.add('is-sliding');
+      show(x);
+    };
+    const settle = () => {
+      if (!plot.classList.contains('is-sliding')) return;
+      plot.classList.remove('is-sliding');
+      pickedPoint = points[near(pickedPoint)].at;
       show();
-      pickedPoint = Number(range.value) + start;
     };
-    show();
+    plot.onpointerdown = e => { if (e.button) return; before = pickedPoint; plot.setPointerCapture(e.pointerId); follow(e); };
+    plot.onpointermove = e => { if (e.pointerType === 'mouse' || e.buttons) follow(e); };
+    plot.onpointerup = e => { if (e.pointerType !== 'mouse') settle(); };
+    // The finger turned out to be scrolling the page: put the dot back.
+    plot.onpointercancel = () => { plot.classList.remove('is-sliding'); pickedPoint = before; show(); };
+    plot.onpointerleave = e => { if (e.pointerType === 'mouse') settle(); };
+    range.oninput = () => { pickedPoint = points[Number(range.value)].at; show(); };
+    if (!plot.classList.contains('is-sliding')) show();
   }
 
   // One save or load at a time, so an old answer can never overwrite a newer entry.

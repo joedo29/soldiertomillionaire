@@ -1223,7 +1223,7 @@ if (SHARED) {
   (async () => {
     await load('/finance-app/shared-config.js?v=2');
     await load('/finance-app/supabase-2.118.0.js');
-    await load('/finance-app/shared.js?v=2');
+    await load('/finance-app/shared.js?v=3');
   })().catch(() => { document.getElementById('signin-error').textContent = 'This page didn’t load fully. Refresh to try again.'; });
 } else {
   seedDemoData();
