@@ -17,6 +17,7 @@ window.Shared = (() => {
   let names = {};
   // What the database has, as far as this page knows. Anything that differs is still to be saved.
   let known, authors, newest;
+  let history = [], pickedPoint = null;
   let working = null, wantSync = false, retryTimer;
 
   function reset() {
@@ -25,6 +26,8 @@ window.Shared = (() => {
     newest = { transactions: null, assets: null };
     data.transactions = [];
     data.assets = [];
+    history = [];
+    pickedPoint = null;
   }
 
   // ── Saving ──
@@ -90,7 +93,61 @@ window.Shared = (() => {
       }
       if (gone.size) data[kind] = data[kind].filter(e => !gone.has(String(e.id)));
     }
+    const { data: months, error } = await db.from('net_worth_history').select('month, owned, owed').order('month').limit(1000);
+    if (error) throw error;
+    if (JSON.stringify(months) !== JSON.stringify(history)) { history = months; changed = true; }
     return changed;
+  }
+
+  // ── What you own, over time ──
+  const monthNo = h => Number(h.month.slice(0, 4)) * 12 + Number(h.month.slice(5, 7)) - 1;
+
+  function renderHistory() {
+    const points = history.map(h => ({ at: monthNo(h), owned: Number(h.owned), owed: Number(h.owed) }));
+    while (points.length && !points[0].owned) points.shift();
+    $('hist').hidden = points.length < 2;
+    if (points.length < 2) return;
+    const start = points[0].at, span = points[points.length - 1].at - start;
+    const top = niceTop(Math.max(...points.map(p => p.owned)));
+    const x = p => ((p.at - start) / span) * 100, y = p => 100 - (p.owned / top) * 100;
+    const line = points.map((p, i) => `${i ? 'L' : 'M'}${x(p).toFixed(2)} ${y(p).toFixed(2)}`).join('');
+    $('hist-line').setAttribute('d', line);
+    $('hist-area').setAttribute('d', `${line}L100 100L0 100Z`);
+    $('hist-top').textContent = shortMoney(top);
+    $('hist-mid').textContent = shortMoney(top / 2);
+    const years = [];
+    for (let m = Math.ceil(start / 12) * 12; m <= start + span; m += 12) years.push(m);
+    const every = Math.ceil(years.length / 7);
+    $('hist-years').innerHTML = years.filter((_, i) => (years.length - 1 - i) % every === 0)
+      .map(m => `<span style="left:${((m - start) / span) * 100}%">${m / 12}</span>`).join('');
+
+    const range = $('hist-range');
+    range.max = span;
+    const show = () => {
+      const p = pickedPoint === null ? points[points.length - 1]
+        : points.reduce((a, b) => (Math.abs(b.at - pickedPoint) < Math.abs(a.at - pickedPoint) ? b : a));
+      const when = `${longMonth(p.at % 12)} ${Math.floor(p.at / 12)}`;
+      $('hist-when').textContent = when;
+      setFigure('hist-value', money(p.owned));
+      // Debts were not recorded before this tracker, so net worth is shown only where it is known.
+      $('hist-net').textContent = p.owed ? `${money(p.owned - p.owed)} after debts` : '';
+      $('hist-dot').style.left = `${x(p)}%`;
+      $('hist-dot').style.top = `${y(p)}%`;
+      range.value = p.at - start;
+      range.setAttribute('aria-valuetext', `${when}: ${money(p.owned)}`);
+    };
+    range.oninput = () => {
+      const was = pickedPoint, v = Number(range.value) + start;
+      // Arrow keys move one month; skip ahead to the next month that has a total.
+      pickedPoint = v;
+      if (was !== null && Math.abs(v - was) === 1 && !points.some(p => p.at === v)) {
+        const next = v > was ? points.find(p => p.at > was) : points.findLast(p => p.at < was);
+        if (next && range.matches(':focus-visible')) pickedPoint = next.at;
+      }
+      show();
+      pickedPoint = Number(range.value) + start;
+    };
+    show();
   }
 
   // One save or load at a time, so an old answer can never overwrite a newer entry.
@@ -207,7 +264,7 @@ window.Shared = (() => {
     }));
   }
 
-  return { start, save: () => run(), addedBy: id => names[authors.get(String(id)) || userId] || '' };
+  return { start, renderHistory, save: () => run(), addedBy: id => names[authors.get(String(id)) || userId] || '' };
 })();
 
 // Wording that is only true of the public tracker.

@@ -7,7 +7,7 @@
   <link rel="canonical" href="https://www.soldiertomillionaire.com/tracker" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/finance-app/styles.css?v=2026-12-24c" />
+  <link rel="stylesheet" href="/finance-app/styles.css?v=2026-12-24d" />
   <script>if (/^\/family\/?$/.test(location.pathname)) document.documentElement.classList.add('is-shared')</script>
 </head>
 <body>
@@ -286,6 +286,24 @@
           </div>
         </section>
 
+        <section class="hist" id="hist" aria-labelledby="hist-title" hidden>
+          <h2 id="hist-title">What you own, over time</h2>
+          <div class="hist-when" id="hist-when"></div>
+          <div class="hist-value" id="hist-value"></div>
+          <div class="hist-net" id="hist-net"></div>
+          <div class="hist-plot">
+            <span class="hist-scale" id="hist-top" style="top:0"></span><span class="hist-scale" id="hist-mid" style="top:50%"></span>
+            <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+              <defs><linearGradient id="hist-fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4F7A36" stop-opacity="0.32"/><stop offset="1" stop-color="#4F7A36" stop-opacity="0.03"/></linearGradient></defs>
+              <path id="hist-area" fill="url(#hist-fill)"/>
+              <path id="hist-line" fill="none" stroke="#2D4A1E" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
+            </svg>
+            <i class="hist-dot" id="hist-dot"></i>
+            <input type="range" id="hist-range" min="0" step="1" aria-labelledby="hist-title" />
+          </div>
+          <div class="hist-years" id="hist-years" aria-hidden="true"></div>
+        </section>
+
         <div class="ledger-grid">
           <section class="ledger is-assets" aria-labelledby="ledger-assets-title">
             <div class="ledger-head">
@@ -537,6 +555,6 @@
     </button>
   </nav>
 
-  <script src="/finance-app/app.js?v=2026-12-24c"></script>
+  <script src="/finance-app/app.js?v=2026-12-24d"></script>
 </body>
 </html>

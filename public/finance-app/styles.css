@@ -902,3 +902,20 @@ select option { background: #fff; color: var(--text); }
 .shared-foot button { min-height: 44px; padding: 0 6px; border: 0; background: none; color: #2D4A1E; font: inherit; font-weight: 700; cursor: pointer; }
 .is-shared .shared-status:not([hidden]) { position: fixed; z-index: 1050; top: calc(12px + env(safe-area-inset-top)); left: 50%; display: block; width: max-content; max-width: calc(100vw - 32px); padding: 12px 20px; border-radius: 22px; background: #9C3A25; color: #fff; font-size: 14px; font-weight: 600; text-align: center; transform: translateX(-50%); }
 .is-shared .sample-note { display: none; }
+
+/* What you own, over time (shared tracker only) */
+.hist { margin-bottom: 20px; padding: 28px 30px 22px; border-radius: 32px; background: #F9F5EE; }
+.hist[hidden] { display: none; }
+.hist h2 { font-size: 20px; font-weight: 700; letter-spacing: -0.03em; }
+.hist-when { margin-top: 14px; color: #566050; font-size: 14px; font-weight: 600; }
+.hist-value { color: #2D4A1E; font-size: 34px; font-weight: 700; line-height: 1.15; letter-spacing: -0.04em; }
+.hist-net { min-height: 20px; color: #566050; font-size: 14px; }
+.hist-plot { position: relative; height: 220px; margin: 14px 48px 0 0; border-bottom: 1px solid rgba(26,31,20,0.12); touch-action: pan-y; }
+.hist-plot svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.hist-scale { position: absolute; left: 0; right: -48px; border-top: 1px solid rgba(26,31,20,0.08); color: #6B7263; font-size: 12px; text-align: right; }
+.hist-dot { position: absolute; width: 16px; height: 16px; margin: -8px 0 0 -8px; border: 3px solid #fff; border-radius: 50%; background: #2D4A1E; box-shadow: 0 2px 8px rgba(26,31,20,0.35); pointer-events: none; }
+.hist-plot input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; touch-action: pan-y; }
+.hist-plot:has(input:focus-visible) { outline: 3px solid #C9A84C; outline-offset: 6px; border-radius: 6px; }
+.hist-years { position: relative; height: 24px; margin: 8px 48px 0 0; color: #6B7263; font-size: 12px; }
+.hist-years span { position: absolute; transform: translateX(-50%); }
+@media (max-width: 640px) { .hist { margin-bottom: 12px; padding: 22px 18px 16px; border-radius: 28px; } .hist-plot { height: 180px; } }

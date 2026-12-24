@@ -837,6 +837,7 @@ function renderAssets() {
   document.getElementById('nw-hero-key').innerHTML = under
     ? `<span class="yours">${percent(first, whole)} of your debt covered by assets</span><span class="owed">${percent(whole - first, whole)} not covered</span>`
     : `<span class="yours">${percent(first, whole)} is yours</span><span class="owed">${percent(whole - first, whole)} is owed</span>`;
+  if (SHARED) Shared.renderHistory();
 }
 
 document.getElementById('page-assets').addEventListener('click', e => {
@@ -1215,7 +1216,7 @@ if (SHARED) {
   (async () => {
     await load('/finance-app/shared-config.js?v=2');
     await load('/finance-app/supabase-2.118.0.js');
-    await load('/finance-app/shared.js?v=1');
+    await load('/finance-app/shared.js?v=2');
   })().catch(() => { document.getElementById('signin-error').textContent = 'This page didn’t load fully. Refresh to try again.'; });
 } else {
   seedDemoData();
