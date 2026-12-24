@@ -6524,10 +6524,12 @@ select:disabled { cursor: not-allowed; opacity: 0.6; }
 .pj-feature .ap-icon { width: 104px; height: 104px; border-radius: 24px; margin: 0 auto 26px; }
 .pj-feature h3 { font-size: clamp(38px, 5vw, 58px); }
 .pj-feature-copy > p:not(.rx-kicker) { max-width: 440px; margin: 12px auto 0; font-size: 18px; line-height: 1.45; color: rgba(255,255,255,0.85); }
-.pj-phones { display: flex; justify-content: center; overflow: hidden; gap: 14px; height: 330px; margin-top: 38px; }
-.pj-phones img { flex: none; width: 190px; height: auto; align-self: flex-start; border-radius: 22px; box-shadow: 0 24px 40px -20px rgba(0,0,0,0.6); transition: transform 0.6s var(--ease); }
-.pj-phones img:nth-child(2) { margin-top: 26px; }
-.pj-feature:hover .pj-phones img { transform: translateY(-8px); }
+.pj-phones { display: flex; justify-content: center; align-items: center; padding: 36px 0 40px; }
+.pj-phones img { flex: none; width: 30%; height: auto; border-radius: clamp(12px, 3.6vw, 20px); box-shadow: 0 22px 36px -16px rgba(0,0,0,0.6); transition: translate 0.6s var(--ease); }
+.pj-phones img:first-child { margin-right: -5%; transform: rotate(-4deg); }
+.pj-phones img:nth-child(2) { position: relative; z-index: 1; width: 41%; }
+.pj-phones img:nth-child(3) { margin-left: -5%; transform: rotate(4deg); }
+.pj-feature:hover .pj-phones img { translate: 0 -8px; }
 
 .pj-list { list-style: none; display: grid; gap: 12px; margin-top: 14px; }
 .pj-list a { display: flex; align-items: center; gap: 16px; height: 100%; padding: 16px; border-radius: 22px; background: var(--bg-2); transition: background 0.2s; }
@@ -6562,8 +6564,9 @@ select:disabled { cursor: not-allowed; opacity: 0.6; }
   .pj-feature .ap-icon { margin: 0 0 26px; }
   .pj-feature-copy > p:not(.rx-kicker) { margin-left: 0; }
   .pj-feature .ap-facts { justify-content: flex-start; }
-  .pj-phones { height: 100%; margin: 0; padding: 52px 0 0 24px; justify-content: safe center; overflow: hidden; }
-  .pj-phones img { width: clamp(180px, 18vw, 232px); }
+  .pj-phones { padding: 36px 24px 36px 12px; }
+  .pj-phones img { width: 28%; border-radius: 20px; }
+  .pj-phones img:nth-child(2) { width: 36%; }
   .pj-list { grid-template-columns: 1fr 1fr; }
   .pj-sites { grid-template-columns: repeat(3, 1fr); }
   .pj-hire { grid-template-columns: auto 1fr auto; justify-items: start; align-items: center; gap: 36px; padding: 52px; text-align: left; }
