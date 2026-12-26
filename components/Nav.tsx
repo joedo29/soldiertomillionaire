@@ -1,6 +1,7 @@
 'use client'
 import { useState, useEffect } from 'react'
 import Link from 'next/link'
+import BrandMark from '@/components/BrandMark'
 import { usePathname } from 'next/navigation'
 
 const links = [
@@ -37,7 +38,8 @@ export default function Nav() {
     <>
       <header className="nav">
         <Link href="/" className="nav-logo">
-          Soldier<span>2</span>Millionaire
+          <BrandMark size={30} />
+          <b>Soldier <span>to</span> Millionaire</b>
         </Link>
 
         {/* Desktop */}

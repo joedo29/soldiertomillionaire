@@ -67,8 +67,11 @@ button { cursor: pointer; font-family: inherit; border: none; }
 
 .nav-logo {
   font-family: 'Bebas Neue', sans-serif;
-  font-size: 22px; letter-spacing: 1px; color: #fff;
+  font-size: 23px; letter-spacing: 1px; line-height: 1; color: #fff;
+  display: flex; align-items: center; gap: 10px; white-space: nowrap;
 }
+.nav-logo b, .footer-logo b { font-weight: 400; }
+.nav-logo svg, .footer-logo svg { flex: none; }
 .nav-logo span { color: var(--gold); }
 
 .nav-desktop {
@@ -350,11 +353,6 @@ button { cursor: pointer; font-family: inherit; border: none; }
   font-size: 9px; font-weight: 700; letter-spacing: 1.8px;
   text-transform: uppercase; margin-bottom: 4px;
 }
-.bif-wordmark {
-  position: relative; z-index: 1;
-  font-family: 'Bebas Neue', sans-serif; font-size: 22px;
-  color: rgba(255,255,255,0.55); letter-spacing: 2px; line-height: 1;
-}
 
 .blog-body { padding: 14px; flex: 1; display: flex; flex-direction: column; }
 .blog-cat {
@@ -565,7 +563,8 @@ button { cursor: pointer; font-family: inherit; border: none; }
 }
 .footer-logo {
   font-family: 'Bebas Neue', sans-serif;
-  font-size: 24px; color: #fff; letter-spacing: 1px;
+  font-size: 26px; line-height: 1; color: #fff; letter-spacing: 1px;
+  display: flex; align-items: center; justify-content: center; gap: 10px;
 }
 .footer-logo span { color: var(--gold); }
 .footer-tagline { font-size: 11px; color: rgba(255,255,255,0.3); margin-top: 4px; letter-spacing: 0.5px; }

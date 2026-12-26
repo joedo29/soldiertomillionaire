@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import BrandMark from '@/components/BrandMark'
 import { socials } from '@/lib/socials'
 
 const footerLinks = [
@@ -21,7 +22,7 @@ const footerLinks = [
 export default function Footer() {
   return (
     <footer className="footer">
-      <div className="footer-logo">Soldier<span>2</span>Millionaire</div>
+      <div className="footer-logo"><BrandMark size={34} /><b>Soldier <span>to</span> Millionaire</b></div>
       <div className="footer-tagline">Financial freedom for those who serve.</div>
 
       <nav className="footer-links">
@@ -50,7 +51,7 @@ export default function Footer() {
       </div>
 
       <div className="footer-copy">
-        © {new Date().getFullYear()} Soldier2Millionaire · soldiertomillionaire.com ·{' '}
+        © {new Date().getFullYear()} Soldier to Millionaire · soldiertomillionaire.com ·{' '}
         <Link href="/privacy">Privacy</Link> · <Link href="/terms">Terms</Link>
       </div>
     </footer>

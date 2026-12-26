@@ -1,3 +1,4 @@
+import BrandMark from '@/components/BrandMark'
 import type { Metadata } from 'next'
 import BrandIcon, { type BrandIconName } from '@/components/BrandIcon'
 import Link from 'next/link'
@@ -68,7 +69,7 @@ function BlogImgFallback({ tag, title }: { tag?: string; title: string }) {
       <div className="bif-label" style={{ color: meta.accent }}>
         {tag ?? 'Finance'}
       </div>
-      <div className="bif-wordmark">S2M</div>
+      <BrandMark size={26} color="rgba(255,255,255,0.55)" />
     </div>
   )
 }

@@ -16,8 +16,8 @@ const welcomeHtml = (unsubscribeUrl: string) => `
   <table width="100%" cellpadding="0" cellspacing="0" style="background:#2D4A1E;">
     <tr>
       <td style="padding:20px 32px;">
-        <span style="font-size:18px;font-weight:700;letter-spacing:1px;color:#fff;">
-          SOLDIER<span style="color:#C9A84C;">2</span>MILLIONAIRE
+        <img src="https://www.soldiertomillionaire.com/logo-email.png" width="28" height="28" alt="" style="vertical-align:middle;margin-right:10px;border:0;"/><span style="font-size:18px;font-weight:700;letter-spacing:1px;color:#fff;">
+          SOLDIER <span style="color:#C9A84C;">TO</span> MILLIONAIRE
         </span>
       </td>
     </tr>

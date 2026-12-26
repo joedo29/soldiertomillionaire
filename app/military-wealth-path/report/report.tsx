@@ -35,6 +35,20 @@ function readStoredInputs(): WealthPathInputs | null {
 export async function buildReportPdf(inputs: WealthPathInputs, result: ReturnType<typeof calculateWealthPath>) {
   const { jsPDF } = await import('jspdf')
   const doc = new jsPDF({ unit: 'pt', format: 'letter' })
+  // The brand coin: gold disc, dark ring, dark star.
+  const drawCoin = (cx: number, cy: number, r: number) => {
+    doc.setFillColor(201, 168, 76)
+    doc.circle(cx, cy, r, 'F')
+    doc.setDrawColor(26, 31, 20)
+    doc.setLineWidth(r * 0.076)
+    doc.circle(cx, cy, r * 0.815, 'S')
+    const pts = Array.from({ length: 10 }, (_, i) => {
+      const d = (i % 2 ? 0.42 : 1) * r * 0.61
+      return [cx + d * Math.sin((i * Math.PI) / 5), cy + r * 0.043 - d * Math.cos((i * Math.PI) / 5)]
+    })
+    doc.setFillColor(26, 31, 20)
+    doc.lines(pts.slice(1).map((p, i) => [p[0] - pts[i][0], p[1] - pts[i][1]]), pts[0][0], pts[0][1], [1, 1], 'F', true)
+  }
   const pageWidth = doc.internal.pageSize.getWidth()
   const pageHeight = doc.internal.pageSize.getHeight()
   const margin = 44
@@ -284,7 +298,8 @@ export async function buildReportPdf(inputs: WealthPathInputs, result: ReturnTyp
   doc.setTextColor(201, 168, 76)
   doc.setFont('helvetica', 'bold')
   doc.setFontSize(11)
-  doc.text('SOLDIER TO MILLIONAIRE', margin, 48)
+  drawCoin(margin + 9, 44, 9)
+  doc.text('SOLDIER TO MILLIONAIRE', margin + 26, 48)
   doc.setTextColor(255, 255, 255)
   doc.setFontSize(34)
   doc.text('Your Military Wealth', margin, 96)

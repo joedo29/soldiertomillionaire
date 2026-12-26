@@ -197,7 +197,7 @@ export default function ResourcesPage() {
             <div className="rx-links"><a href="#playbook" className="rx-pill rx-pill-gold">Get the free PDF</a></div>
           </div>
           <div className="rx-doc" aria-hidden="true">
-            <p className="rx-doc-brand">SOLDIER<b>2</b>MILLIONAIRE</p>
+            <p className="rx-doc-brand">SOLDIER <b>TO</b> MILLIONAIRE</p>
             <p className="rx-doc-title">5-Step Financial Freedom Plan</p>
             <ol>
               {['Become debt free', 'Save 50%+', 'Max tax accounts', 'Index funds', 'Pay off a home'].map((t, i) => (

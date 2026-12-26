@@ -39,7 +39,7 @@ export default function EmailCapture() {
           <div className="ec-book">
             <div className="ec-book-spine" />
             <div className="ec-book-cover">
-              <div className="ec-book-logo">SOLDIER<span>2</span>MILLIONAIRE</div>
+              <div className="ec-book-logo">SOLDIER <span>TO</span> MILLIONAIRE</div>
               <div className="ec-book-tag">FREE GUIDE</div>
               <div className="ec-book-title">5-Step<br />Financial<br />Freedom<br />Plan</div>
               <div className="ec-book-sub">For Soldiers</div>
