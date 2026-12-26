@@ -461,35 +461,16 @@ function renderYearStats(year) {
   const totalIncome  = yearTx.filter(t => t.type === 'income').reduce((s,t) => s+t.amount, 0);
   const totalExpense = yearTx.filter(t => t.type === 'expense').reduce((s,t) => s+t.amount, 0);
   const totalAssets  = data.assets.filter(a => a.type !== 'liability').reduce((s,a) => s+a.value, 0);
-  const balance = totalIncome - totalExpense;
+  const invested = sumType(yearTx, 'investment');
 
   setFigure('stat-income', money(totalIncome));
   setFigure('stat-expense', money(totalExpense));
   setFigure('stat-assets', money(totalAssets));
-  setFigure('stat-balance', money(balance));
+  renderYear('dash', year, totalIncome, totalExpense, invested);
   document.getElementById('stat-income-label').textContent = `${year} income`;
   document.getElementById('stat-expense-label').textContent = `${year} expenses`;
-  document.getElementById('stat-balance-label').textContent = `${year} net balance`;
-
-  // The bar is income split into kept and spent, or, when spending is higher,
-  // spending split into the part income covered and the part it didn't.
-  const over = balance < 0;
-  const whole = over ? totalExpense : totalIncome;
-  const first = over ? totalIncome : balance;
-  const tile = document.getElementById('dash-balance');
-  const invested = sumType(yearTx, 'investment');
-  tile.classList.toggle('is-negative', over);
-  setSplit(tile, first, whole);
-  const note = whole > 0 ? investedNote(totalIncome, totalExpense, invested) : 'Add income and expenses to see your balance.';
-  document.getElementById('dash-line').hidden = !note;
-  document.getElementById('dash-line').textContent = note;
   setFigure('stat-invested', money(invested));
   document.getElementById('stat-invested-label').textContent = `${year} invested`;
-  if (invested && !over && whole > 0) setIncomeSplit(tile, document.getElementById('dash-key'), totalIncome, totalExpense, invested, v => percent(v, totalIncome));
-  else document.getElementById('dash-key').innerHTML = over
-    ? `<span class="yours">${percent(first, whole)} covered</span><span class="owed">${percent(whole - first, whole)} overspent</span>`
-    : `<span class="yours">${percent(first, whole)} kept</span><span class="owed">${percent(whole - first, whole)} spent</span>`;
-
   updateSidebarNetWorth();
 }
 
@@ -842,34 +823,37 @@ function setFigure(id, text) {
 }
 
 // Fills a dark tile's two-part bar: `first` out of `whole`. Hidden when there is nothing to show.
-function setSplit(tile, first, whole, invested = 0) {
+function setSplit(tile, first, whole) {
   const part = Math.max(0, first);
-  const bar = tile.querySelector('.nw-hero-bar');
   tile.querySelector('.nw-hero-split').hidden = !(whole > 0);
-  if (invested > 0 && !bar.querySelector('.is-invested')) bar.querySelector('.is-yours').insertAdjacentHTML('afterend', '<span class="is-invested"></span>');
-  [['.is-yours', part], ['.is-invested', invested], ['.is-owed', Math.max(0, whole - part - invested)]].forEach(([cls, size]) => {
-    const el = bar.querySelector(cls);
-    if (!el) return;
+  [['.is-yours', part], ['.is-owed', Math.max(0, whole - part)]].forEach(([cls, size]) => {
+    const el = tile.querySelector(`.nw-hero-bar ${cls}`);
     el.style.flexGrow = size;
     el.hidden = size <= 0;
   });
 }
 
-// Money in, split into left over, invested and spent. `show` writes each part.
-function setIncomeSplit(tile, key, income, expense, invested, show) {
-  const kept = income - expense;
-  const fits = Math.min(invested, kept);
-  setSplit(tile, kept - fits, income, fits);
-  key.innerHTML = invested > kept
-    ? `<span class="invested">${money(invested)} invested</span><span class="owed">${money(expense)} spent</span>`
-    : `<span class="yours">${show(kept - fits)} left over</span><span class="invested">${show(invested)} invested</span><span class="owed">${show(expense)} spent</span>`;
-}
+// The year's tile on the Dashboard and Monthly Summary: the same lines every year, which add up from
+// top to bottom. The bar is always that year's income: spent, then invested, then what stayed uninvested.
+function renderYear(id, year, income, expense, invested) {
+  const el = part => document.getElementById(`${id}-${part}`);
+  const left = income - expense, rest = left - invested;
+  el('hero').classList.toggle('is-negative', left < 0);
+  el('label').textContent = left < 0 ? `Overspent in ${year}` : `Left after spending in ${year}`;
+  setFigure(`${id}-left`, money(Math.abs(left)));
 
-// Said only when the bar can't show it.
-function investedNote(income, expense, invested) {
-  const kept = income - expense;
-  if (!invested || invested <= kept) return '';
-  return kept < 0 ? `You also invested ${money(invested)}.` : `You invested ${money(invested - kept)} more than was left after spending.`;
+  const spent = Math.min(expense, income), put = Math.min(invested, Math.max(0, left));
+  el('split').hidden = !(income > 0);
+  el('split-label').textContent = `Where your ${year} income went`;
+  el('bar').innerHTML = [['is-owed', spent], ['is-invested', put], ['is-yours', income - spent - put]]
+    .filter(([, size]) => size > 0.004).map(([cls, size]) => `<span class="${cls}" style="flex-grow:${size / income}"></span>`).join('');
+
+  const line = (cls, name, amount) => `<div class="${cls}"><dt>${name}</dt><dd>${amount}</dd></div>`;
+  const minus = v => (v ? '−' : '') + money(v);
+  el('lines').innerHTML = !income && !expense && !invested
+    ? line('is-note', 'Add income and expenses to see how your year adds up.', '')
+    : line('', 'Income', money(income)) + line('is-out', 'Spent', minus(expense)) + (invested ? line('is-invest', 'Invested', minus(invested))
+      + (rest < -0.004 ? line('is-end', 'Came from other money', money(-rest)) : line('is-end is-left', 'Not invested', money(Math.max(0, rest)))) : '');
 }
 
 function renderLedger(prefix, items, total, describe, emptyMsg) {
@@ -1161,20 +1145,10 @@ function buildSummary() {
 
   const income = sumType(yearTx, 'income');
   const expense = sumType(yearTx, 'expense');
-  const hero = document.getElementById('sum-hero');
-  document.getElementById('sum-hero-label').textContent = `${year} net balance`;
-  document.getElementById('sum-count').textContent = `${yearTx.length} ${yearTx.length === 1 ? 'transaction' : 'transactions'}`;
-  setFigure('sum-net', money(income - expense));
-  hero.classList.toggle('is-negative', income < expense);
   const invested = sumType(yearTx, 'investment');
-  const note = investedNote(income, expense, invested);
-  document.getElementById('sum-line').hidden = !note;
-  document.getElementById('sum-line').textContent = note;
+  renderYear('sum', year, income, expense, invested);
+  document.getElementById('sum-count').textContent = `${yearTx.length} ${yearTx.length === 1 ? 'transaction' : 'transactions'}`;
   document.getElementById('sum-legend-invested').hidden = !invested;
-  setSplit(hero, income, income + expense);
-  if (invested && income > 0 && income >= expense) setIncomeSplit(hero, document.getElementById('sum-key'), income, expense, invested, money);
-  else document.getElementById('sum-key').innerHTML =
-    `<span class="yours">${money(income)} in</span><span class="owed">${money(expense)} out</span>`;
 
   document.getElementById('sum-body').hidden = !active.length;
   document.getElementById('sum-none').hidden = !!active.length;

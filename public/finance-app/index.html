@@ -7,7 +7,7 @@
   <link rel="canonical" href="https://www.soldiertomillionaire.com/tracker" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/finance-app/styles.css?v=2026-12-25c" />
+  <link rel="stylesheet" href="/finance-app/styles.css?v=2026-12-25d" />
   <script>if (/^\/family\/?$/.test(location.pathname)) document.documentElement.classList.add('is-shared')</script>
 </head>
 <body>
@@ -165,14 +165,14 @@
         </section>
 
         <div class="dash-grid">
-          <section class="nw-hero dash-balance" id="dash-balance" aria-labelledby="stat-balance-label">
-            <div class="nw-hero-label" id="stat-balance-label">Net balance</div>
-            <div class="nw-hero-value" id="stat-balance">$0</div>
-            <div class="nw-hero-split" id="dash-split">
-              <div class="nw-hero-bar" aria-hidden="true"><span class="is-yours"></span><span class="is-owed"></span></div>
-              <div class="nw-hero-key" id="dash-key"></div>
+          <section class="nw-hero dash-balance year-tile" id="dash-hero" aria-labelledby="dash-label">
+            <div class="nw-hero-label" id="dash-label">Left after spending</div>
+            <div class="nw-hero-value" id="dash-left">$0</div>
+            <div class="nw-hero-split" id="dash-split" aria-hidden="true">
+              <div class="year-split-label" id="dash-split-label"></div>
+              <div class="nw-hero-bar" id="dash-bar"></div>
             </div>
-            <p class="nw-hero-line" id="dash-line">Add income and expenses to see your balance.</p>
+            <dl class="year-lines" id="dash-lines"></dl>
           </section>
           <div class="dash-tile is-income">
             <span class="dash-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 17l5.5-5.5 4 4L20 9"/><path d="M15 9h5v5"/></svg></span>
@@ -397,18 +397,18 @@
           </button>
         </div>
 
-        <section class="nw-hero dash-balance tx-hero" id="sum-hero" aria-labelledby="sum-hero-label">
-          <div class="tx-hero-top">
-            <div class="nw-hero-label" id="sum-hero-label">Net balance</div>
-            <div class="tx-count" id="sum-count"></div>
-          </div>
-          <div class="nw-hero-value" id="sum-net">$0</div>
-          <div class="nw-hero-split">
-            <div class="nw-hero-bar" aria-hidden="true"><span class="is-yours"></span><span class="is-owed"></span></div>
-            <div class="nw-hero-key" id="sum-key"></div>
-          </div>
-          <p class="nw-hero-line" id="sum-line" hidden></p>
-        </section>
+        <section class="nw-hero dash-balance year-tile tx-hero" id="sum-hero" aria-labelledby="sum-label">
+            <div class="tx-hero-top">
+              <div class="nw-hero-label" id="sum-label">Left after spending</div>
+              <div class="tx-count" id="sum-count"></div>
+            </div>
+            <div class="nw-hero-value" id="sum-left">$0</div>
+            <div class="nw-hero-split" id="sum-split" aria-hidden="true">
+              <div class="year-split-label" id="sum-split-label"></div>
+              <div class="nw-hero-bar" id="sum-bar"></div>
+            </div>
+            <dl class="year-lines" id="sum-lines"></dl>
+          </section>
 
         <div id="sum-body">
           <div class="dash-grid sum-grid">
@@ -615,6 +615,6 @@
     </button>
   </nav>
 
-  <script src="/finance-app/app.js?v=2026-12-25c"></script>
+  <script src="/finance-app/app.js?v=2026-12-25d"></script>
 </body>
 </html>

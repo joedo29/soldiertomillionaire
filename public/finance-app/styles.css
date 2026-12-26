@@ -942,7 +942,6 @@ select option { background: #fff; color: var(--text); }
 .entry-row:first-child[hidden] + .entry-row::before { display: none; }
 .nw-hero-bar .is-invested { background: #6FB8AD; }
 .nw-hero-bar [hidden], .nw-hero-line[hidden], .sum-legend [hidden], .mc-bars [hidden], .ledger.is-invest [hidden] { display: none; }
-.nw-hero-key .invested { color: #9ED6CC; }
 .ledger-amount.is-invest, .tx-month-net.is-invest { color: #1F5C57; }
 .mc-bars i.is-invest, .mc-split .is-invest::before, .sum-legend .is-invest::before, .sum-bar.is-invest i { background: #3E8E86; }
 .dash-tile.is-invest { --tone: #1F5C57; background: #DFEDEA; }
@@ -969,3 +968,16 @@ select option { background: #fff; color: var(--text); }
 @media (max-width: 640px) { .ledger.is-invest { margin-bottom: 12px; } #filter-type button, #add-modal .kind-switch button { padding: 0 4px; font-size: 14px; } .is-invest .mc-plot { min-height: 200px; } }
 @media (max-width: 1100px) { #filter-type { grid-template-columns: repeat(4, 1fr); } }
 @media (max-width: 374px) { .ledger.is-invest .ledger-head { flex-wrap: wrap; } }
+
+/* The year's tile: income, minus spending and investing, line by line */
+.year-split-label { margin-bottom: 9px; color: rgba(255,255,255,0.72); font-size: 13px; font-weight: 600; }
+.year-lines { margin-top: 18px; font-size: 15px; }
+.year-lines div { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 0 14px; padding: 5px 0; color: rgba(255,255,255,0.86); }
+.year-lines dt::before { content: ''; display: inline-block; width: 10px; height: 10px; margin-right: 10px; border-radius: 50%; }
+.year-lines dd { margin-left: auto; font-weight: 600; font-variant-numeric: tabular-nums; }
+.year-lines .is-out dt::before { background: #D9704F; }
+.year-lines .is-invest dt::before { background: #6FB8AD; }
+.year-lines .is-left dt::before { background: #E8C86A; }
+.year-lines .is-end { margin-top: 7px; padding-top: 12px; border-top: 1px solid rgba(255,255,255,0.2); color: #fff; font-weight: 700; }
+.year-lines .is-end dd { font-weight: 700; }
+.year-lines .is-note dt::before { display: none; }
