@@ -20,6 +20,8 @@ const nextConfig: NextConfig = {
       // static file path both served the same page, which Google flagged as duplicates.
       // Apps and websites share one page. Each app keeps its own address, /apps/<slug>.
       { source: '/apps', destination: '/projects', permanent: true },
+      // Short #13 says this address out loud.
+      { source: '/terminal-leave', destination: '/tools/terminal-leave', permanent: true },
       { source: '/finance', destination: '/tracker', permanent: true },
       { source: '/finance-app', destination: '/tracker', permanent: true },
       { source: '/finance-app/index.html', destination: '/tracker', permanent: true },
