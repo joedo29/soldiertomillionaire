@@ -1,8 +1,11 @@
 import type { NextConfig } from 'next'
 
 const nextConfig: NextConfig = {
-  // The app link previews are drawn on the server from these pictures.
-  outputFileTracingIncludes: { '/apps/*/opengraph-image': ['./public/apps/**/*'] },
+  // Blog and app link previews are drawn on the server, so their fonts and pictures must ship with them.
+  outputFileTracingIncludes: {
+    '/apps/*/opengraph-image': ['./public/apps/**/*', './assets/fonts/*'],
+    '/blog/*/opengraph-image': ['./assets/fonts/*'],
+  },
   images: {
     remotePatterns: [{ protocol: 'https', hostname: 'cdn.sanity.io' }],
   },
