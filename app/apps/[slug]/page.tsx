@@ -55,6 +55,7 @@ export default async function AppPage({ params }: Props) {
         {app.appStoreUrl
           ? <a className="rx-pill rx-pill-gold" href={app.appStoreUrl}>Get it on the App Store</a>
           : <p className="ap-soon">{appStatus(app)}</p>}
+        {app.comingNext && <p className="ap-soon ap-next">{app.comingNext}</p>}
         <nav className="ap-jump" aria-label="On this page">
           <a href="#support">Support</a>
           <a href="#privacy">Privacy policy</a>

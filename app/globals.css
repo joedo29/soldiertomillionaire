@@ -6486,6 +6486,7 @@ select:disabled { cursor: not-allowed; opacity: 0.6; }
 .ap-facts { list-style: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 22px 0 24px; }
 .ap-facts li { padding: 6px 14px; border-radius: 999px; background: rgba(26,31,20,0.35); font-size: 14px; font-weight: 500; }
 .ap-soon { font-size: 16px; font-weight: 600; color: var(--gold-light); }
+.ap-next { max-width: 460px; margin-top: 16px; text-wrap: balance; }
 .ap-jump { display: flex; gap: 12px; margin-top: 14px; }
 .ap-jump a { padding: 10px 8px; font-size: 15px; font-weight: 500; text-decoration: underline; text-underline-offset: 4px; }
 

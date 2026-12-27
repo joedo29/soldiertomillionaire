@@ -13,6 +13,8 @@ export interface AppInfo {
   screenshots: { file: string; alt: string }[]
   /** Add this when the app is live. Until then the page says "Coming to the App Store". */
   appStoreUrl?: string
+  /** A short line under the App Store button, such as what the next version adds. Remove it once it's out. */
+  comingNext?: string
   /** When this app's privacy policy last changed. */
   policyDate: string
   /** What the app keeps on the device, to finish the sentence "The app saves ...". */
@@ -104,6 +106,7 @@ export const apps: AppInfo[] = [
       { file: 'v11-7.jpg', alt: 'The scan history, with favorites at the top' },
     ],
     appStoreUrl: 'https://apps.apple.com/app/id6851747167',
+    comingNext: 'Signs, logos, colors and saved codes are coming in version 1.1.',
     policyDate: 'December 27, 2026',
     saves: 'your scan history, which scans are favorites, and the codes and signs you make, with their logos and colors. That includes any Wi-Fi passwords in them',
     extraPrivacy: [
