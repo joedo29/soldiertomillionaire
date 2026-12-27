@@ -982,3 +982,32 @@ select option { background: #fff; color: var(--text); }
 .year-lines .is-end { margin-top: 7px; padding-top: 12px; border-top: 1px solid rgba(255,255,255,0.2); color: #fff; font-weight: 700; }
 .year-lines .is-end dd { font-weight: 700; }
 .year-lines .is-note dt::before { display: none; }
+
+/* ── "Added" pop-up: never blocks the page; tap it to close it early ── */
+.added { position: fixed; z-index: 1090; inset: 0; display: grid; place-items: center; padding: 20px; pointer-events: none; opacity: 0; visibility: hidden; transition: opacity 0.22s, visibility 0.22s; --tone: #9C3A25; }
+.added.is-in { --tone: #2D4A1E; }
+.added.is-invest { --tone: #2F746C; }
+.added.open { opacity: 1; visibility: visible; }
+.added-card { width: min(360px, 100%); padding: 30px 20px 22px; border-radius: 32px; background: #fff; text-align: center; box-shadow: 0 0 0 1px rgba(26,31,20,0.06), 0 40px 90px -24px rgba(26,31,20,0.55); cursor: pointer; transform: scale(0.94); transition: transform 0.22s; }
+.added.open .added-card { pointer-events: auto; transform: none; animation: added-pop 0.5s cubic-bezier(0.2, 1.5, 0.4, 1); }
+.added-burst { position: relative; display: grid; place-items: center; width: 84px; height: 84px; margin: 0 auto 16px; border-radius: 50%; background: var(--tone); color: #fff; }
+.added.open .added-burst { animation: added-coin 0.6s 0.08s cubic-bezier(0.2, 1.7, 0.4, 1) backwards; }
+.added-check { width: 52px; height: 52px; }
+.added-check path { stroke-dasharray: 1; }
+.added.open .added-check path { animation: added-draw 0.32s 0.36s ease-out backwards; }
+.added-burst i { position: absolute; top: 50%; left: 50%; width: 12px; height: 12px; margin: -6px; border-radius: 3px; background: var(--c); opacity: 0; }
+.added-burst i:nth-of-type(odd) { border-radius: 50%; }
+.added.open .added-burst i { animation: added-fly 0.95s calc(0.3s + var(--w)) cubic-bezier(0.15, 0.8, 0.4, 1) backwards; }
+.added h2 { margin-bottom: 16px; font-size: 26px; font-weight: 700; line-height: 1.15; letter-spacing: -0.03em; color: #1A1F14; }
+.added .confirm-item { text-align: left; }
+.added .ledger-name { color: #1A1F14; }
+.added .ledger-amount.is-invest { color: #2F746C; }
+.added p { margin-top: 14px; font-size: 15px; color: #566050; }
+.added p strong { color: #1A1F14; }
+@keyframes added-pop { from { transform: scale(0.7) translateY(30px); } }
+@keyframes added-coin { from { transform: scale(0) rotate(-50deg); } }
+@keyframes added-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes added-fly { from { opacity: 1; transform: rotate(var(--a)) translateX(30px) scale(1); } 60% { opacity: 1; } to { opacity: 0; transform: rotate(var(--a)) translateX(var(--d)) scale(0.6); } }
+@media (prefers-reduced-motion: reduce) {
+  .added.open .added-card, .added.open .added-burst, .added.open .added-check path, .added.open .added-burst i { animation: none; }
+}

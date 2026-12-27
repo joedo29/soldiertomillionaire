@@ -26,7 +26,7 @@ function loadData() {
 }
 
 function saveData(data) {
-  if (SHARED) { Shared.save(); return; }
+  if (SHARED) return Shared.save(); // resolves to whether the database has it
   localStorage.setItem('ft_transactions', JSON.stringify(data.transactions));
   localStorage.setItem('ft_assets', JSON.stringify(data.assets));
   recordMonth(data);
@@ -200,6 +200,7 @@ function fillIcon(id, icon, color = '') {
 }
 
 function openModal(tx = null, type = 'expense') {
+  closeAdded();
   txModalOpener = document.activeElement;
   document.getElementById('transaction-form').reset();
   document.getElementById('edit-id').value = tx ? tx.id : '';
@@ -262,9 +263,10 @@ document.getElementById('transaction-form').addEventListener('submit', e => {
   } else {
     data.transactions.push(tx);
   }
-  saveData(data);
+  const saving = saveData(data);
   closeModal();
   refreshAll();
+  if (!id) celebrate(tx, saving);
 });
 
 document.getElementById('delete-tx-btn').addEventListener('click', () => {
@@ -280,6 +282,61 @@ document.getElementById('delete-tx-btn').addEventListener('click', () => {
     refreshAll();
   });
 });
+
+// ── "Added" pop-up ────────────────────────────────────────────────────────────
+
+const added = document.getElementById('added');
+let addedTimer;
+let addedTurn = 0;
+
+// Says so only once the entry is really saved. If the shared tracker can't save it,
+// that page's own red message explains, and nothing here claims otherwise.
+async function celebrate(tx, saving) {
+  const turn = ++addedTurn;
+  if (saving) {
+    const slow = setTimeout(() => toast('Saving…'), 500);
+    const saved = await saving;
+    clearTimeout(slow);
+    document.getElementById('toast').classList.remove('open');
+    // Another entry was started meanwhile, so don't pop up over it.
+    if (!saved || turn !== addedTurn || txModal.classList.contains('open')) return;
+  }
+  const [icon, color] = txLook(tx);
+  const day = new Date(tx.date + 'T00:00:00');
+  const thisYear = day.getFullYear() === new Date().getFullYear();
+  const total = data.transactions.filter(t => t.type === tx.type && t.date.slice(0, 7) === tx.date.slice(0, 7)).reduce((sum, t) => sum + (Number(t.amount) || 0), 0);
+  const verb = { income: 'earned', expense: 'spent', investment: 'invested' }[tx.type];
+  const month = day.toLocaleDateString('en-US', { month: 'long', ...(thisYear ? {} : { year: 'numeric' }) });
+  const bits = Array.from({ length: 18 }, (_, i) => `<i style="--a:${i * 20 + (i % 3) * 6}deg;--d:${100 + (i * 37) % 70}px;--c:${['#C9A84C', color, '#E8C86A', '#5E8A45'][i % 4]};--w:${(i % 3) * 30}ms"></i>`).join('');
+  added.className = `added ${txTone(tx)}`;
+  added.innerHTML = `
+    <div class="added-card">
+      <div class="added-burst" aria-hidden="true">${bits}
+        <svg class="added-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"><path pathLength="1" d="M6.500 12.500l3.700 3.700 7.300-8"/></svg>
+      </div>
+      <h2>${tx.type[0].toUpperCase() + tx.type.slice(1)} added!</h2>
+      <div class="confirm-item">
+        <span class="ledger-icon" style="background:${color}">${lineIcon(icon)}</span>
+        <span class="ledger-main">
+          <span class="ledger-text"><span class="ledger-name">${escHtml(tx.description)}</span><span class="ledger-meta">${day.toLocaleDateString('en-US', { month: 'short', day: 'numeric', ...(thisYear ? {} : { year: 'numeric' }) })} · ${escHtml(txKind(tx))}</span></span>
+          <span class="ledger-amount ${txTone(tx)}">${txAmount(tx)}</span>
+        </span>
+      </div>
+      <p><strong>${money(total)}</strong> ${verb} in ${month}</p>
+    </div>`;
+  void added.offsetWidth; // restart the animation when entries follow each other quickly
+  added.classList.add('open');
+  clearTimeout(addedTimer);
+  addedTimer = setTimeout(closeAdded, 3500);
+}
+
+function closeAdded() {
+  clearTimeout(addedTimer);
+  added.classList.remove('open');
+}
+
+added.addEventListener('click', closeAdded);
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeAdded(); });
 
 // iPhone Safari scrolls the whole page to clear the keyboard and can leave it there.
 // Only the main panel is meant to scroll, so put the page back once typing ends.
@@ -1506,7 +1563,7 @@ if (SHARED) {
   (async () => {
     await load('/finance-app/shared-config.js?v=2');
     await load('/finance-app/supabase-2.118.0.js');
-    await load('/finance-app/shared.js?v=5');
+    await load('/finance-app/shared.js?v=6');
   })().catch(() => { document.getElementById('signin-error').textContent = 'This page didn’t load fully. Refresh to try again.'; });
 } else {
   seedDemoData();
