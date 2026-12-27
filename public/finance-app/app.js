@@ -266,7 +266,7 @@ document.getElementById('transaction-form').addEventListener('submit', e => {
   const saving = saveData(data);
   closeModal();
   refreshAll();
-  if (!id) celebrate(tx, saving);
+  celebrate(() => addedTx(tx), !id, saving);
 });
 
 document.getElementById('delete-tx-btn').addEventListener('click', () => {
@@ -283,7 +283,7 @@ document.getElementById('delete-tx-btn').addEventListener('click', () => {
   });
 });
 
-// ── "Added" pop-up ────────────────────────────────────────────────────────────
+// ── "Added" and "Changes saved" pop-up ────────────────────────────────────────────────────────────
 
 const added = document.getElementById('added');
 let addedTimer;
@@ -291,7 +291,7 @@ let addedTurn = 0;
 
 // Says so only once the entry is really saved. If the shared tracker can't save it,
 // that page's own red message explains, and nothing here claims otherwise.
-async function celebrate(tx, saving) {
+async function celebrate(describe, isNew, saving) {
   const turn = ++addedTurn;
   if (saving) {
     const slow = setTimeout(() => toast('Saving…'), 500);
@@ -299,35 +299,53 @@ async function celebrate(tx, saving) {
     clearTimeout(slow);
     document.getElementById('toast').classList.remove('open');
     // Another entry was started meanwhile, so don't pop up over it.
-    if (!saved || turn !== addedTurn || txModal.classList.contains('open')) return;
+    if (!saved || turn !== addedTurn || document.querySelector('.modal-overlay.open')) return;
   }
-  const [icon, color] = txLook(tx);
-  const day = new Date(tx.date + 'T00:00:00');
-  const thisYear = day.getFullYear() === new Date().getFullYear();
-  const total = data.transactions.filter(t => t.type === tx.type && t.date.slice(0, 7) === tx.date.slice(0, 7)).reduce((sum, t) => sum + (Number(t.amount) || 0), 0);
-  const verb = { income: 'earned', expense: 'spent', investment: 'invested' }[tx.type];
-  const month = day.toLocaleDateString('en-US', { month: 'long', ...(thisYear ? {} : { year: 'numeric' }) });
-  const bits = Array.from({ length: 18 }, (_, i) => `<i style="--a:${i * 20 + (i % 3) * 6}deg;--d:${100 + (i * 37) % 70}px;--c:${['#C9A84C', color, '#E8C86A', '#5E8A45'][i % 4]};--w:${(i % 3) * 30}ms"></i>`).join('');
-  added.className = `added ${txTone(tx)}`;
+  const { kind, icon, color, name, meta, amount, tone, total, note } = describe();
+  // Confetti is for something new; a corrected entry just gets the check.
+  const bits = !isNew ? '' : Array.from({ length: 18 }, (_, i) => `<i style="--a:${i * 20 + (i % 3) * 6}deg;--d:${100 + (i * 37) % 70}px;--c:${['#C9A84C', color, '#E8C86A', '#5E8A45'][i % 4]};--w:${(i % 3) * 30}ms"></i>`).join('');
+  added.className = `added ${tone}`;
   added.innerHTML = `
     <div class="added-card">
       <div class="added-burst" aria-hidden="true">${bits}
-        <svg class="added-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"><path pathLength="1" d="M6.500 12.500l3.700 3.700 7.300-8"/></svg>
+        <svg class="added-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path pathLength="1" d="M6.5 12.5l3.7 3.7 7.3-8"/></svg>
       </div>
-      <h2>${tx.type[0].toUpperCase() + tx.type.slice(1)} added!</h2>
+      <h2>${isNew ? `${kind[0].toUpperCase() + kind.slice(1)} added!` : 'Changes saved!'}</h2>
       <div class="confirm-item">
         <span class="ledger-icon" style="background:${color}">${lineIcon(icon)}</span>
         <span class="ledger-main">
-          <span class="ledger-text"><span class="ledger-name">${escHtml(tx.description)}</span><span class="ledger-meta">${day.toLocaleDateString('en-US', { month: 'short', day: 'numeric', ...(thisYear ? {} : { year: 'numeric' }) })} · ${escHtml(txKind(tx))}</span></span>
-          <span class="ledger-amount ${txTone(tx)}">${txAmount(tx)}</span>
+          <span class="ledger-text"><span class="ledger-name">${escHtml(name)}</span><span class="ledger-meta">${escHtml(meta)}</span></span>
+          <span class="ledger-amount ${tone}">${amount}</span>
         </span>
       </div>
-      <p><strong>${money(total)}</strong> ${verb} in ${month}</p>
+      <p><strong>${money(total)}</strong> ${note}</p>
     </div>`;
   void added.offsetWidth; // restart the animation when entries follow each other quickly
   added.classList.add('open');
   clearTimeout(addedTimer);
   addedTimer = setTimeout(closeAdded, 3500);
+}
+
+function addedTx(tx) {
+  const [icon, color] = txLook(tx);
+  const day = new Date(tx.date + 'T00:00:00');
+  const year = day.getFullYear() === new Date().getFullYear() ? {} : { year: 'numeric' };
+  const verb = { income: 'earned', expense: 'spent', investment: 'invested' }[tx.type];
+  return {
+    kind: tx.type, icon, color, name: tx.description, amount: txAmount(tx), tone: txTone(tx),
+    meta: `${day.toLocaleDateString('en-US', { month: 'short', day: 'numeric', ...year })} · ${txKind(tx)}`,
+    total: data.transactions.filter(t => t.type === tx.type && t.date.slice(0, 7) === tx.date.slice(0, 7)).reduce((sum, t) => sum + (Number(t.amount) || 0), 0),
+    note: `${verb} in ${day.toLocaleDateString('en-US', { month: 'long', ...year })}`,
+  };
+}
+
+function addedAsset(asset) {
+  const owed = isLiability(asset);
+  return {
+    kind: owed ? 'liability' : 'asset', icon: owed ? debtIcon(asset.name) : assetType(asset), color: owed ? DEBT_COLORS[0] : ASSET_COLORS[assetType(asset)],
+    name: asset.name, meta: owed ? 'Something you owe' : ASSET_TYPE_LABELS[assetType(asset)], amount: money(amountOf(asset)), tone: owed ? 'is-out' : 'is-in',
+    total: data.assets.reduce((sum, a) => sum + (isLiability(a) ? -amountOf(a) : amountOf(a)), 0), note: 'net worth now',
+  };
 }
 
 function closeAdded() {
@@ -420,6 +438,7 @@ function showAssetIcons() {
 }
 
 function openAssetModal(asset = null, kind = 'asset') {
+  closeAdded();
   assetModalOpener = document.activeElement;
   document.getElementById('asset-form').reset();
   document.getElementById('asset-edit-id').value = asset ? asset.id : '';
@@ -474,10 +493,11 @@ document.getElementById('asset-form').addEventListener('submit', e => {
   } else {
     data.assets.push(asset);
   }
-  saveData(data);
+  const saving = saveData(data);
   closeAssetModal();
   renderAssets();
   updateSidebarNetWorth();
+  celebrate(() => addedAsset(asset), !id, saving);
 });
 
 document.getElementById('delete-asset-btn').addEventListener('click', () => {
