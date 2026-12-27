@@ -98,16 +98,17 @@ export const apps: AppInfo[] = [
       { file: '4.jpg', alt: 'The history, with favorites at the top' },
       { file: '5.jpg', alt: 'A finished QR code titled Guest Wi-Fi, with buttons to save or share it' },
     ],
-    policyDate: 'December 24, 2026',
-    saves: 'your scan history, including any Wi-Fi passwords in codes you scan, and which scans are favorites',
+    appStoreUrl: 'https://apps.apple.com/app/id6851747167',
+    policyDate: 'December 27, 2026',
+    saves: 'your scan history, which scans are favorites, and the codes and signs you make, with their logos and colors. That includes any Wi-Fi passwords in them',
     extraPrivacy: [
       {
         heading: 'Camera and photos',
-        text: 'The app uses the camera only to read codes. It doesn’t take or keep pictures. When you scan from a photo, the app sees only the photo you pick. It adds a picture to your library only when you tap Save to Photos.',
+        text: 'The app uses the camera only to read codes. It doesn’t take or keep pictures. When you scan from a photo or add a logo, the app sees only the picture you pick. It adds a picture to your library only when you tap Save to Photos.',
       },
       {
         heading: 'Links and sharing',
-        text: 'Links are checked on your phone, and nothing is looked up online. The check can’t catch every bad link. If you open a link, that website has its own privacy policy. If you share a code, it goes only where you send it.',
+        text: 'Links are checked on your phone, and nothing is looked up online. The check can’t catch every bad link. If you open a link, that website has its own privacy policy. If you share or print a code or sign, it goes only where you send it.',
       },
     ],
   },
