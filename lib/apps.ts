@@ -121,4 +121,43 @@ export const apps: AppInfo[] = [
       },
     ],
   },
+  {
+    slug: 'lights-out',
+    name: 'Lights Out',
+    tagline: 'Rain, wind, fans and other steady sounds to fall asleep to, and a focus timer for the daytime.',
+    audience: 'For everyone',
+    devices: 'iPhone',
+    price: 'Free',
+    features: [
+      'Has 12 sounds: white, pink and brown noise, a fan, rain, ocean, stream, thunder, forest, wind, fire and a cafe',
+      'Plays up to three sounds together, each with its own volume',
+      'Comes with six mixes to start with, and saves as many of your own as you like',
+      'Fades the sound out after 15 to 90 minutes, or any time you pick',
+      'Has 20, 45 and 90 minute naps that end with a soft chime',
+      'Shows a dim clock on a nearly black screen for your nightstand',
+      'Times 25 minutes of focus and 5 minutes of break, with a mix playing if you want one. You can change the times',
+      'Keeps playing with the screen off, with play and pause on the Lock Screen',
+      'Works without the internet',
+    ],
+    screenshots: [
+      { file: '1.jpg', alt: 'The player, with a volume slider for rain, thunder and brown noise and a sleep timer running' },
+      { file: '2.jpg', alt: 'The grid of sounds, with brown noise, rain and thunder turned on' },
+      { file: '3.jpg', alt: 'The list of mixes, with a saved mix at the top and the starter mixes below' },
+      { file: '4.jpg', alt: 'The sleep timer, with times from 15 to 90 minutes and one-tap naps' },
+      { file: '5.jpg', alt: 'The Night Screen, a dim clock on a nearly black background' },
+      { file: '6.jpg', alt: 'The focus timer counting down in a ring' },
+    ],
+    policyDate: 'December 28, 2026',
+    saves: 'the mixes you make, the last mix you played, your timers and settings, and how many focus rounds you finished today',
+    extraPrivacy: [
+      {
+        heading: 'Notifications',
+        text: 'The app asks to send notifications the first time you start a focus timer, so it can tell you when a round ends. Your iPhone sets these up itself, and nothing goes through a server. You can say no, or turn them off later in Settings.',
+      },
+      {
+        heading: 'Sound and links',
+        text: 'Every sound is already in the app, so nothing is streamed or downloaded. The app never uses the microphone. Sound Credits links to the pages where the recordings came from, and those websites have their own privacy policies.',
+      },
+    ],
+  },
 ]
