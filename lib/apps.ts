@@ -106,7 +106,6 @@ export const apps: AppInfo[] = [
       { file: 'v11-7.jpg', alt: 'The scan history, with favorites at the top' },
     ],
     appStoreUrl: 'https://apps.apple.com/app/id6851747167',
-    comingNext: 'Signs, logos, colors and saved codes are coming in version 1.1.',
     policyDate: 'December 27, 2026',
     saves: 'your scan history, which scans are favorites, and the codes and signs you make, with their logos and colors. That includes any Wi-Fi passwords in them',
     extraPrivacy: [
