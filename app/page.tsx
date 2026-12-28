@@ -20,6 +20,15 @@ export const metadata: Metadata = {
     'A Vietnamese immigrant and US Army soldier who went from 3 jobs & zero savings to $750K net worth. Free military finance tracker, benefits guide, and 1-on-1 coaching.',
 }
 
+// Tells Google which name to show above our links; it only reads this on the homepage.
+const siteName = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: 'Soldier to Millionaire',
+  alternateName: 'soldiertomillionaire.com',
+  url: 'https://www.soldiertomillionaire.com/',
+}
+
 // ── Extract action chips from breakthrough text ───────────────────────────
 const ACTION_PATTERNS = [
   { pattern: /buying a home|bought a home|buy a home|homeownership|my home/i, label: 'Bought a Home' },
@@ -131,6 +140,7 @@ export default async function HomePage() {
 
   return (
     <main className="rx hx">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(siteName) }} />
       {/* ── Hero ── */}
       <section className="hero" aria-label="Hero">
         <div className="hero-grid">
