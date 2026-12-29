@@ -50,10 +50,10 @@ export const apps: AppInfo[] = [
     devices: 'iPhone, iPad and Mac',
     price: 'Free',
     features: [
-      '44 animals, the letters A to Z, the numbers 1 to 10, 10 colors and 10 shapes, each with its own short lesson',
+      'Short lessons about animals, letters, colors, numbers and shapes, with more added over time',
       'Small games in every lesson: feed the animals, pop bubbles, match, count, paint and trace',
       'A new mix of games each time you open a lesson, and no timers, scores or losing',
-      'Ten picture-book stories, such as The Three Bears. Pip reads them aloud, or you can read them together',
+      'A shelf of picture-book stories, such as The Three Bears. Pip reads them aloud, or you can read them together',
       'Pip says every word out loud, so your child doesn’t need to read',
       'An idea at the end of each lesson for something to do together away from the screen',
       'Works without the internet',
