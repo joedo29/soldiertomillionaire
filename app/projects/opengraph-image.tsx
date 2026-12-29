@@ -9,6 +9,6 @@ export default function Image() {
     kicker: 'Joe Do',
     title: 'Things I build.',
     text: 'Apps and websites from a soldier and software engineer.',
-    shots: ['apps/hello-pip/2.jpg', 'apps/hello-pip/3.jpg'],
+    shots: ['apps/hello-pip/v16-1.jpg', 'apps/hello-pip/v16-2.jpg'],
   })
 }
