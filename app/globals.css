@@ -6542,10 +6542,11 @@ select:disabled { cursor: not-allowed; opacity: 0.6; }
 .pj-view { flex: none; padding: 7px 16px; border-radius: 999px; background: #fff; font-size: 14px; font-weight: 700; color: var(--army); }
 
 .pj-sites { display: grid; gap: 16px; }
-.pj-site { display: flex; flex-direction: column; overflow: hidden; border-radius: var(--rx-r); background: var(--bg-2); color: var(--dark); transition: transform 0.4s var(--ease), box-shadow 0.4s var(--ease); }
+.pj-site { display: flex; flex-direction: column; padding: 12px; border-radius: var(--rx-r); background: var(--bg-2); color: var(--dark); transition: transform 0.4s var(--ease), box-shadow 0.4s var(--ease); }
 .pj-site:hover { transform: translateY(-5px); box-shadow: 0 24px 44px -28px rgba(26,31,20,0.5); }
-.pj-site img { display: block; width: 100%; height: auto; border-bottom: 1px solid var(--border); }
-.pj-site > div { flex: 1; display: flex; flex-direction: column; align-items: flex-start; padding: 22px 22px 24px; }
+/* The picture sits inside the card, so sites with a white background still show a clear edge. */
+.pj-site img { display: block; width: 100%; height: auto; border-radius: calc(var(--rx-r) - 12px); box-shadow: 0 0 0 1px rgba(26,31,20,0.1); }
+.pj-site > div { flex: 1; display: flex; flex-direction: column; align-items: flex-start; padding: 20px 12px 14px; }
 .pj-site h3 { font-size: 25px; }
 .pj-site p:not(.pj-kind) { margin: 8px 0 18px; font-size: 16px; line-height: 1.5; color: var(--text-light); }
 .pj-site .rx-more { margin-top: auto; }
