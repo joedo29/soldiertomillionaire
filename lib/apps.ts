@@ -138,7 +138,7 @@ export const apps: AppInfo[] = [
       'Has 16 sounds: white, pink and brown noise, a fan, rain, a downpour, ocean, stream, thunder, forest, wind, fire, crickets, an airplane cabin, a train and a cafe',
       'Plays up to three sounds together, each with its own volume',
       'Starts your night with one tap: your mix, a sleep timer, the alarm and a dim gray clock on a black screen',
-      'Wakes you with bells that start softly, even on silent or with the app closed. The alarm needs iOS 26 or later',
+      'Wakes you with bells, a harp, birdsong or another sound you pick, even on silent or with the app closed. The alarm needs iOS 26 or later',
       'Has 20, 45 and 90 minute naps that end with the alarm, or a soft chime on older iPhones',
       'Starts a mix from the Home Screen, Control Center or Siri, without opening the app',
       'Comes with six mixes to start with, and lets you save and edit as many of your own as you like',
