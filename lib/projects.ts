@@ -12,6 +12,13 @@ export interface WebsiteInfo {
 // Apps are listed in lib/apps.ts. Both show up on /projects.
 export const websites: WebsiteInfo[] = [
   {
+    name: 'Dogtag Sites',
+    kind: 'My own project',
+    desc: 'My website service for veteran-owned businesses, with the plan, what it includes and a form to request a site.',
+    href: 'https://dogtagsites.com',
+    image: 'dogtag-sites.jpg',
+  },
+  {
     name: 'Corchos Hardwood Floors',
     kind: 'Client site',
     desc: 'A flooring contractor in Auburn, WA. I moved the business from a paid site builder to a custom site with a photo portfolio and contact form.',

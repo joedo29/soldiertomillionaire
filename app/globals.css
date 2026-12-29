@@ -6568,7 +6568,7 @@ select:disabled { cursor: not-allowed; opacity: 0.6; }
   .pj-phones img { width: 28%; border-radius: 20px; }
   .pj-phones img:nth-child(2) { width: 36%; }
   .pj-list { grid-template-columns: 1fr 1fr; }
-  .pj-sites { grid-template-columns: repeat(3, 1fr); }
+  .pj-sites { grid-template-columns: 1fr 1fr; }
   .pj-hire { grid-template-columns: auto 1fr auto; justify-items: start; align-items: center; gap: 36px; padding: 52px; text-align: left; }
 }
 @media (prefers-reduced-motion: reduce) { .pj-feature, .pj-phones img, .pj-site { transition: none; } }

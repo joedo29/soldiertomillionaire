@@ -83,7 +83,7 @@ export default function ProjectsPage() {
         <RevealGroup className="pj-sites">
           {websites.map((site) => (
             <a key={site.name} href={site.href} target="_blank" rel="noopener" className="pj-site">
-              <Image src={`/projects/${site.image}`} alt={`The ${site.name} home page`} width={1200} height={750} sizes="(min-width: 820px) 380px, 92vw" />
+              <Image src={`/projects/${site.image}`} alt={`The ${site.name} home page`} width={1200} height={750} sizes="(min-width: 820px) 560px, 92vw" />
               <div>
                 <p className="pj-kind">{site.kind}</p>
                 <h3>{site.name}</h3>
