@@ -17,18 +17,23 @@ const ASSET_TYPE_LABELS = {
 const SHARED = location.pathname.replace(/\/$/, '') === '/family';
 
 function loadData() {
-  if (SHARED) return { transactions: [], assets: [], history: [] };
+  if (SHARED) return { transactions: [], assets: [], history: [], plans: emptyPlans() };
   return {
     transactions: JSON.parse(localStorage.getItem('ft_transactions') || '[]'),
     assets: JSON.parse(localStorage.getItem('ft_assets') || '[]'),
     history: JSON.parse(localStorage.getItem('ft_history') || '[]'),
+    plans: JSON.parse(localStorage.getItem('ft_plans') || 'null') || emptyPlans(),
   };
 }
+
+// Budgets, subscriptions, recurring entries and the goal, in the same shape as the Money Muster app's.
+function emptyPlans() { return { subscriptions: [], recurring: [], budgets: {}, goal: null }; }
 
 function saveData(data) {
   if (SHARED) return Shared.save(); // resolves to whether the database has it
   localStorage.setItem('ft_transactions', JSON.stringify(data.transactions));
   localStorage.setItem('ft_assets', JSON.stringify(data.assets));
+  localStorage.setItem('ft_plans', JSON.stringify(data.plans));
   recordMonth(data);
 }
 
@@ -77,6 +82,7 @@ function showPage(id) {
   if (id === 'transactions') renderTransactions();
   if (id === 'assets') renderAssets();
   if (id === 'summary') renderSummary();
+  if (id === 'plan') renderPlan();
 }
 
 document.querySelectorAll('.nav-item').forEach(item => {
@@ -145,13 +151,10 @@ function populateYearSelects() {
   if (!years.length) years.push(String(new Date().getFullYear()));
   years.sort((a,b) => b-a);
 
-  ['chart-year-select','summary-year'].forEach(id => {
-    const sel = document.getElementById(id);
-    const cur = sel.value;
-    sel.innerHTML = '';
-    years.forEach(y => { const o = document.createElement('option'); o.value = y; o.textContent = y; sel.appendChild(o); });
-    if (cur && years.includes(cur)) sel.value = cur;
-  });
+  const sel = document.getElementById('summary-year');
+  const cur = sel.value;
+  fillSelect(sel, years.map(y => [y, y]));
+  if (cur && years.includes(cur)) sel.value = cur;
 }
 
 // ── Modal: Add / Edit Transaction ─────────────────────────────────────────────
@@ -256,6 +259,7 @@ document.getElementById('transaction-form').addEventListener('submit', e => {
     category,
     notes: document.getElementById('tx-notes').value.trim(),
   };
+  const before = overBudget();
   if (id) {
     const idx = data.transactions.findIndex(t => String(t.id) === id);
     if (idx !== -1) data.transactions[idx] = tx;
@@ -266,7 +270,8 @@ document.getElementById('transaction-form').addEventListener('submit', e => {
   const saving = saveData(data);
   closeModal();
   refreshAll();
-  celebrate(() => addedTx(tx), !id, saving);
+  const warn = budgetWarning(before);
+  celebrate(() => ({ ...addedTx(tx), warn }), !id, saving);
 });
 
 document.getElementById('delete-tx-btn').addEventListener('click', () => {
@@ -301,7 +306,7 @@ async function celebrate(describe, isNew, saving) {
     // Another entry was started meanwhile, so don't pop up over it.
     if (!saved || turn !== addedTurn || document.querySelector('.modal-overlay.open')) return;
   }
-  const { kind, icon, color, name, meta, amount, tone, total, note } = describe();
+  const { kind, icon, color, name, meta, amount, tone, total, note, warn } = describe();
   // Confetti is for something new; a corrected entry just gets the check.
   const bits = !isNew ? '' : Array.from({ length: 18 }, (_, i) => `<i style="--a:${i * 20 + (i % 3) * 6}deg;--d:${100 + (i * 37) % 70}px;--c:${['#C9A84C', color, '#E8C86A', '#5E8A45'][i % 4]};--w:${(i % 3) * 30}ms"></i>`).join('');
   added.className = `added ${tone}`;
@@ -319,11 +324,12 @@ async function celebrate(describe, isNew, saving) {
         </span>
       </div>
       <p><strong>${money(total)}</strong> ${note}</p>
+      ${warn ? `<p class="added-warn">${escHtml(warn)}</p>` : ''}
     </div>`;
   void added.offsetWidth; // restart the animation when entries follow each other quickly
   added.classList.add('open');
   clearTimeout(addedTimer);
-  addedTimer = setTimeout(closeAdded, 3500);
+  addedTimer = setTimeout(closeAdded, warn ? 6000 : 3500);
 }
 
 function addedTx(tx) {
@@ -519,39 +525,86 @@ document.getElementById('delete-asset-btn').addEventListener('click', () => {
 
 // ── Render: Dashboard ─────────────────────────────────────────────────────────
 
-let pickedMonth = null;     // 0–11, or null for the latest month with entries
+let pickedMonth = null;     // 0–11, or null for the month being shown (or the latest with entries)
 let pickedCategory = null;  // index into the category list, or null for the total
+let pickedRate = null;      // index into the savings rate's months, or null for the whole period
+
+// What the Dashboard covers: one month, or one year. Null means the current one.
+let byYear = false, dashMonth = null, dashYear = null;
+const dashPeriod = () => (byYear ? dashYear || today().slice(0, 4) : dashMonth || today().slice(0, 7));
+const periodName = p => (p.length === 7 ? monthName(p) : p);
 
 function renderDashboard() {
-  pickedMonth = pickedCategory = null;
+  pickedMonth = pickedCategory = pickedRate = null;
   renderSampleNote();
-  populateYearSelects();
-  const year = document.getElementById('chart-year-select').value || String(new Date().getFullYear());
-  renderYearStats(year);
-  renderMonthlyChart();
-  renderCategoryChart();
+  document.getElementById('balances-note').hidden = !balancesAreOld();
+  renderPeriod();
   renderRecentTransactions();
 }
 
-function renderYearStats(year) {
-  const yearTx = data.transactions.filter(t => t.date.startsWith(year));
-  const totalIncome  = yearTx.filter(t => t.type === 'income').reduce((s,t) => s+t.amount, 0);
-  const totalExpense = yearTx.filter(t => t.type === 'expense').reduce((s,t) => s+t.amount, 0);
-  const totalAssets  = data.assets.filter(a => a.type !== 'liability').reduce((s,a) => s+a.value, 0);
-  const invested = sumType(yearTx, 'investment');
+// Goes no further back than the first entry, and no further ahead than now or the last entry.
+function periodStep(by) {
+  const now = today().slice(0, 7), months = [now, ...data.transactions.map(t => t.date.slice(0, 7))].sort();
+  const size = byYear ? 4 : 7, first = months[0].slice(0, size), last = months[months.length - 1].slice(0, size);
+  const next = byYear ? String(Number(dashPeriod()) + by) : ymOf(ymNo(dashPeriod()) + by);
+  return next >= first && next <= last ? next : null;
+}
 
-  setFigure('stat-income', money(totalIncome));
-  setFigure('stat-expense', money(totalExpense));
-  setFigure('stat-assets', money(totalAssets));
-  renderYear('dash', year, totalIncome, totalExpense, invested);
-  document.getElementById('stat-income-label').textContent = `${year} income`;
-  document.getElementById('stat-expense-label').textContent = `${year} expenses`;
+function renderPeriod() {
+  const period = dashPeriod();
+  document.querySelectorAll('#period-switch button').forEach(b => b.setAttribute('aria-pressed', String((b.dataset.period === 'year') === byYear)));
+  document.getElementById('period-name').textContent = periodName(period);
+  [['period-back', -1, 'before'], ['period-next', 1, 'after']].forEach(([id, by, word]) => {
+    const btn = document.getElementById(id);
+    btn.disabled = !periodStep(by);
+    btn.setAttribute('aria-label', `${byYear ? 'Year' : 'Month'} ${word}`);
+  });
+  renderPeriodStats(period);
+  renderMonthlyChart();
+  renderCategoryChart();
+  renderSavings();
+}
+
+document.getElementById('period-switch').addEventListener('click', e => {
+  const btn = e.target.closest('[data-period]');
+  if (!btn) return;
+  byYear = btn.dataset.period === 'year';
+  pickedMonth = pickedCategory = pickedRate = null;
+  renderPeriod();
+});
+[['period-back', -1], ['period-next', 1]].forEach(([id, by]) => document.getElementById(id).addEventListener('click', () => {
+  const next = periodStep(by);
+  if (!next) return;
+  if (byYear) dashYear = next; else dashMonth = next;
+  pickedMonth = pickedCategory = pickedRate = null;
+  renderPeriod();
+}));
+
+function renderPeriodStats(period) {
+  const txs = data.transactions.filter(t => t.date.startsWith(period));
+  const income = sumType(txs, 'income'), expense = sumType(txs, 'expense'), invested = sumType(txs, 'investment');
+  setFigure('stat-income', money(income));
+  setFigure('stat-expense', money(expense));
   setFigure('stat-invested', money(invested));
-  document.getElementById('stat-invested-label').textContent = `${year} invested`;
+  setFigure('stat-assets', money(sumOf(data.assets.filter(a => !isLiability(a)))));
+  renderYear('dash', period, income, expense, invested);
   updateSidebarNetWorth();
 }
 
-const chartYear = () => document.getElementById('chart-year-select').value || String(new Date().getFullYear());
+// A tile opens the entries behind it.
+document.getElementById('page-dashboard').addEventListener('click', e => {
+  const tile = e.target.closest('[data-go]');
+  if (!tile) return;
+  if (tile.dataset.go === 'assets') return showPage('assets');
+  showType = tile.dataset.go;
+  ['filter-category', 'filter-search'].forEach(id => { document.getElementById(id).value = ''; });
+  showPage('transactions');
+  const sel = document.getElementById('filter-month'), period = dashPeriod();
+  sel.value = !byYear && [...sel.options].some(o => o.value === period) ? period : '';
+  applyFilters();
+});
+
+const chartYear = () => dashPeriod().slice(0, 4);
 
 // Rounds up to a tidy top for the scale, e.g. 6,400 → 8,000.
 function niceTop(v) {
@@ -559,7 +612,7 @@ function niceTop(v) {
   return [1, 1.5, 2, 3, 4, 5, 6, 8, 10].find(n => n * p >= v * 0.9999) * p;
 }
 
-const shortMoney = n => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', notation: 'compact', maximumFractionDigits: n < 10 ? 2 : 1 }).format(n);
+const shortMoney = n => amountsHidden ? '' : new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', notation: 'compact', maximumFractionDigits: n < 10 ? 2 : 1 }).format(n);
 
 function renderMonthlyChart() {
   const year = chartYear();
@@ -571,12 +624,14 @@ function renderMonthlyChart() {
   const peak = Math.max(...months.flatMap(r => [r.income, r.expense, r.invested]));
   const invests = months.some(r => r.invested);
   const empty = !(peak > 0);
+  document.getElementById('mc-year').hidden = empty;
   document.getElementById('mc-body').hidden = empty;
   document.getElementById('mc-none').hidden = !empty;
   document.getElementById('mc-none').textContent = `No entries in ${year} yet. Your months will show up here.`;
   if (empty) return;
 
-  const now = months[pickedMonth ?? active[active.length - 1].m];
+  document.getElementById('mc-year').textContent = year;
+  const now = months[pickedMonth ?? (byYear ? active[active.length - 1].m : Number(dashPeriod().slice(5)) - 1)];
   document.getElementById('mc-when').textContent = `${longMonth(now.m)} ${year}`;
   setFigure('mc-net', signed(now.income - now.expense));
   document.getElementById('mc-net').classList.toggle('is-out', now.income < now.expense);
@@ -607,16 +662,16 @@ document.getElementById('mc-cols').addEventListener('click', e => {
 const CATEGORY_ROWS = 6;
 
 function renderCategoryChart() {
-  const year = chartYear();
+  const period = dashPeriod();
   const byName = new Map();
-  data.transactions.filter(t => t.type === 'expense' && t.date.startsWith(year))
+  data.transactions.filter(t => t.type === 'expense' && t.date.startsWith(period))
     .forEach(t => byName.set(t.category, (byName.get(t.category) || 0) + t.amount));
   const sorted = [...byName].filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]);
   const total = sorted.reduce((s, [, v]) => s + v, 0);
 
   document.getElementById('cc-body').hidden = !sorted.length;
   document.getElementById('cc-none').hidden = !!sorted.length;
-  document.getElementById('cc-none').textContent = `No spending in ${year} yet.`;
+  document.getElementById('cc-none').textContent = `No spending in ${periodName(period)} yet.`;
   if (!sorted.length) return;
 
   // Small categories are grouped so the ring always adds up to everything spent.
@@ -629,7 +684,7 @@ function renderCategoryChart() {
   if (rest.length) rows.push({ name: `${rest.length} more`, value: rest.reduce((s, [, v]) => s + v, 0), icon: 'other', color: '#A9AD9C' });
 
   const picked = rows[pickedCategory];
-  document.getElementById('cc-label').textContent = picked ? picked.name : `Spent in ${year}`;
+  document.getElementById('cc-label').textContent = picked ? picked.name : `Spent in ${periodName(period)}`;
   setFigure('cc-total', money(picked ? picked.value : total));
   document.getElementById('cc-share').textContent = picked ? percent(picked.value, total) : '';
 
@@ -667,12 +722,61 @@ function renderRecentTransactions() {
     : '<p class="ledger-empty">No transactions yet. Add your first one.</p>';
 }
 
-document.getElementById('chart-year-select').addEventListener('change', () => {
-  const year = document.getElementById('chart-year-select').value;
-  pickedMonth = pickedCategory = null;
-  renderYearStats(year);
-  renderMonthlyChart();
-  renderCategoryChart();
+// ── Savings rate: the part of income that wasn't spent. Money you invest counts as saved. ──
+
+function savingsMonths(period) {
+  const now = today();
+  const last = ymNo(period.length === 7 ? period : period === now.slice(0, 4) ? now : `${period}-12`);
+  return Array.from({ length: 12 }, (_, i) => savingsOf(ymOf(last - 11 + i)));
+}
+function savingsOf(period) {
+  const txs = data.transactions.filter(t => t.date.startsWith(period));
+  const income = sumType(txs, 'income'), kept = income - sumType(txs, 'expense');
+  return { key: period, income, kept, rate: income > 0 ? kept / income : null };
+}
+function rateText(rate) {
+  if (rate === null) return 'No income';
+  const p = Math.round(rate * 100);
+  return p < 0 ? `−${-p}%` : `${p}%`;
+}
+const savingsLine = m => m.rate === null ? 'Add income to see how much of it you keep.'
+  : m.kept < -0.004 ? `You spent ${money(-m.kept)} more than you earned.` : `You saved or invested ${money(m.kept)} of ${money(m.income)}.`;
+
+function renderSavings() {
+  const period = dashPeriod(), months = savingsMonths(period), rates = months.filter(m => m.rate !== null).map(m => m.rate);
+  document.getElementById('sr-body').hidden = !rates.length;
+  document.getElementById('sr-none').hidden = !!rates.length;
+  if (!rates.length) return;
+  const now = pickedRate === null ? savingsOf(period) : months[pickedRate];
+  document.getElementById('sr-when').textContent = periodName(now.key);
+  document.getElementById('sr-rate').textContent = rateText(now.rate);
+  document.getElementById('sr-rate').classList.toggle('is-out', now.rate !== null && now.rate < 0);
+  document.getElementById('sr-line').textContent = savingsLine(now);
+  // Months far below zero are cut off at −100%, so they don't flatten the others.
+  const top = Math.max(0.25, Math.min(1, Math.ceil(Math.max(...rates) * 4) / 4)), low = Math.min(0, Math.max(-1, Math.floor(Math.min(...rates) * 4) / 4));
+  const place = v => ((top - v) / (top - low)) * 100;
+  const plot = document.getElementById('sr-plot');
+  plot.style.setProperty('--zero', `${place(0)}%`);
+  document.getElementById('sr-scale').innerHTML = (low < 0 ? [top, 0, low] : [top, top / 2, 0]).map(v => `<span style="top:${place(v)}%">${rateText(v)}</span>`).join('');
+  document.getElementById('sr-cols').innerHTML = months.map((m, i) => {
+    const v = Math.max(low, m.rate ?? 0), a = place(Math.max(v, 0)), b = place(Math.min(v, 0));
+    const name = MONTHS[Number(m.key.slice(5)) - 1];
+    return `
+    <button type="button" class="mc-col" data-rate="${i}" aria-pressed="${pickedRate === i || (pickedRate === null && m.key === period)}" aria-label="${monthName(m.key)}: ${rateText(m.rate)}">
+      <span class="sr-track"><i class="${v < 0 ? 'is-out' : ''}" style="top:${a}%;height:${b - a}%"${v ? '' : ' hidden'}></i></span>
+      <span class="mc-name">${name[0]}<span>${name.slice(1)}</span></span>
+    </button>`;
+  }).join('');
+  document.getElementById('sr-note').textContent = `The last 12 months${byYear ? ' of the year' : ''}. Savings rate is income minus spending, divided by income. Money you invest counts as saved.`;
+}
+
+document.getElementById('sr-cols').addEventListener('click', e => {
+  const col = e.target.closest('[data-rate]');
+  if (!col) return;
+  const i = Number(col.dataset.rate);
+  pickedRate = pickedRate === i ? null : i;
+  renderSavings();
+  document.querySelector(`[data-rate="${i}"]`).focus({ preventScroll: true });
 });
 
 // ── Render: Transactions ──────────────────────────────────────────────────────
@@ -816,7 +920,7 @@ function txRow(t) {
       <span class="ledger-main">
         <span class="ledger-text">
           <span class="ledger-name">${escHtml(t.description)}</span>
-          <span class="ledger-meta">${day} · ${escHtml(txKind(t))}${SHARED ? ' · ' + escHtml(Shared.addedBy(t.id)) : ''}${t.notes ? ' · ' + escHtml(t.notes) : ''}</span>
+          <span class="ledger-meta">${day} · ${escHtml(txKind(t))}${isAuto(t.id) ? ' · Recurring' : SHARED ? ' · ' + escHtml(Shared.addedBy(t.id)) : ''}${t.notes ? ' · ' + escHtml(t.notes) : ''}</span>
         </span>
         <span class="ledger-amount ${txTone(t)}">${amount}</span>
       </span>
@@ -860,6 +964,12 @@ const LINE_ICONS = {
   laptop: '<rect x="5" y="5" width="14" height="10" rx="2"/><path d="M3 18.500h18"/>',
   shop: '<path d="M5 11v8.500h14V11"/><path d="M4 9.500L5.500 4.500h13L20 9.500a2.600 2.600 0 0 1-5.300 0 2.700 2.700 0 0 1-5.400 0 2.600 2.600 0 0 1-5.300 0z"/><path d="M10 19.500V15h4v4.500"/>',
   star: '<path d="M12 4l2.500 5.100 5.600.8-4 4 .9 5.600-5-2.700-5 2.700.9-5.600-4-4 5.600-.8z"/>',
+  flag: '<path d="M6 20.500V4.500"/><path d="M6 5c4-2 7 2 12 0v8.500c-5 2-8-2-12 0"/>',
+  calendar: '<rect x="4" y="5.500" width="16" height="14.500" rx="3"/><path d="M4 10.500h16M8.500 3.500v4M15.500 3.500v4"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.600 5.600L7 7M17 17l1.400 1.400M18.400 5.600L17 7M7 17l-1.400 1.400"/>',
+  moon: '<path d="M19.500 14.500A8 8 0 0 1 9.500 4.500a8 8 0 1 0 10 10z"/>',
+  eye: '<path d="M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12z"/><circle cx="12" cy="12" r="3"/>',
+  eyeOff: '<path d="M4 4l16 16M9.500 5.900A9 9 0 0 1 12 5.500c6 0 9.500 6.500 9.500 6.500a16 16 0 0 1-3 3.700M6.300 7.800A15.500 15.500 0 0 0 2.500 12S6 18.500 12 18.500a9 9 0 0 0 4-.9M10 10a3 3 0 0 0 4 4"/>',
   refund: '<path d="M8.500 5L4.500 9l4 4"/><path d="M4.500 9H15a4.750 4.750 0 0 1 0 9.500H9"/>',
 };
 
@@ -870,8 +980,12 @@ const assetType = a => (ASSET_COLORS[a.type] ? a.type : 'other');
 const amountOf = a => Number(a.value) || 0;
 const sumOf = list => list.reduce((s, a) => s + amountOf(a), 0);
 
+// Hidden amounts show as $•••. Typing, reports and backups always have the real ones.
+let amountsHidden = localStorage.getItem('ft_hide') === '1';
+const money = n => (amountsHidden ? '$•••' : plainMoney(n));
+
 // Whole dollars stay short; cents only show when there are any.
-function money(n) {
+function plainMoney(n) {
   const cents = Math.round(n * 100) % 100 !== 0;
   return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', minimumFractionDigits: cents ? 2 : 0, maximumFractionDigits: cents ? 2 : 0 }).format(n);
 }
@@ -910,25 +1024,26 @@ function setSplit(tile, first, whole) {
   });
 }
 
-// The year's tile on the Dashboard and Monthly Summary: the same lines every year, which add up from
-// top to bottom. The bar is always that year's income: spent, then invested, then what stayed uninvested.
-function renderYear(id, year, income, expense, invested) {
+// The dark tile on the Dashboard and Monthly Summary: the same lines every month or year, which add up from
+// top to bottom. The bar is always that period's income: spent, then invested, then what stayed uninvested.
+function renderYear(id, period, income, expense, invested) {
+  const month = period.length === 7, name = periodName(period);
   const el = part => document.getElementById(`${id}-${part}`);
   const left = income - expense, rest = left - invested;
   el('hero').classList.toggle('is-negative', left < 0);
-  el('label').textContent = left < 0 ? `Overspent in ${year}` : `Left after spending in ${year}`;
+  el('label').textContent = left < 0 ? `Overspent in ${name}` : `Left after spending in ${name}`;
   setFigure(`${id}-left`, money(Math.abs(left)));
 
   const spent = Math.min(expense, income), put = Math.min(invested, Math.max(0, left));
   el('split').hidden = !(income > 0);
-  el('split-label').textContent = `Where your ${year} income went`;
+  el('split-label').textContent = `Where your ${month ? '' : name + ' '}income went`;
   el('bar').innerHTML = [['is-owed', spent], ['is-invested', put], ['is-yours', income - spent - put]]
     .filter(([, size]) => size > 0.004).map(([cls, size]) => `<span class="${cls}" style="flex-grow:${size / income}"></span>`).join('');
 
   const line = (cls, name, amount) => `<div class="${cls}"><dt>${name}</dt><dd>${amount}</dd></div>`;
   const minus = v => (v ? '−' : '') + money(v);
   el('lines').innerHTML = !income && !expense && !invested
-    ? line('is-note', 'Add income and expenses to see how your year adds up.', '')
+    ? line('is-note', `Add income and expenses to see how your ${month ? 'month' : 'year'} adds up.`, '')
     : line('', 'Income', money(income)) + line('is-out', 'Spent', minus(expense)) + (invested ? line('is-invest', 'Invested', minus(invested))
       + (rest < -0.004 ? line('is-end', 'Came from other money', money(-rest)) : line('is-end is-left', 'Not invested', money(Math.max(0, rest)))) : '');
 }
@@ -962,6 +1077,7 @@ function renderAssets() {
   const owned = sumOf(assets);
   const owed = sumOf(debts);
   const netWorth = owned - owed;
+  el('open-balances').hidden = !data.assets.length;
 
   renderLedger('asset', assets, owned,
     a => ({ color: ASSET_COLORS[assetType(a)], icon: assetType(a), meta: `${ASSET_TYPE_LABELS[assetType(a)]} · ${percent(amountOf(a), owned)}` }),
@@ -1306,6 +1422,7 @@ function refreshAll() {
   if (activePage === 'transactions') renderTransactions();
   if (activePage === 'assets') renderAssets();
   if (activePage === 'summary') renderSummary();
+  if (activePage === 'plan') renderPlan();
   updateSidebarNetWorth();
 }
 
@@ -1421,6 +1538,685 @@ document.getElementById('clear-samples').addEventListener('click', () => {
   });
 });
 
+// ── Plans: the rules ──────────────────────────────────────────────────────────
+// Budgets, subscriptions, recurring entries and the Freedom Goal. The same rules as Core/Plans.swift
+// in the Money Muster app, so a backup or the shared database gives the same answers in both.
+
+// name, times a year
+const CYCLES = {
+  week: ['Every week', 52], twoWeeks: ['Every 2 weeks', 26], twiceMonth: ['Twice a month', 24], month: ['Every month', 12],
+  quarter: ['Every 3 months', 4], halfYear: ['Every 6 months', 2], year: ['Every year', 1],
+};
+const SUBSCRIPTION_CYCLES = ['week', 'month', 'quarter', 'halfYear', 'year'];
+const RECURRING_CYCLES = ['week', 'twoWeeks', 'twiceMonth', 'month', 'quarter', 'year'];
+
+// Months counted as one number, and back: 2026-12 ↔ 24323.
+function ymNo(date) { return Number(date.slice(0, 4)) * 12 + Number(date.slice(5, 7)) - 1; }
+function ymOf(n) { return `${Math.floor(n / 12)}-${String((n % 12) + 1).padStart(2, '0')}`; }
+const dayOf = date => Number(date.slice(8));
+function addDays(date, n) {
+  const d = new Date(Date.UTC(Number(date.slice(0, 4)), Number(date.slice(5, 7)) - 1, dayOf(date) + n));
+  return d.toISOString().slice(0, 10);
+}
+const daysBetween = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 86400000);
+// A day in a month, or the month's last day when it's shorter.
+function onDay(day, n) {
+  const length = new Date(Date.UTC(Math.floor(n / 12), (n % 12) + 1, 0)).getUTCDate();
+  return `${ymOf(n)}-${String(Math.max(1, Math.min(day, length))).padStart(2, '0')}`;
+}
+const isDate = v => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) && !isNaN(Date.parse(v)) && addDays(v, 0) === v;
+function shortDate(date, year = false) {
+  return new Date(date + 'T00:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric', ...(year && { year: 'numeric' }) });
+}
+function soon(date) {
+  const now = today(), days = daysBetween(now, date);
+  return days === 0 ? 'Today' : days === 1 ? 'Tomorrow' : shortDate(date, date.slice(0, 4) !== now.slice(0, 4) && days > 180);
+}
+
+// The next date after `date`. `day` is the day it started on, so the 31st comes back after a shorter month.
+function cycleAfter(cycle, date, day, second = 15) {
+  const n = ymNo(date);
+  if (cycle === 'week') return addDays(date, 7);
+  if (cycle === 'twoWeeks') return addDays(date, 14);
+  if (cycle === 'twiceMonth') return [n, n + 1].flatMap(m => [onDay(day, m), onDay(second, m)].sort()).find(d => d > date);
+  return onDay(day, n + { month: 1, quarter: 3, halfYear: 6, year: 12 }[cycle]);
+}
+
+const plansEmpty = p => !p.subscriptions.length && !p.recurring.length && !Object.keys(p.budgets).length && !p.goal;
+
+// One item with exactly the fields the app expects, always in the same order.
+const PLAN_FIELDS = {
+  subscription: v => ({ id: String(v.id), name: String(v.name), price: Number(v.price), cycle: v.cycle, next: v.next, day: Number(v.day), review: v.review === true }),
+  recurring: v => ({ id: String(v.id), kind: v.kind, name: String(v.name), amount: Number(v.amount), category: String(v.category), cycle: v.cycle, next: v.next, day: Number(v.day), second: Number(v.second), paused: v.paused === true }),
+  goal: v => ({ amount: Number(v.amount), monthly: Number(v.monthly), yearlyReturn: Number(v.yearlyReturn) }),
+};
+
+// Clean plans from a backup, or null if any part can't be used.
+function readPlans(p) {
+  const fine = v => typeof v === 'number' && Number.isFinite(v) && v >= 0 && v < 1e12;
+  const day = v => Number.isInteger(v) && v >= 1 && v <= 31;
+  const unique = list => new Set(list.map(x => String(x.id))).size === list.length;
+  const base = x => x && x.id != null && typeof x.name === 'string' && x.cycle in CYCLES && isDate(x.next) && day(x.day);
+  const subscriptions = p?.subscriptions, recurring = p?.recurring, budgets = p?.budgets, goal = p?.goal ?? null;
+  if (!Array.isArray(subscriptions) || !Array.isArray(recurring) || !budgets || typeof budgets !== 'object' || Array.isArray(budgets)) return null;
+  if (!subscriptions.every(x => base(x) && fine(x.price)) || !unique(subscriptions)) return null;
+  if (!recurring.every(x => base(x) && fine(x.amount) && day(x.second) && typeof x.category === 'string' && ['income', 'expense', 'investment'].includes(x.kind)) || !unique(recurring)) return null;
+  if (!Object.values(budgets).every(fine)) return null;
+  if (goal && !(fine(goal.amount) && fine(goal.monthly) && Number.isFinite(goal.yearlyReturn) && Math.abs(goal.yearlyReturn) <= 100)) return null;
+  return { subscriptions: subscriptions.map(PLAN_FIELDS.subscription), recurring: recurring.map(PLAN_FIELDS.recurring), budgets: { ...budgets }, goal: goal && PLAN_FIELDS.goal(goal) };
+}
+
+// Entries that added themselves have an id made from what repeats and the date. Two devices that
+// add the same one therefore make the same entry, not two.
+const isAuto = id => String(id).startsWith('auto-');
+
+// Adds every recurring entry that has come due, each on its own date, and moves subscriptions on to
+// their next charge. Doing it twice adds nothing twice. Returns what it added.
+function catchUp() {
+  const now = today(), plans = data.plans, more = [], known = new Set(data.transactions.map(t => String(t.id)));
+  for (const r of plans.recurring) {
+    while (r.next <= now && more.length < 5000) {
+      const id = `auto-${r.id}-${r.next}`;
+      if (!r.paused && !known.has(id)) more.push({ id, type: r.kind, date: r.next, description: r.name || r.category, amount: r.amount, category: r.category, notes: '' });
+      r.next = cycleAfter(r.cycle, r.next, r.day, r.second);
+    }
+  }
+  for (const s of plans.subscriptions) while (s.next < now) s.next = cycleAfter(s.cycle, s.next, s.day);
+  if (more.length) {
+    const before = overBudget();
+    data.transactions.push(...more);
+    const names = [...new Set(more.map(t => t.description))];
+    const text = `${more.length === 1 ? 'Recurring entry added' : `${more.length} recurring entries added`}: ${names.slice(0, 3).join(', ')}${names.length > 3 ? ' and more' : ''}.`;
+    const warn = budgetWarning(before);
+    toast(warn ? `${text} ${warn}` : text);
+  }
+  return more;
+}
+// A page left open overnight still adds what comes due.
+let lastDay = today();
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden || SHARED || today() === lastDay) return; // shared.js catches up after each load
+  lastDay = today();
+  catchUp();
+  saveData(data);
+  if (!document.querySelector('.modal-overlay.open')) refreshAll();
+});
+
+// Budgets, fullest first. Gold from 80% of the limit; a tiny leftover from adding cents isn't "over".
+function budgetRows(month = today().slice(0, 7)) {
+  const spent = new Map();
+  data.transactions.forEach(t => { if (t.type === 'expense' && t.date.startsWith(month)) spent.set(t.category, (spent.get(t.category) || 0) + t.amount); });
+  return Object.entries(data.plans.budgets).map(([name, limit]) => budgetRow(name, spent.get(name) || 0, limit))
+    .sort((a, b) => b.part - a.part || a.name.localeCompare(b.name));
+}
+function budgetRow(name, spent, limit) {
+  const part = limit > 0 ? spent / limit : spent > 0 ? 1 : 0;
+  return { name, spent, limit, part, state: spent - limit > 0.004 ? 'over' : part >= 0.8 ? 'near' : 'fine' };
+}
+const budgetText = r => (r.state === 'over' ? `Over by ${money(r.spent - r.limit)}` : `${money(Math.max(0, r.limit - r.spent))} left`);
+function overBudget() { return new Set(budgetRows().filter(r => r.state === 'over').map(r => r.name)); }
+// Speaks up once, when a budget goes from fine to over.
+function budgetWarning(before) {
+  const more = budgetRows().filter(r => r.state === 'over' && !before.has(r.name));
+  return more.length ? `Over your ${more.map(r => r.name).join(' and ')} budget${more.length > 1 ? 's' : ''} for ${longMonth(new Date().getMonth())}.` : '';
+}
+
+const perYear = s => s.price * CYCLES[s.cycle][1];
+
+const MILESTONES = [0, 1e3, 5e3, 1e4, 2.5e4, 5e4, 1e5, 2.5e5, 5e5, 1e6, 2.5e6, 5e6, 1e7, 2.5e7, 5e7, 1e8];
+
+// An estimate: the return is added a month at a time, then the month's investing.
+function goalFigures(start, goal) {
+  const rate = (1 + Math.max(goal.yearlyReturn, -99) / 100) ** (1 / 12) - 1;
+  let value = start, put = start, months = start >= goal.amount ? 0 : null, points = [{ month: 0, value, put }];
+  for (let m = 1; months === null && m <= 1200; m++) {
+    // A return is only earned on money you have, so debt doesn't grow here.
+    value += Math.max(0, value) * rate + goal.monthly;
+    put += goal.monthly;
+    points.push({ month: m, value, put });
+    if (value >= goal.amount) months = m;
+  }
+  const needsNumbers = months === null && goal.monthly === 0 && (goal.yearlyReturn === 0 || start <= 0);
+  // A nearer amount to aim for when the goal is more than 100 years away. Always within 50 years.
+  let milestone = null;
+  if (months === null) {
+    const aim = MILESTONES.find(v => v > start && v < goal.amount);
+    const hit = aim === undefined ? undefined : points.slice(0, 601).find(p => p.value >= aim);
+    if (hit) { milestone = { month: hit.month, value: aim }; points = points.slice(0, hit.month + 1); }
+  }
+  const step = Math.max(1, Math.floor(points.length / 60)), last = points.length - 1;
+  points = points.filter(p => p.month % step === 0 || p.month === last);
+
+  const first = ymNo(today()), when = m => monthName(ymOf(first + m));
+  const span = m => {
+    const y = Math.floor(m / 12), rest = m % 12;
+    return 'In about ' + [y && plural(y, 'year', 'years'), rest && plural(rest, 'month', 'months')].filter(Boolean).join(' and ');
+  };
+  let label = 'Your goal is set', head = money(goal.amount), wait;
+  if (months === 0) { label = 'You’ve reached'; wait = 'You’re already there.'; }
+  else if (months !== null) { label = 'Estimated date'; head = when(months); wait = span(months); }
+  else if (needsNumbers) wait = goal.monthly === 0 && goal.yearlyReturn > 0 ? 'Add what you invest every month to see your estimated date.' : 'Add what you invest every month and the return you expect to see your estimated date.';
+  else if (milestone) {
+    label = 'Your next milestone'; head = milestone.value === 0 ? 'Out of debt' : money(milestone.value);
+    wait = `${span(milestone.month)}, around ${when(milestone.month)}. Your full goal comes later, and investing more each month brings it closer.`;
+  } else wait = 'Every dollar you add counts. Investing more each month brings your date into view.';
+  const note = goal.yearlyReturn === 0 && months !== 0 && !needsNumbers ? 'This counts no yearly return. Add one to include growth.' : '';
+  return { start, goal, months, points, milestone, needsNumbers, label, head, wait, note, when, part: goal.amount > 0 ? Math.min(1, Math.max(0, start / goal.amount)) : 0 };
+}
+
+// ── Plans: the screen ─────────────────────────────────────────────────────────
+
+const el = id => document.getElementById(id);
+const netWorth = () => data.assets.reduce((sum, a) => sum + (isLiability(a) ? -amountOf(a) : amountOf(a)), 0);
+
+function planRow(attr, id, icon, color, name, meta, amount) {
+  return `
+    <button type="button" class="ledger-row" data-${attr}="${escHtml(id)}" aria-label="Edit ${escHtml(name)}, ${escHtml(meta)}, ${amount}">
+      <span class="ledger-icon" style="background:${color}">${lineIcon(icon)}</span>
+      <span class="ledger-main">
+        <span class="ledger-text"><span class="ledger-name">${escHtml(name)}</span><span class="ledger-meta">${escHtml(meta)}</span></span>
+        <span class="ledger-amount">${amount}</span>
+      </span>
+      ${CHEVRON}
+    </button>`;
+}
+
+function renderPlan() {
+  renderBudgets();
+  renderSubscriptions();
+  renderRecurring();
+  if (!el('goal-form').contains(document.activeElement)) fillGoal();
+  renderGoal();
+}
+
+function renderBudgets() {
+  const rows = budgetRows(), month = monthName(today().slice(0, 7));
+  const all = budgetRow('', rows.reduce((s, r) => s + r.spent, 0), rows.reduce((s, r) => s + r.limit, 0));
+  el('budget-body').hidden = !rows.length;
+  el('budget-none').hidden = !!rows.length;
+  el('budget-label').textContent = !rows.length ? 'A monthly limit for each category' : all.state === 'over' ? `Over budget in ${month}` : `Left to spend in ${month}`;
+  if (!rows.length) return;
+  setFigure('budget-total', money(Math.abs(all.limit - all.spent)));
+  el('budget-line').textContent = `${money(all.spent)} spent of ${money(all.limit)}`;
+  el('budget-list').innerHTML = rows.map(r => {
+    const [icon, color] = txLook({ type: 'expense', category: r.name });
+    return `
+    <button type="button" class="ledger-row budget-row is-${r.state}" data-budget="${escHtml(r.name)}" aria-label="Edit the ${escHtml(r.name)} budget: ${budgetText(r)}, ${money(r.spent)} of ${money(r.limit)} spent">
+      <span class="ledger-icon" style="background:${color}">${lineIcon(icon)}</span>
+      <span class="budget-main">
+        <span class="budget-top"><span class="ledger-name">${escHtml(r.name)}</span><span class="budget-left">${r.state === 'fine' ? '' : '<b aria-hidden="true">!</b>'}${budgetText(r)}</span></span>
+        <span class="budget-track"><i style="width:${Math.min(1, r.part) * 100}%"${r.spent > 0 ? '' : ' hidden'}></i></span>
+        <span class="ledger-meta">${money(r.spent)} of ${money(r.limit)}</span>
+      </span>
+      ${CHEVRON}
+    </button>`;
+  }).join('');
+}
+
+function renderSubscriptions() {
+  const all = [...data.plans.subscriptions].sort((a, b) => a.next.localeCompare(b.next));
+  const review = all.filter(s => s.review), keep = all.filter(s => !s.review), year = all.reduce((s, x) => s + perYear(x), 0);
+  el('subs-body').hidden = !all.length;
+  el('subs-none').hidden = !!all.length;
+  el('subs-label').textContent = all.length ? 'Every month' : 'What they cost, all together';
+  if (!all.length) return;
+  setFigure('subs-total', money(year / 12));
+  el('subs-line').textContent = `${money(year)} a year`;
+  const saved = review.reduce((s, x) => s + perYear(x), 0);
+  const row = s => `<div class="plan-row">${planRow('sub', s.id, 'repeat', '#6E5A48', s.name, `${CYCLES[s.cycle][0]} · ${soon(s.next)}`, money(s.price))}
+      <button type="button" class="plan-flag" data-flag="${escHtml(s.id)}" aria-pressed="${s.review}" aria-label="${s.review ? 'Keep' : 'Review'} ${escHtml(s.name)}">${lineIcon('flag')}</button></div>`;
+  el('subs-list').innerHTML = (review.length ? `<h3>To review</h3><p class="plan-save">Cancel ${review.length === 1 ? 'this' : `these ${review.length}`} and save ${money(saved)} a year</p><div class="ledger-list">${review.map(row).join('')}</div>` : '')
+    + (keep.length ? `${review.length ? '<h3>Keeping</h3>' : ''}<div class="ledger-list">${keep.map(row).join('')}</div>` : '');
+}
+
+function renderRecurring() {
+  const all = [...data.plans.recurring].sort((a, b) => a.next.localeCompare(b.next)), next = all.find(r => !r.paused);
+  el('rec-body').hidden = !all.length;
+  el('rec-none').hidden = !!all.length;
+  el('rec-label').textContent = !all.length ? 'Paychecks, rent and bills' : next ? `Next: ${next.name}, ${soon(next.next)}` : 'All paused';
+  el('rec-list').innerHTML = [['income', 'Money in'], ['expense', 'Bills'], ['investment', 'Investing']].map(([kind, title]) => {
+    const list = all.filter(r => r.kind === kind);
+    return list.length ? `<h3>${title}</h3><div class="ledger-list">${list.map(r => {
+      const [icon, color] = txLook({ type: r.kind, category: r.category });
+      return planRow('rec', r.id, icon, color, r.name, `${CYCLES[r.cycle][0]} · ${r.paused ? 'Paused' : soon(r.next)}`, money(r.amount));
+    }).join('')}</div>` : '';
+  }).join('');
+}
+
+el('page-plan').addEventListener('click', e => {
+  const hit = e.target.closest('[data-budget], [data-sub], [data-rec], [data-flag], [data-add-plan]');
+  if (!hit) return;
+  const { budget, sub, rec, flag, addPlan } = hit.dataset;
+  if (addPlan) openPlan(addPlan);
+  else if (budget !== undefined) openPlan('budget', { name: budget, limit: data.plans.budgets[budget] });
+  else if (sub !== undefined) openPlan('subscription', data.plans.subscriptions.find(s => s.id === sub));
+  else if (rec !== undefined) openPlan('recurring', data.plans.recurring.find(r => r.id === rec));
+  else {
+    const s = data.plans.subscriptions.find(x => x.id === flag);
+    s.review = !s.review;
+    saveData(data);
+    renderSubscriptions();
+    toast(s.review ? `Marked to review. Canceling saves ${money(perYear(s))} a year.` : `Keeping ${s.name}.`);
+    document.querySelector(`[data-flag="${CSS.escape(flag)}"]`).focus({ preventScroll: true });
+  }
+});
+
+// ── Plans: the add / edit sheet ──
+
+const planModal = el('plan-modal');
+let planKind = 'budget', planEditing = null, planType = 'income', planOpener = null;
+
+function openPlan(kind, item = null) {
+  closeAdded();
+  planKind = kind; planEditing = item; planOpener = document.activeElement;
+  el('plan-form').reset();
+  planModal.classList.toggle('is-green', kind === 'budget');
+  planModal.classList.toggle('is-brown', kind === 'subscription');
+  const word = { budget: 'budget', subscription: 'subscription', recurring: 'recurring' }[kind];
+  el('plan-title').textContent = item && kind === 'budget' ? `${item.name} budget` : `${item ? 'Edit' : 'Add'} ${word}`;
+  el('plan-delete').hidden = !item;
+  const show = (id, on) => { el(id).hidden = !on; };
+  show('plan-type', kind === 'recurring');
+  show('plan-category-row', kind === 'recurring' || (kind === 'budget' && !item));
+  show('plan-cycle-row', kind !== 'budget');
+  show('plan-date-row', kind !== 'budget');
+  show('plan-review-row', kind === 'subscription');
+  show('plan-paused-row', kind === 'recurring' && !!item);
+  el('plan-list').hidden = kind === 'budget' && !!item;
+  el('plan-amount-label').textContent = { budget: 'Monthly limit', subscription: 'Price', recurring: 'Amount' }[kind];
+  el('plan-amount').value = item ? item.limit ?? item.price ?? item.amount : '';
+  el('plan-date-label').textContent = kind === 'subscription' ? 'Next charge' : item ? 'Next one from' : 'Starting';
+  fillSelect(el('plan-cycle'), (kind === 'subscription' ? SUBSCRIPTION_CYCLES : RECURRING_CYCLES).map(c => [c, CYCLES[c][0]]));
+  const days = Array.from({ length: 31 }, (_, i) => [i + 1, i === 30 ? 'Last day' : String(i + 1)]);
+  fillSelect(el('plan-day'), days);
+  fillSelect(el('plan-second'), days);
+  el('plan-cycle').value = item?.cycle || 'month';
+  el('plan-day').value = item?.cycle === 'twiceMonth' ? item.day : 1;
+  el('plan-second').value = item?.cycle === 'twiceMonth' ? item.second : 15;
+  el('plan-date').min = today();
+  el('plan-date').value = item?.next || today();
+  el('plan-name').value = item?.name || '';
+  el('plan-review').checked = !!item?.review;
+  el('plan-paused').checked = !!item?.paused;
+  if (kind === 'recurring') setPlanType(item?.kind || 'income', item?.category);
+  else if (kind === 'budget' && !item) {
+    const used = new Set(data.transactions.filter(t => t.type === 'expense').map(t => t.category));
+    const free = [...new Set([...CATEGORIES.expense, ...used])].filter(c => !(c in data.plans.budgets));
+    fillSelect(el('plan-category'), free.map(c => [c, c]));
+  }
+  fitAmount('plan-amount');
+  updatePlan();
+  planModal.classList.add('open');
+  planModal.querySelector('.entry-scroll').scrollTop = 0;
+  if (!item && matchMedia('(hover: hover) and (pointer: fine)').matches) el('plan-amount').focus();
+}
+
+function setPlanType(type, category = '') {
+  planType = type;
+  const names = type === 'investment' ? investAccounts() : [...CATEGORIES[type]];
+  if (category && !names.includes(category)) names.push(category);
+  if (!names.length) names.push('Other');
+  fillSelect(el('plan-category'), names.map(c => [c, c]));
+  if (category) el('plan-category').value = category;
+  el('plan-category-label').textContent = type === 'investment' ? 'Account' : 'Category';
+  planModal.classList.toggle('is-green', type === 'income');
+  planModal.classList.toggle('is-teal', type === 'investment');
+  planModal.querySelectorAll('[data-plan-type]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.planType === type)));
+}
+
+// What the form describes right now.
+function planDraft() {
+  const amount = parseFloat(el('plan-amount').value) || 0, category = el('plan-category').value, item = planEditing;
+  const cycle = el('plan-cycle').value, start = el('plan-date').value || today(), name = el('plan-name').value.trim();
+  // The 31st stays the 31st, even when the next one falls on a shorter month's last day.
+  const day = start === item?.next && item?.cycle !== 'twiceMonth' ? item.day : dayOf(start);
+  if (planKind === 'budget') return { name: item?.name || category, limit: amount };
+  if (planKind === 'subscription') return { id: item?.id || uid(), name, price: amount, cycle, next: start, day, review: el('plan-review').checked };
+  const twice = cycle === 'twiceMonth', first = Number(el('plan-day').value), second = Number(el('plan-second').value);
+  return {
+    id: item?.id || uid(), kind: planType, name: planType === 'investment' ? category : name || category, amount, category, cycle,
+    next: twice ? cycleAfter('twiceMonth', addDays(start, -1), first, second) : start, day: twice ? first : day, second: twice ? second : 15, paused: el('plan-paused').checked,
+  };
+}
+
+function updatePlan() {
+  const editing = !!planEditing, twice = planKind === 'recurring' && el('plan-cycle').value === 'twiceMonth', d = planDraft();
+  el('plan-days-row').hidden = !twice;
+  el('plan-name-row').hidden = planKind === 'budget' || (planKind === 'recurring' && planType === 'investment');
+  el('plan-name').required = planKind === 'subscription';
+  el('plan-name-label').textContent = planKind === 'subscription' ? 'Name' : 'Description';
+  el('plan-name').placeholder = planKind === 'subscription' ? 'e.g. Netflix' : planType === 'income' ? 'e.g. Paycheck' : 'e.g. Rent';
+  if (planKind !== 'subscription') {
+    const [icon, color] = txLook({ type: planKind === 'budget' ? 'expense' : planType, category: el('plan-category').value });
+    fillIcon('plan-category-icon', icon, color);
+  }
+  let text = '';
+  if (planKind === 'budget') {
+    const now = ymNo(today()), spent = n => money(sumType(data.transactions.filter(t => t.category === d.name && t.date.startsWith(ymOf(n))), 'expense'));
+    text = `${d.name}: ${spent(now)} spent this month, ${spent(now - 1)} last month. The limit is for a whole month.`;
+  } else if (planKind === 'subscription') text = d.price > 0 ? `That’s ${plainMoney(perYear(d))} a year. Subscriptions here don’t count as spending; add one as recurring too if you want that.` : 'Subscriptions here don’t count as spending; add one as recurring too if you want that.';
+  else if (twice && d.day === d.second) text = 'Pick two different days.';
+  else if (d.next) {
+    const dates = [d.next];
+    while (dates.length < 3) dates.push(cycleAfter(d.cycle, dates[dates.length - 1], d.day, d.second));
+    text = `Adds itself on ${dates.map(x => shortDate(x)).join(', ').replace(/, ([^,]*)$/, ' and $1')}, and so on.`;
+  }
+  el('plan-note').textContent = text;
+  el('plan-save').disabled = twice && d.day === d.second;
+  el('plan-save').textContent = editing ? 'Save changes' : planKind === 'recurring' ? `Add recurring ${planType}` : `Add ${planKind}`;
+}
+
+function closePlan() {
+  planModal.classList.remove('open', 'is-green', 'is-teal', 'is-brown');
+  if (planOpener?.isConnected) planOpener.focus({ preventScroll: true });
+}
+
+el('close-plan').addEventListener('click', closePlan);
+el('plan-form').addEventListener('input', () => { fitAmount('plan-amount'); updatePlan(); });
+planModal.addEventListener('click', e => {
+  if (e.target === planModal) return closePlan();
+  const btn = e.target.closest('[data-plan-type]');
+  if (btn) { setPlanType(btn.dataset.planType); updatePlan(); }
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && planModal.classList.contains('open')) closePlan(); });
+
+// Saves a change to the plans, then adds anything that is already due.
+function savePlans(text) {
+  const added = catchUp();
+  const saving = saveData(data);
+  refreshAll();
+  if (added.length) return;
+  if (!saving) return toast(text);
+  saving.then(ok => { if (ok && !document.getElementById('toast').classList.contains('open')) toast(text); });
+}
+
+el('plan-form').addEventListener('submit', e => {
+  e.preventDefault();
+  const d = planDraft(), isNew = !planEditing;
+  const put = list => { const i = list.findIndex(x => x.id === d.id); if (i === -1) list.push(d); else list[i] = d; };
+  let text;
+  if (planKind === 'budget') { if (!d.name) return; data.plans.budgets[d.name] = d.limit; text = `${money(d.limit)} a month for ${d.name}.`; }
+  else if (planKind === 'subscription') { put(data.plans.subscriptions); text = `${isNew ? 'Subscription added' : 'Changes saved'}: ${money(perYear(d))} a year for ${d.name}.`; }
+  else { put(data.plans.recurring); text = d.paused ? `${d.name} is paused.` : `${isNew ? 'Recurring entry set up' : 'Changes saved'}. Next: ${d.name}, ${shortDate(d.next)}.`; }
+  closePlan();
+  savePlans(text);
+});
+
+el('plan-delete').addEventListener('click', () => {
+  const item = planEditing, kind = planKind;
+  const [icon, color] = kind === 'subscription' ? ['repeat', '#6E5A48'] : txLook({ type: kind === 'budget' ? 'expense' : item.kind, category: kind === 'budget' ? item.name : item.category });
+  askDelete({
+    kind: { budget: 'budget', subscription: 'subscription', recurring: 'recurring entry' }[kind], icon, color, name: item.name,
+    text: kind === 'recurring' ? 'Entries it already added stay.' : undefined,
+    meta: kind === 'budget' ? 'Monthly limit' : CYCLES[item.cycle][0], amount: money(item.limit ?? item.price ?? item.amount), tone: 'is-plain',
+  }, () => {
+    if (kind === 'budget') delete data.plans.budgets[item.name];
+    else { const key = kind === 'subscription' ? 'subscriptions' : 'recurring'; data.plans[key] = data.plans[key].filter(x => x.id !== item.id); }
+    saveData(data);
+    closePlan();
+    refreshAll();
+  });
+});
+
+// ── Plans: Freedom Goal. The numbers save when a box is left. ──
+
+let goalPick = null;
+const goalBoxes = { amount: ['goal-amount', 1e11], monthly: ['goal-monthly', 1e9], yearlyReturn: ['goal-return', 30] };
+const grouped = v => (v > 0 ? v.toLocaleString('en-US', { maximumFractionDigits: 2 }) : '');
+
+function fillGoal() {
+  for (const [key, [id]] of Object.entries(goalBoxes)) el(id).value = data.plans.goal ? grouped(data.plans.goal[key]) : '';
+}
+function typedGoal() {
+  const read = ([id, most]) => Math.min(most, Math.max(0, parseFloat(el(id).value.replace(/[^\d.]/g, '')) || 0));
+  const goal = { amount: read(goalBoxes.amount), monthly: read(goalBoxes.monthly), yearlyReturn: read(goalBoxes.yearlyReturn) };
+  return goal.amount > 0 ? goal : null;
+}
+
+function renderGoal() {
+  const goal = typedGoal();
+  el('goal-from').textContent = `You start from your net worth on the Assets screen, ${money(netWorth())} today.`;
+  el('goal-chart').hidden = true;
+  el('goal-bar').hidden = !goal;
+  if (!goal) {
+    el('goal-label').textContent = 'Estimated date';
+    setFigure('goal-head', 'Set your goal');
+    el('goal-wait').textContent = 'Type your numbers to see when you might get there.';
+    return;
+  }
+  const f = goalFigures(netWorth(), goal);
+  el('goal-label').textContent = f.label;
+  setFigure('goal-head', f.head);
+  el('goal-wait').textContent = [f.wait, f.note].filter(Boolean).join(' ').replace(/([a-z])( This counts)/, '$1.$2');
+  el('goal-bar').innerHTML = `<span style="flex-grow:${f.part}"${f.part ? '' : ' hidden'}></span><span class="is-rest" style="flex-grow:${1 - f.part}"${f.part < 1 ? '' : ' hidden'}></span>`;
+  el('goal-part').textContent = `${percent(f.start, goal.amount)} of the way to ${money(goal.amount)}`;
+  if (f.points.length < 2 || (f.months === null && !f.milestone)) return;
+
+  el('goal-chart').hidden = false;
+  const last = f.points[f.points.length - 1], aim = f.milestone ? f.milestone.value : goal.amount;
+  const high = Math.max(aim, ...f.points.map(p => p.value), 1), top = niceTop(high), low = Math.min(0, ...f.points.map(p => p.value)), base = low < 0 ? -niceTop(-low) : 0;
+  const x = p => (p.month / last.month) * 100, y = v => ((top - v) / (top - base)) * 100;
+  const line = key => 'M' + f.points.map(p => `${x(p).toFixed(2)} ${y(p[key]).toFixed(2)}`).join('L');
+  el('goal-area').setAttribute('d', `${line('value')}L100 ${y(0)}L0 ${y(0)}Z`);
+  el('goal-value').setAttribute('d', line('value'));
+  el('goal-put').setAttribute('d', line('put'));
+  el('goal-aim').setAttribute('d', `M0 ${y(aim)}H100`);
+  el('goal-top').textContent = shortMoney(top);
+  el('goal-end').textContent = f.when(last.month);
+  el('goal-aim-name').textContent = f.milestone ? 'Next milestone' : 'Goal';
+  const range = el('goal-range');
+  range.max = f.points.length - 1;
+  const show = i => {
+    const p = f.points[i], name = p.month ? f.when(p.month) : 'Today';
+    range.value = i;
+    range.setAttribute('aria-valuetext', `${name}: ${money(Math.round(p.value))}`);
+    el('goal-when').textContent = name;
+    el('goal-now').textContent = money(Math.round(p.value));
+    el('goal-without').textContent = `${money(Math.round(p.put))} without any return`;
+    el('goal-plot').style.setProperty('--x', `${x(p)}%`);
+    el('goal-plot').style.setProperty('--y', `${y(p.value)}%`);
+  };
+  show(Math.min(goalPick ?? range.max, f.points.length - 1));
+  range.oninput = () => { goalPick = Number(range.value); show(goalPick); };
+  const follow = e => {
+    const box = el('goal-plot').getBoundingClientRect(), m = ((e.clientX - box.left) / box.width) * last.month;
+    goalPick = f.points.reduce((best, p, i) => (Math.abs(p.month - m) < Math.abs(f.points[best].month - m) ? i : best), 0);
+    show(goalPick);
+  };
+  el('goal-plot').onpointerdown = follow;
+  el('goal-plot').onpointermove = e => { if (e.pointerType === 'mouse' || e.buttons) follow(e); };
+}
+
+el('goal-form').addEventListener('submit', e => { e.preventDefault(); document.activeElement.blur(); });
+el('goal-form').addEventListener('input', () => { goalPick = null; renderGoal(); });
+el('goal-form').addEventListener('change', () => {
+  const goal = typedGoal();
+  if (JSON.stringify(goal) === JSON.stringify(data.plans.goal)) return;
+  data.plans.goal = goal;
+  saveData(data);
+});
+el('goal-form').addEventListener('focusout', e => { if (!el('goal-form').contains(e.relatedTarget)) { fillGoal(); renderGoal(); } });
+
+// ── Hide amounts ──────────────────────────────────────────────────────────────
+
+function showEyes() {
+  document.querySelectorAll('.eye-btn').forEach(b => {
+    b.innerHTML = lineIcon(amountsHidden ? 'eyeOff' : 'eye');
+    b.setAttribute('aria-pressed', String(amountsHidden));
+  });
+}
+document.querySelectorAll('.eye-btn').forEach(b => b.addEventListener('click', () => {
+  amountsHidden = !amountsHidden;
+  localStorage.setItem('ft_hide', amountsHidden ? '1' : '');
+  showEyes();
+  refreshAll();
+  toast(amountsHidden ? 'Amounts are hidden.' : 'Amounts are showing.');
+}));
+showEyes();
+
+// ── Dark mode ──
+function showLook() {
+  const dark = document.documentElement.classList.contains('is-dark');
+  el('dark-switch').innerHTML = `${lineIcon(dark ? 'sun' : 'moon')}${dark ? 'Light mode' : 'Dark mode'}`;
+  el('dark-switch').setAttribute('aria-pressed', String(dark));
+}
+el('dark-switch').addEventListener('click', () => {
+  localStorage.setItem('ft_dark', document.documentElement.classList.toggle('is-dark') ? '1' : '');
+  showLook();
+});
+showLook();
+
+// ── Update every balance at once ──────────────────────────────────────────────
+
+const balancesModal = el('balances-modal');
+let balancesOpener = null;
+
+// True from the first of a month until the balances have been looked over.
+function balancesAreOld() {
+  const month = today().slice(0, 7);
+  if (!data.assets.length || localStorage.getItem('ft_balances_month') === month) return false;
+  if (SHARED) return !data.history.some(h => h.month.startsWith(month));
+  if (localStorage.getItem('ft_balances_month')) return true;
+  localStorage.setItem('ft_balances_month', month); // first visit since this was added
+  return false;
+}
+function balancesChecked() { localStorage.setItem('ft_balances_month', today().slice(0, 7)); }
+
+function openBalances() {
+  balancesOpener = document.activeElement;
+  const row = a => {
+    const owed = isLiability(a);
+    return `
+      <div class="balance-row">
+        <span class="ledger-icon" style="background:${owed ? DEBT_COLORS[0] : ASSET_COLORS[assetType(a)]}">${lineIcon(owed ? debtIcon(a.name) : assetType(a))}</span>
+        <label for="bal-${escHtml(a.id)}">${escHtml(a.name)}<small hidden>Was ${plainMoney(amountOf(a))}</small></label>
+        <span class="balance-box"><span aria-hidden="true">$</span><input type="number" step="0.01" inputmode="decimal" id="bal-${escHtml(a.id)}" data-bal="${escHtml(a.id)}" value="${amountOf(a)}" required /></span>
+      </div>`;
+  };
+  const group = (title, list) => (list.length ? `<h3>${title}</h3><div class="entry-list">${[...list].sort((a, b) => amountOf(b) - amountOf(a)).map(row).join('')}</div>` : '');
+  el('balances-list').innerHTML = group('Assets', data.assets.filter(a => !isLiability(a))) + group('Liabilities', data.assets.filter(isLiability));
+  balancesModal.classList.add('open');
+  balancesModal.querySelector('.entry-scroll').scrollTop = 0;
+}
+function closeBalances() {
+  balancesModal.classList.remove('open');
+  if (balancesOpener?.isConnected) balancesOpener.focus({ preventScroll: true });
+}
+['open-balances', 'balances-note-go'].forEach(id => el(id).addEventListener('click', openBalances));
+el('close-balances').addEventListener('click', closeBalances);
+balancesModal.addEventListener('click', e => { if (e.target === balancesModal) closeBalances(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && balancesModal.classList.contains('open')) closeBalances(); });
+el('balances-list').addEventListener('focusin', e => { if (e.target.matches('input')) e.target.select(); });
+el('balances-list').addEventListener('input', e => {
+  const a = data.assets.find(x => String(x.id) === e.target.dataset.bal);
+  e.target.closest('.balance-row').querySelector('small').hidden = !a || parseFloat(e.target.value) === amountOf(a);
+});
+el('balances-form').addEventListener('submit', e => {
+  e.preventDefault();
+  // Only what was typed over changes, so a balance the other person just updated stays.
+  el('balances-list').querySelectorAll('input').forEach(input => {
+    const i = data.assets.findIndex(a => String(a.id) === input.dataset.bal), value = parseFloat(input.value);
+    if (i !== -1 && value !== parseFloat(input.defaultValue)) data.assets[i] = { ...data.assets[i], value };
+  });
+  balancesChecked();
+  const saving = saveData(data);
+  closeBalances();
+  refreshAll();
+  const done = () => toast(`Balances updated. ${money(netWorth())} net worth now.`);
+  if (saving) saving.then(ok => ok && done()); else done();
+});
+
+// ── Reports: a month or year as a CSV file, or a page to print or save as a PDF ──
+
+const reportModal = el('report-modal');
+let reportYear = true, reportOpener = null;
+
+function openReport() {
+  reportOpener = document.activeElement;
+  reportYear = true;
+  fillReport(el('summary-year').value);
+  reportModal.classList.add('open');
+}
+function fillReport(keep) {
+  const size = reportYear ? 4 : 7, now = today().slice(0, size);
+  const list = [...new Set([now, ...data.transactions.map(t => t.date.slice(0, size))])].sort().reverse();
+  fillSelect(el('report-period'), list.map(p => [p, periodName(p)]));
+  el('report-period').value = list.includes(keep) ? keep : list.find(p => p.startsWith(String(keep).slice(0, 4))) || now;
+  reportModal.querySelectorAll('[data-report]').forEach(b => b.setAttribute('aria-pressed', String((b.dataset.report === 'year') === reportYear)));
+  showReport();
+}
+function reportEntries() {
+  const period = el('report-period').value;
+  return { period, txs: data.transactions.filter(t => t.date.startsWith(period)).sort((a, b) => a.date.localeCompare(b.date)) };
+}
+function showReport() {
+  const { period, txs } = reportEntries();
+  const line = (name, value) => `<div><dt>${name}</dt><dd>${value}</dd></div>`;
+  el('report-facts').innerHTML = line('Transactions', txs.length.toLocaleString('en-US')) + line('Income', money(sumType(txs, 'income'))) + line('Spent', money(sumType(txs, 'expense'))) + line('Invested', money(sumType(txs, 'investment')));
+  ['report-pdf', 'report-csv'].forEach(id => { el(id).disabled = !txs.length; });
+  el('report-note').textContent = txs.length ? 'The PDF opens your print window: choose “Save as PDF”. The CSV opens in Numbers, Excel and Google Sheets. Both show your real amounts, even while amounts are hidden.' : `There’s nothing in ${periodName(period)} to export.`;
+}
+function closeReport() {
+  reportModal.classList.remove('open');
+  if (reportOpener?.isConnected) reportOpener.focus({ preventScroll: true });
+}
+
+// Expenses are below zero, so a spreadsheet can add up the column.
+function reportCSV(txs) {
+  const cell = v => {
+    let text = String(v);
+    if (/^[=+@\t]/.test(text)) text = `'${text}`; // a spreadsheet would run it as a formula
+    return /[",\n\r]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
+  };
+  const rows = txs.map(t => [t.date, t.type[0].toUpperCase() + t.type.slice(1), cell(t.description), cell(t.category), (t.type === 'expense' ? -t.amount : t.amount).toFixed(2), cell(t.notes || '')].join(','));
+  return '\uFEFF' + ['Date,Type,Description,Category,Amount,Notes', ...rows].join('\r\n') + '\r\n';
+}
+
+function reportHTML(period, txs) {
+  const income = sumType(txs, 'income'), expense = sumType(txs, 'expense'), invested = sumType(txs, 'investment'), left = income - expense, m = plainMoney;
+  const facts = [['Income', m(income)], ['Spent', m(expense)], ['Invested', m(invested)], [left < -0.004 ? 'Overspent' : 'Left after spending', m(Math.abs(left))], ...(income > 0 ? [['Savings rate', rateText(left / income)]] : [])];
+  const groups = new Map();
+  txs.filter(t => t.type === 'expense').forEach(t => groups.set(t.category, (groups.get(t.category) || 0) + t.amount));
+  const table = (heads, rows) => `<table><thead><tr>${heads.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${r.map(c => `<td>${escHtml(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+  const months = period.length === 4 ? MONTHS.map((_, i) => [longMonth(i), txs.filter(t => Number(t.date.slice(5, 7)) === i + 1)]).filter(([, list]) => list.length) : [];
+  return `
+    <header><p>Soldier to Millionaire</p><h1>${periodName(period)} report</h1></header>
+    <dl>${facts.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl>
+    ${groups.size ? `<h2>Spending by category</h2>${table(['Category', 'Share', 'Amount'], [...groups].sort((a, b) => b[1] - a[1]).map(([n, v]) => [n, percent(v, expense), m(v)]))}` : ''}
+    ${months.length ? `<h2>Month by month</h2>${table(['Month', 'Income', 'Spent', 'Invested', 'Left'], months.map(([n, list]) => { const i = sumType(list, 'income'), e = sumType(list, 'expense'); return [n, m(i), m(e), m(sumType(list, 'investment')), m(i - e)]; }))}` : ''}
+    <h2>Transactions</h2>${table(['Date', 'Description', 'Category', 'Amount'], txs.map(t => [shortDate(t.date), t.description, txKind(t), ({ income: '+', expense: '-' }[t.type] || '') + m(t.amount)]))}
+    <footer>Made on ${shortDate(today(), true)}. A personal record, not financial advice.</footer>`;
+}
+
+el('open-report').addEventListener('click', openReport);
+el('close-report').addEventListener('click', closeReport);
+el('report-period').addEventListener('change', showReport);
+reportModal.addEventListener('click', e => {
+  if (e.target === reportModal) return closeReport();
+  const btn = e.target.closest('[data-report]');
+  if (!btn) return;
+  const before = el('report-period').value;
+  reportYear = btn.dataset.report === 'year';
+  fillReport(reportYear ? before.slice(0, 4) : before);
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && reportModal.classList.contains('open')) closeReport(); });
+el('report-csv').addEventListener('click', () => {
+  const { period, txs } = reportEntries();
+  const url = URL.createObjectURL(new Blob([reportCSV(txs)], { type: 'text/csv;charset=utf-8' }));
+  Object.assign(document.createElement('a'), { href: url, download: `soldier-to-millionaire-${period}.csv` }).click();
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
+  closeReport();
+  toast('Your CSV file is ready.');
+});
+el('report-pdf').addEventListener('click', () => {
+  const { period, txs } = reportEntries(), title = document.title;
+  el('print-report').innerHTML = reportHTML(period, txs);
+  document.title = `soldier-to-millionaire-${period}`; // becomes the file's name
+  addEventListener('afterprint', () => { document.title = title; }, { once: true });
+  closeReport();
+  print();
+});
+
 // ── Export / Import ───────────────────────────────────────────────────────────
 
 let toastTimer;
@@ -1433,7 +2229,8 @@ function toast(text) {
 }
 
 function exportBackup() {
-  const payload = JSON.stringify({ version: 1, exportedAt: new Date().toISOString(), ...data }, null, 2);
+  const { transactions, assets, history, plans } = data;
+  const payload = JSON.stringify({ version: 1, exportedAt: new Date().toISOString(), transactions, assets, history, ...(plansEmpty(plans) ? {} : { moneyMuster: plans }) }, null, 2);
   const url = URL.createObjectURL(new Blob([payload], { type: 'application/json' }));
   const a = document.createElement('a');
   a.href = url;
@@ -1457,7 +2254,11 @@ function readBackup(text) {
   const past = file.history ?? [];
   const okMonth = h => h && /^\d{4}-(0[1-9]|1[0-2])-01$/.test(h.month) && Number.isFinite(number(h.owned)) && Number.isFinite(number(h.owed));
   if (!file.transactions.every(okTx) || !file.assets.every(okAsset) || !Array.isArray(past) || !past.every(okMonth)) return null;
+  // Older backups have no plans, and then the ones here stay.
+  const plans = file.moneyMuster == null ? null : readPlans(file.moneyMuster);
+  if (file.moneyMuster != null && !plans) return null;
   return {
+    plans,
     exportedAt: file.exportedAt,
     add: file.add === true, // a file of extra entries, which joins what is there and replaces nothing
     transactions: file.transactions.map(t => ({ ...t, id: t.id ?? uid(), amount: number(t.amount), description: text_(t.description), category: text_(t.category) || 'Other', notes: text_(t.notes) })),
@@ -1533,11 +2334,13 @@ document.getElementById('import-go').addEventListener('click', () => {
   const join = (now, more) => { const ids = new Set(now.map(e => String(e.id))); return [...now, ...more.filter(e => !ids.has(String(e.id)))]; };
   data.transactions = add ? join(data.transactions, pendingImport.transactions) : pendingImport.transactions;
   data.assets = add ? join(data.assets, pendingImport.assets) : pendingImport.assets;
+  if (!add && pendingImport.plans) data.plans = pendingImport.plans;
   if (!SHARED) {
     if (!add) data.history = pendingImport.history;
     localStorage.setItem('ft_seeded', '1'); // prevent re-seeding
     localStorage.removeItem('ft_samples_gone'); // an old backup can still hold samples
   }
+  catchUp();
   saveData(data);
   closeImport();
   refreshAll();
@@ -1583,12 +2386,13 @@ if (SHARED) {
   (async () => {
     await load('/finance-app/shared-config.js?v=2');
     await load('/finance-app/supabase-2.118.0.js');
-    await load('/finance-app/shared.js?v=6');
+    await load('/finance-app/shared.js?v=9');
   })().catch(() => { document.getElementById('signin-error').textContent = 'This page didn’t load fully. Refresh to try again.'; });
 } else {
   seedDemoData();
   data = loadData();
-  recordMonth(data); // so a month without changes still gets its point
+  catchUp();
+  saveData(data); // so a month without changes still gets its point
   renderDashboard();
   populateYearSelects();
 
