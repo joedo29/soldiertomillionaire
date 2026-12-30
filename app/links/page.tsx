@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import Image from 'next/image'
+import SanityImage from '@/components/SanityImage'
 import Link from 'next/link'
 import { client, recentPostsQuery, urlFor } from '@/lib/sanity'
 import type { Post } from '@/lib/types'
@@ -76,7 +77,7 @@ export default async function LinksPage() {
           <Link href={`/blog/${latest.slug.current}`} className="lk-latest">
             {latest.mainImage && (
               <div className="lk-latest-img">
-                <Image
+                <SanityImage
                   src={urlFor(latest.mainImage).width(800).height(420).url()}
                   alt={latest.mainImage.alt ?? latest.title}
                   width={800}

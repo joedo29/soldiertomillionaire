@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import BrandIcon from '@/components/BrandIcon'
-import Image from 'next/image'
+import SanityImage from '@/components/SanityImage'
 import { urlFor } from '@/lib/sanity'
 import type { Post } from '@/lib/types'
 
@@ -15,7 +15,7 @@ export default function PostCard({ post }: { post: Post }) {
     <Link href={`/blog/${post.slug.current}`} className="post-card">
       <div className="post-card-img">
         {post.mainImage ? (
-          <Image
+          <SanityImage
             src={urlFor(post.mainImage).width(600).height(338).url()}
             alt={post.mainImage.alt ?? post.title}
             width={600}

@@ -3,7 +3,7 @@
 import { useMemo, useState } from 'react'
 import BrandIcon from '@/components/BrandIcon'
 import Link from 'next/link'
-import Image from 'next/image'
+import SanityImage from '@/components/SanityImage'
 import PostCard from '@/components/PostCard'
 import RevealGroup from '@/components/RevealGroup'
 import { urlFor } from '@/lib/sanity'
@@ -144,7 +144,7 @@ function Featured({ post }: { post: Post }) {
     <Link href={`/blog/${post.slug.current}`} className="bx-featured">
       <div className="bx-featured-img">
         {post.mainImage ? (
-          <Image
+          <SanityImage
             src={urlFor(post.mainImage).width(1200).height(675).url()}
             alt={post.mainImage.alt ?? post.title}
             width={1200}

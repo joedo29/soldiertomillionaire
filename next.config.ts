@@ -7,7 +7,10 @@ const nextConfig: NextConfig = {
     '/blog/*/opengraph-image': ['./assets/fonts/*'],
   },
   images: {
-    remotePatterns: [{ protocol: 'https', hostname: 'cdn.sanity.io' }],
+    // Vercel's free plan counts every picture size it makes. Five widths cover phones to laptops;
+    // Next.js offers 16 by default, and crawlers request them all.
+    deviceSizes: [640, 1080, 1920],
+    imageSizes: [256, 384],
   },
   async redirects() {
     return [

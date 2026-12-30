@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import BrandIcon from '@/components/BrandIcon'
-import Image from 'next/image'
+import SanityImage from '@/components/SanityImage'
 import Link from 'next/link'
 import Script from 'next/script'
 import { notFound } from 'next/navigation'
@@ -57,7 +57,7 @@ const portableComponents = {
   types: {
     image: ({ value }: { value: { asset: { _ref: string }; alt?: string } }) => (
       <figure className="post-inline-figure">
-        <Image
+        <SanityImage
           src={urlFor(value).width(1100).url()}
           alt={value.alt ?? ''}
           width={1100}
@@ -152,7 +152,7 @@ export default async function PostPage(
         <div className="post-container">
           {post.mainImage && (
             <div className="post-cover">
-              <Image
+              <SanityImage
                 src={urlFor(post.mainImage).width(1400).height(760).url()}
                 alt={post.mainImage.alt ?? post.title}
                 width={1400}

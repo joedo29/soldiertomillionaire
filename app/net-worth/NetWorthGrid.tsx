@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import Image from 'next/image'
+import SanityImage from '@/components/SanityImage'
 import { urlFor } from '@/lib/sanity'
 import type { NetWorthAsset } from '@/lib/types'
 
@@ -52,7 +52,7 @@ export default function NetWorthGrid({ assets }: { assets: NetWorthAsset[] }) {
               ✕
             </button>
             {active.screenshot && (
-              <Image
+              <SanityImage
                 src={urlFor(active.screenshot).width(1000).url()}
                 alt={active.screenshot.alt ?? `${active.name} screenshot`}
                 width={1000}
