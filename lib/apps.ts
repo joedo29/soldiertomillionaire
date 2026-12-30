@@ -11,6 +11,8 @@ export interface AppInfo {
   features: string[]
   /** Pictures in public/apps/<slug>/, with a description for people who can't see them. */
   screenshots: { file: string; alt: string }[]
+  /** The three that fan out at the top of the app's page: left, middle and right. Without it, the first three. */
+  front?: [string, string, string]
   /** Add this when the app is live. Until then the page says "Coming to the App Store". */
   appStoreUrl?: string
   /** A short line under the App Store button, such as what the next version adds. Remove it once it's out. */
@@ -59,6 +61,7 @@ export const apps: AppInfo[] = [
       'Works without the internet',
       'A grown-ups area, behind a multiplication question, where you can record the lessons and stories in your own voice',
     ],
+    front: ['v16-1.jpg', 'v16-4.jpg', 'v16-2.jpg'],
     screenshots: [
       { file: 'v16-1.jpg', alt: 'The letters path, with A finished and B next' },
       { file: 'v16-2.jpg', alt: 'A page of The Three Bears, with the sentence Pip is reading highlighted' },
@@ -103,6 +106,7 @@ export const apps: AppInfo[] = [
       'Keeps a searchable history, with favorites',
       'Has a home screen widget that opens the scanner',
     ],
+    front: ['v12-1.jpg', 'v11-5.jpg', 'v11-6.jpg'],
     screenshots: [
       { file: 'v12-1.jpg', alt: 'A finished Wi-Fi sign in the Chalkboard style, with a café logo, ready to print' },
       { file: 'v12-2.jpg', alt: 'The sign form, with a live preview, colors and the row of sign styles' },
@@ -145,6 +149,7 @@ export const apps: AppInfo[] = [
       'Times your focus and breaks, with the countdown on your Lock Screen',
       'Works without the internet',
     ],
+    front: ['1.jpg', '4.jpg', '2.jpg'],
     screenshots: [
       { file: '1.jpg', alt: 'The Bedtime screen, with a Start Bedtime button and what one tap does' },
       { file: '2.jpg', alt: 'The Sounds screen, with three of three sounds picked: brown noise, rain and thunder' },
@@ -189,6 +194,7 @@ export const apps: AppInfo[] = [
       'Exports any month or year as a PDF or a spreadsheet file',
       'Moves your entries to and from the free tracker on this website with a backup file',
     ],
+    front: ['3.jpg', '1.jpg', '6.jpg'],
     screenshots: [
       { file: '1.jpg', alt: 'The Dashboard for December, with what is left after spending, income, expenses, investments and total assets' },
       { file: '2.jpg', alt: 'Adding a grocery expense of $62.40 with the number pad' },

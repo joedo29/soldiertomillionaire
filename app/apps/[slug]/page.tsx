@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import Image from 'next/image'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
+import AppScreens from '@/components/AppScreens'
 import { apps, appStatus, SUPPORT_EMAIL } from '@/lib/apps'
 
 type Props = { params: Promise<{ slug: string }> }
@@ -62,13 +63,7 @@ export default async function AppPage({ params }: Props) {
         </nav>
       </header>
 
-      {app.screenshots.length > 0 && (
-        <div className="ap-shots" role="region" aria-label={`${app.name} screenshots`} tabIndex={0}>
-          {app.screenshots.map((s, i) => (
-            <Image key={s.file} src={`/apps/${slug}/${s.file}`} alt={s.alt} width={720} height={1564} sizes="250px" priority={i < 3} />
-          ))}
-        </div>
-      )}
+      <AppScreens name={app.name} slug={slug} screenshots={app.screenshots} front={app.front} />
 
       <section className="ap-section">
         <h2>What it does</h2>
