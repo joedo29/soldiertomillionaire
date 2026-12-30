@@ -2057,13 +2057,15 @@ showEyes();
 // ── Dark mode ──
 function showLook() {
   const dark = document.documentElement.classList.contains('is-dark');
-  el('dark-switch').innerHTML = `${lineIcon(dark ? 'sun' : 'moon')}${dark ? 'Light mode' : 'Dark mode'}`;
-  el('dark-switch').setAttribute('aria-pressed', String(dark));
+  document.querySelectorAll('.look-btn').forEach(b => {
+    b.querySelector('.look-icon').innerHTML = lineIcon('moon');
+    b.setAttribute('aria-checked', String(dark));
+  });
 }
-el('dark-switch').addEventListener('click', () => {
+document.querySelectorAll('.look-btn').forEach(b => b.addEventListener('click', () => {
   localStorage.setItem('ft_dark', document.documentElement.classList.toggle('is-dark') ? '1' : '');
   showLook();
-});
+}));
 showLook();
 
 // ── Update every balance at once ──────────────────────────────────────────────

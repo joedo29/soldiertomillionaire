@@ -9,7 +9,7 @@
   <link rel="canonical" href="https://www.soldiertomillionaire.com/tracker" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/finance-app/styles.css?v=2026-12-29e" />
+  <link rel="stylesheet" href="/finance-app/styles.css?v=2026-12-30a" />
   <script>if (/^\/family\/?$/.test(location.pathname)) document.documentElement.classList.add('is-shared'); if (localStorage.getItem('ft_dark')) document.documentElement.classList.add('is-dark')</script>
 </head>
 <body>
@@ -58,6 +58,7 @@
           Plan
         </a>
       </nav>
+      <button type="button" class="look-btn side-look" role="switch" aria-checked="false"><span class="look-icon"></span>Dark mode<span class="look-track" aria-hidden="true"></span></button>
       <button type="button" class="nw-hero side-worth" id="side-worth">
         <span class="side-worth-top"><span class="nw-hero-label">Net worth</span><svg class="ledger-chevron" viewBox="0 0 8 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.500 1.500L7 7l-5.500 5.500"/></svg></span>
         <span class="nw-hero-value" id="sidebar-net-worth">$0</span>
@@ -124,7 +125,7 @@
             </div>
             <div class="ledger-row">
               <span class="ledger-icon" style="background:#55468A"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.500A8.500 8.500 0 1 1 9.500 4a7 7 0 0 0 10.500 10.500z"/></svg></span>
-              <span class="ledger-text"><span class="ledger-name">Turn on dark mode</span><span class="ledger-meta">The button is at the bottom of the Dashboard.</span></span>
+              <span class="ledger-text"><span class="ledger-name">Turn on dark mode</span><span class="ledger-meta">The switch is in the menu on a computer, and at the top of every screen on a phone.</span></span>
             </div>
           </div>
         </section>
@@ -173,7 +174,10 @@
 
     <!-- Main Content -->
     <main class="main">
-        <a href="/" class="site-back" aria-label="Back to the Soldier to Millionaire website"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.500 6L8.500 12l6 6"/></svg>Soldier to Millionaire</a>
+        <div class="phone-top">
+          <a href="/" class="site-back" aria-label="Back to the Soldier to Millionaire website"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.500 6L8.500 12l6 6"/></svg>Soldier to Millionaire</a>
+          <button type="button" class="look-btn phone-look" role="switch" aria-checked="false"><span class="look-icon"></span>Dark mode</button>
+        </div>
       <!-- Dashboard Page -->
       <div class="page active" id="page-dashboard">
         <div class="page-header">
@@ -308,7 +312,6 @@
           <div class="card-header"><h3>Recent Transactions</h3></div>
           <div id="recent-list" class="ledger-list"></div>
         </div>
-        <p class="look-foot"><button type="button" id="dark-switch" aria-pressed="false"></button></p>
         <p class="shared-foot"><span id="shared-me"></span><button type="button" id="sign-out">Sign out</button></p>
       </div>
 
@@ -839,6 +842,6 @@
     </button>
   </nav>
 
-  <script src="/finance-app/app.js?v=2026-12-29e"></script>
+  <script src="/finance-app/app.js?v=2026-12-30a"></script>
 </body>
 </html>
