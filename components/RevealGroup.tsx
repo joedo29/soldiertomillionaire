@@ -5,8 +5,8 @@ import { useEffect, useRef } from 'react'
 // Each direct child rises in once as it scrolls into view; neighbours in a row arrive a beat apart.
 // Anything already on screen when the page loads stays put, and without JavaScript or with reduced
 // motion everything is simply visible.
-export default function RevealGroup({ className = '', children }: { className?: string; children: React.ReactNode }) {
-  const ref = useRef<HTMLDivElement>(null)
+export default function RevealGroup({ as: Tag = 'div', className = '', children }: { as?: 'div' | 'ul'; className?: string; children: React.ReactNode }) {
+  const ref = useRef<HTMLDivElement & HTMLUListElement>(null)
 
   useEffect(() => {
     const root = ref.current
@@ -31,5 +31,5 @@ export default function RevealGroup({ className = '', children }: { className?: 
     return () => io.disconnect()
   }, [])
 
-  return <div ref={ref} className={`rv ${className}`}>{children}</div>
+  return <Tag ref={ref} className={`rv ${className}`}>{children}</Tag>
 }

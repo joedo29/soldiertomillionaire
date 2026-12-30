@@ -1,8 +1,9 @@
 import type { Metadata } from 'next'
 import Image from 'next/image'
 import Link from 'next/link'
-import { apps, appStatus } from '@/lib/apps'
+import { apps, appStatus, fanOf } from '@/lib/apps'
 import { websites } from '@/lib/projects'
+import FanIn from '@/components/FanIn'
 import RevealGroup from '@/components/RevealGroup'
 
 const URL = 'https://www.soldiertomillionaire.com/projects'
@@ -50,14 +51,14 @@ export default function ProjectsPage() {
             </ul>
             <span className="rx-pill rx-pill-gold">See the app</span>
           </div>
-          <div className="pj-phones" aria-hidden="true">
-            {featured.screenshots.slice(0, 3).map((s) => (
+          <FanIn className="pj-phones" hidden>
+            {fanOf(featured).map((s) => (
               <Image key={s.file} src={`/apps/${featured.slug}/${s.file}`} alt="" width={720} height={1564} sizes="240px" priority />
             ))}
-          </div>
+          </FanIn>
         </Link>
         {others.length > 0 && (
-          <ul className="pj-list">
+          <RevealGroup as="ul" className="pj-list">
             {others.map((app) => (
               <li key={app.slug}>
                 <Link href={`/apps/${app.slug}`}>
@@ -71,7 +72,7 @@ export default function ProjectsPage() {
                 </Link>
               </li>
             ))}
-          </ul>
+          </RevealGroup>
         )}
       </section>
 

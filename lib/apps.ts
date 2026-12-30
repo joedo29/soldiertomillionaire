@@ -25,6 +25,10 @@ export interface AppInfo {
   extraPrivacy?: { heading: string; text: string }[]
 }
 
+/** The screenshots that fan out: left, middle and right. Without a choice, the first one stands in the middle. */
+export const fanOf = ({ screenshots, front }: Pick<AppInfo, 'screenshots' | 'front'>) =>
+  (front ?? [1, 0, 2].map((i) => screenshots[i]?.file)).flatMap((file) => screenshots.filter((s) => s.file === file))
+
 /** Shown on /projects. It changes by itself once the app has an appStoreUrl. */
 export const appStatus = (app: AppInfo) => (app.appStoreUrl ? 'On the App Store' : 'Coming to the App Store')
 

@@ -2,7 +2,8 @@
 
 import Image from 'next/image'
 import { useEffect, useRef, useState } from 'react'
-import type { AppInfo } from '@/lib/apps'
+import FanIn from '@/components/FanIn'
+import { fanOf, type AppInfo } from '@/lib/apps'
 
 // The screenshots on an app's page, the same way as on dogtagsites.com/apps: three fan out as they
 // scroll into view, and the rest sit in a row. In the row, a screen lifts under the mouse, or when it
@@ -10,26 +11,13 @@ import type { AppInfo } from '@/lib/apps'
 type Props = Pick<AppInfo, 'name' | 'slug' | 'screenshots' | 'front'>
 
 export default function AppScreens({ name, slug, screenshots, front }: Props) {
-  const stage = useRef<HTMLDivElement>(null)
   const rail = useRef<HTMLUListElement>(null)
-  const [shown, setShown] = useState(false)
   const [focus, setFocus] = useState(-1)
   const [ends, setEnds] = useState({ start: true, end: false })
 
-  // Left, middle and right. Without a choice, the first screenshot stands in the middle.
-  const files = front ?? [1, 0, 2].map((i) => screenshots[i]?.file)
-  const fan = files.flatMap((file) => screenshots.filter((s) => s.file === file))
+  const fan = fanOf({ screenshots, front })
   const fanned = fan.length === 3
   const rest = fanned ? screenshots.filter((s) => !fan.includes(s)) : screenshots
-
-  useEffect(() => {
-    if (!stage.current) return
-    const io = new IntersectionObserver(([e]) => {
-      if (e.isIntersecting) { setShown(true); io.disconnect() }
-    }, { rootMargin: '0px 0px -12% 0px', threshold: 0.15 })
-    io.observe(stage.current)
-    return () => io.disconnect()
-  }, [])
 
   useEffect(() => {
     const el = rail.current
@@ -66,11 +54,11 @@ export default function AppScreens({ name, slug, screenshots, front }: Props) {
   return (
     <>
       {fanned && (
-        <div ref={stage} className={`ap-stage${shown ? ' is-in' : ''}`}>
+        <FanIn className="ap-stage">
           {fan.map((s) => (
             <Image key={s.file} src={`/apps/${slug}/${s.file}`} alt={s.alt} width={720} height={1564} sizes="(min-width: 700px) 290px, 42vw" priority />
           ))}
-        </div>
+        </FanIn>
       )}
       {rest.length > 0 && (
         <section className="ap-more" aria-label={fanned ? `More ${name} screens` : `${name} screens`}>
