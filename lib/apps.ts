@@ -319,4 +319,53 @@ export const apps: AppInfo[] = [
       },
     ],
   },
+  {
+    slug: 'photo-muster',
+    name: 'Photo Muster',
+    tagline: 'Find the extra copies in your photo library, swipe through the rest, and free up space. You confirm everything before it’s deleted.',
+    audience: 'For everyone',
+    devices: 'iPhone',
+    price: 'Free',
+    features: [
+      'Finds exact duplicates and very similar photos, and suggests the best one to keep',
+      'Lists your screenshots, screen recordings, blurry photos and largest videos, each with its size',
+      'Reviews a month at a time: swipe left to mark, right to keep, and undo any choice',
+      'Quick Clean gathers extra copies, old screenshots and more in one place. It only marks them',
+      'Has short rounds of 20 random photos, and On This Day from past years',
+      'Lets you start right away, while the first check is still running',
+      'Deletes nothing until you confirm, and then your iPhone asks once more',
+      'Moves deleted items to Recently Deleted in Apple’s Photos app, where you can bring them back for about 30 days',
+      'Shows how much space you’ve freed. The space comes back once Recently Deleted is emptied',
+      'Can remind you once a month, if you turn that on',
+    ],
+    front: ['3.jpg', '1.jpg', '2.jpg'],
+    screenshots: [
+      { file: '1.jpg', alt: 'The Storage screen, with the space freed, Quick Clean, and a colored bar of what the library holds' },
+      { file: '2.jpg', alt: 'A month being reviewed, with a photo in the middle and buttons to mark or keep it' },
+      { file: '3.jpg', alt: 'The Review screen, with how to swipe, a quick round and photos from this day in past years' },
+      { file: '4.jpg', alt: 'Similar photos in groups, with the suggested one outlined in gold' },
+      { file: '5.jpg', alt: 'Quick Clean, with switches for extra copies, old screenshots and old screen recordings' },
+      { file: '6.jpg', alt: 'The Marked screen, with how much space the marked photos would free' },
+    ],
+    policyDate: 'December 31, 2026',
+    saves: 'what it found out about your photos, such as their size, how sharp they are and which ones look alike, plus which photos you marked, kept or deleted, and your settings. It doesn’t keep copies of your photos',
+    extraPrivacy: [
+      {
+        heading: 'Your photos and videos',
+        text: 'The app asks to see your photo library so it can find copies, blurry shots and large files. You can share all of your photos or only some, and change that later in your iPhone’s Settings. Your iPhone does all of the checking itself. No photo or video is sent to me or to a server.',
+      },
+      {
+        heading: 'Photos kept in iCloud',
+        text: 'If you use iCloud Photos, some photos may be on your iPhone only as small copies. When you look at one, your iPhone gets the clear version from your own iCloud account. Videos come from there when you tap Play. You can turn the clear previews off in the app’s Settings. Checking your library never downloads anything.',
+      },
+      {
+        heading: 'Deleting photos',
+        text: 'The app deletes only the photos you mark and confirm, and your iPhone asks you once more. They go to Recently Deleted in Apple’s Photos app for about 30 days. With iCloud Photos, they’re deleted on your other devices too.',
+      },
+      {
+        heading: 'Notifications',
+        text: 'The monthly reminder is off until you turn it on. Your iPhone sends it itself, and nothing goes through a server.',
+      },
+    ],
+  },
 ]
