@@ -121,7 +121,6 @@ export const apps: AppInfo[] = [
       { file: 'v11-7.jpg', alt: 'The scan history, with favorites at the top' },
     ],
     appStoreUrl: 'https://apps.apple.com/app/id6851747167',
-    comingNext: 'Six new sign styles and business names are coming in version 1.2.',
     policyDate: 'December 27, 2026',
     saves: 'your scan history, which scans are favorites, and the codes and signs you make, with their logos and colors. That includes any Wi-Fi passwords in them',
     extraPrivacy: [
@@ -163,6 +162,7 @@ export const apps: AppInfo[] = [
       { file: '6.jpg', alt: 'The list of starter mixes, with Rainy Night playing' },
       { file: '7.jpg', alt: 'The focus countdown on the Lock Screen' },
     ],
+    appStoreUrl: 'https://apps.apple.com/app/id6853344668',
     policyDate: 'December 28, 2026',
     saves: 'the mixes you make, the last mix you played, your timers, alarm, bedtime routine and settings, and how many focus rounds you finished today',
     extraPrivacy: [
