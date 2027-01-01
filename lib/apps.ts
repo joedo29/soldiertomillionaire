@@ -254,6 +254,7 @@ export const apps: AppInfo[] = [
       { file: '6.jpg', alt: 'The Progress screen, with check-ins for the last seven days and a list of streaks' },
       { file: '7.jpg', alt: 'The Habits screen, with five habits, their schedules and reminder times' },
     ],
+    appStoreUrl: 'https://apps.apple.com/app/id6854162694',
     policyDate: 'December 30, 2026',
     saves: 'the habits you add, with their icons, colors, schedules and reminder times, the days you checked in, and your settings',
     extraPrivacy: [
