@@ -63,14 +63,16 @@ export default async function AppPage({ params }: Props) {
         </nav>
       </header>
 
-      <AppScreens name={app.name} slug={slug} screenshots={app.screenshots} front={app.front} />
+      {app.screenshots.length > 0 && <AppScreens name={app.name} slug={slug} screenshots={app.screenshots} front={app.front} />}
 
-      <section className="ap-section">
-        <h2>What it does</h2>
-        <ul className="ap-features">
-          {app.features.map((feature) => <li key={feature}>{feature}</li>)}
-        </ul>
-      </section>
+      {app.features.length > 0 && (
+        <section className="ap-section">
+          <h2>What it does</h2>
+          <ul className="ap-features">
+            {app.features.map((feature) => <li key={feature}>{feature}</li>)}
+          </ul>
+        </section>
+      )}
 
       <section className="ap-section" id="support">
         <div className="ap-support">
@@ -84,33 +86,59 @@ export default async function AppPage({ params }: Props) {
         <h2>Privacy policy</h2>
         <div className="prose">
           <p>For the {app.name} app. Last updated {app.policyDate}.</p>
-          <p className="ap-short">
-            <strong>
-              {app.name} collects no personal data. It has no accounts, and everything you do in it stays on your device.
-            </strong>
-          </p>
+          {app.ownPolicy ? (
+            <>
+              <p className="ap-short"><strong>{app.ownPolicy.short}</strong></p>
+              {app.ownPolicy.sections.map((s) => (
+                <div key={s.heading}>
+                  <h3>{s.heading}</h3>
+                  <p>{s.text}</p>
+                  {s.list && (
+                    <ul>
+                      {s.list.map((item) => (
+                        <li key={item.text}>
+                          {item.name && <><strong>{item.name}</strong>, </>}
+                          {item.text}
+                          {item.href && <>{' '}<a href={item.href}>{item.link}</a>.</>}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                  {s.after && <p>{s.after}</p>}
+                </div>
+              ))}
+            </>
+          ) : (
+            <>
+              <p className="ap-short">
+                <strong>
+                  {app.name} collects no personal data. It has no accounts, and everything you do in it stays on your device.
+                </strong>
+              </p>
 
-          <h3>What stays on your device</h3>
-          <p>
-            The app saves {app.saves}. This is stored only on your device, and I can’t see it. If you back up your
-            device, Apple may include the app’s data in your own backup.
-          </p>
+              <h3>What stays on your device</h3>
+              <p>
+                The app saves {app.saves}. This is stored only on your device, and I can’t see it. If you back up your
+                device, Apple may include the app’s data in your own backup.
+              </p>
 
-          <h3>Accounts, ads and tracking</h3>
-          <p>
-            There is nothing to sign up for or sign in to. The app contains no ads, analytics or tracking tools, and I
-            don’t share or sell any information, because the app never gives me any.
-          </p>
+              <h3>Accounts, ads and tracking</h3>
+              <p>
+                There is nothing to sign up for or sign in to. The app contains no ads, analytics or tracking tools, and I
+                don’t share or sell any information, because the app never gives me any.
+              </p>
 
-          {app.extraPrivacy?.map((s) => (
-            <div key={s.heading}>
-              <h3>{s.heading}</h3>
-              <p>{s.text}</p>
-            </div>
-          ))}
+              {app.extraPrivacy?.map((s) => (
+                <div key={s.heading}>
+                  <h3>{s.heading}</h3>
+                  <p>{s.text}</p>
+                </div>
+              ))}
 
-          <h3>Deleting your data</h3>
-          <p>Deleting the app from your device removes everything it saved there.</p>
+              <h3>Deleting your data</h3>
+              <p>Deleting the app from your device removes everything it saved there.</p>
+            </>
+          )}
 
           <h3>If you email me</h3>
           <p>I’ll have your email address and what you wrote. I use them only to reply to you.</p>

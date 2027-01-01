@@ -23,11 +23,18 @@ export interface AppInfo {
   saves: string
   /** Extra policy sections, for an app that asks for the camera, microphone, location and so on. */
   extraPrivacy?: { heading: string; text: string }[]
+  /** For an app that sends something off the device. It replaces the usual policy, which says nothing leaves. */
+  ownPolicy?: { short: string; sections: { heading: string; text: string; list?: { name?: string; text: string; href?: string; link?: string }[]; after?: string }[] }
+  /** Only the policy and support are online: the page isn't on /projects or in the sitemap. */
+  unlisted?: boolean
 }
 
 /** The screenshots that fan out: left, middle and right. Without a choice, the first one stands in the middle. */
 export const fanOf = ({ screenshots, front }: Pick<AppInfo, 'screenshots' | 'front'>) =>
   (front ?? [1, 0, 2].map((i) => screenshots[i]?.file)).flatMap((file) => screenshots.filter((s) => s.file === file))
+
+/** The apps shown on /projects and in the sitemap. */
+export const listedApps = () => apps.filter((a) => !a.unlisted)
 
 /** Shown on /projects. It changes by itself once the app has an appStoreUrl. */
 export const appStatus = (app: AppInfo) => (app.appStoreUrl ? 'On the App Store' : 'Coming to the App Store')
@@ -47,6 +54,8 @@ export const SUPPORT_EMAIL = 'joedo0209@gmail.com'
 //
 // Every page's policy says the app collects no data and has no accounts, ads or tracking. If an app
 // ever gets ads, analytics or accounts, change the policy in app/apps/[slug]/page.tsx for it first.
+// An app that sends anything off the device needs its own policy in ownPolicy. /projects also says that
+// nothing leaves the device, so change that line before listing such an app.
 export const apps: AppInfo[] = [
   {
     slug: 'hello-pip',
@@ -424,5 +433,58 @@ export const apps: AppInfo[] = [
         text: 'Deleting a job in the app also deletes the photos, notes and hours saved in it.',
       },
     ],
+  },
+  {
+    slug: 'plant-muster',
+    name: 'Plant Muster',
+    tagline: 'Take a photo of a plant, see what it’s likely to be, and keep a journal of the plants you find.',
+    audience: 'For everyone',
+    devices: 'iPhone',
+    price: 'Free',
+    unlisted: true,
+    features: [],
+    screenshots: [],
+    policyDate: 'January 1, 2027',
+    saves: '',
+    ownPolicy: {
+      short: 'To identify a plant, its photo has to leave your iPhone. You’re asked first. Your journal, notes and reminders stay on your iPhone. There are no accounts, ads, analytics or tracking.',
+      sections: [
+        {
+          heading: 'What leaves your iPhone',
+          text: 'Only after you agree, and only when you tap Identify:',
+          list: [
+            { name: 'The photo', text: 'made smaller. Location, time and camera details are removed first.' },
+            { name: 'Two random numbers', text: 'made up by the app. One is for your iPhone, to count your 10 identifications every 24 hours. The other is for the photo. They aren’t linked to your name, your Apple Account or anything else about you. The first one stays in your iPhone’s keychain, even if you delete the app.' },
+          ],
+          after: 'Once you’ve agreed, the app also uses the first number to ask how many identifications you have left. Like any internet request, these carry your IP address. The services below see it, but I don’t use it or keep it.',
+        },
+        {
+          heading: 'Where it goes',
+          text: 'Two places, and only to identify your plant and count your identifications:',
+          list: [
+            { name: 'My own server', text: 'run on Vercel in the United States. It checks the photo and passes it on. It doesn’t store or log photos. For 24 hours it keeps the count for your scrambled random number, and the plant names found for each photo, so that trying again doesn’t count twice. That small list is stored with Upstash.' },
+            { name: 'Pl@ntNet', text: 'a plant identification service in France that uses AI to recognize plants. It gets only the photo, not your random number. Pl@ntNet says photos are held only in memory while they’re identified, aren’t stored, and aren’t used to train its AI through this service. It keeps the date and time of each request.', href: 'https://my.plantnet.org/terms_of_use', link: 'Read Pl@ntNet’s terms' },
+          ],
+          after: 'Please don’t send photos with people in them. I don’t sell your information or share it with anyone else.',
+        },
+        {
+          heading: 'What stays on your iPhone',
+          text: 'Your journal, photos, plant names, notes and reminders. If you back up your iPhone, the backup includes them. Deleting a photo in the app, or the app itself, deletes them from your iPhone.',
+        },
+        {
+          heading: 'Care notes and links',
+          text: 'Care notes are part of the app, so reading them sends nothing. If you tap a link to read more, your browser opens a page at NC State Extension, and that website sees which plant you opened.',
+        },
+        {
+          heading: 'Your choices',
+          text: 'You can use the journal without ever sending a photo. To take back your permission, turn off “Send photos to identify” in the app’s Settings. Nothing is sent after that. What my server keeps is gone within a day, so there’s nothing left to ask me to delete.',
+        },
+        {
+          heading: 'Permissions',
+          text: 'The camera is used to take a photo of a plant. Notifications are used for the reminders you add, and your iPhone makes them itself. The app doesn’t ask for your photo library. Apple’s photo chooser gives it only the photo you pick.',
+        },
+        { heading: 'Children', text: 'The app doesn’t ask anyone for a name, age or contact details.' },
+      ],
+    },
   },
 ]

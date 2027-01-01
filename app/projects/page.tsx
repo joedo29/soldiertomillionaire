@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import Image from 'next/image'
 import Link from 'next/link'
-import { apps, appStatus, fanOf } from '@/lib/apps'
+import { listedApps, appStatus, fanOf } from '@/lib/apps'
 import { websites } from '@/lib/projects'
 import FanIn from '@/components/FanIn'
 import RevealGroup from '@/components/RevealGroup'
@@ -18,7 +18,7 @@ export const metadata: Metadata = {
 }
 
 export default function ProjectsPage() {
-  const [featured, ...others] = apps
+  const [featured, ...others] = listedApps()
 
   return (
     <main className="rx">
