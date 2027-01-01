@@ -9,6 +9,8 @@ export interface AppInfo {
   price: string
   /** What the app does, one item per line. */
   features: string[]
+  /** Limits and warnings, one paragraph each, under what it does. */
+  goodToKnow?: string[]
   /** Pictures in public/apps/<slug>/, with a description for people who can't see them. */
   screenshots: { file: string; alt: string }[]
   /** The three that fan out at the top of the app's page: left, middle and right. Without it, the first three. */
@@ -25,16 +27,11 @@ export interface AppInfo {
   extraPrivacy?: { heading: string; text: string }[]
   /** For an app that sends something off the device. It replaces the usual policy, which says nothing leaves. */
   ownPolicy?: { short: string; sections: { heading: string; text: string; list?: { name?: string; text: string; href?: string; link?: string }[]; after?: string }[] }
-  /** Only the policy and support are online: the page isn't on /projects or in the sitemap. */
-  unlisted?: boolean
 }
 
 /** The screenshots that fan out: left, middle and right. Without a choice, the first one stands in the middle. */
 export const fanOf = ({ screenshots, front }: Pick<AppInfo, 'screenshots' | 'front'>) =>
   (front ?? [1, 0, 2].map((i) => screenshots[i]?.file)).flatMap((file) => screenshots.filter((s) => s.file === file))
-
-/** The apps shown on /projects and in the sitemap. */
-export const listedApps = () => apps.filter((a) => !a.unlisted)
 
 /** Shown on /projects. It changes by itself once the app has an appStoreUrl. */
 export const appStatus = (app: AppInfo) => (app.appStoreUrl ? 'On the App Store' : 'Coming to the App Store')
@@ -54,8 +51,8 @@ export const SUPPORT_EMAIL = 'joedo0209@gmail.com'
 //
 // Every page's policy says the app collects no data and has no accounts, ads or tracking. If an app
 // ever gets ads, analytics or accounts, change the policy in app/apps/[slug]/page.tsx for it first.
-// An app that sends anything off the device needs its own policy in ownPolicy. /projects also says that
-// nothing leaves the device, so change that line before listing such an app.
+// An app that sends anything off the device needs its own policy in ownPolicy. Name it on /projects too,
+// where a line says that nothing leaves the device.
 export const apps: AppInfo[] = [
   {
     slug: 'hello-pip',
@@ -441,9 +438,32 @@ export const apps: AppInfo[] = [
     audience: 'For everyone',
     devices: 'iPhone',
     price: 'Free',
-    unlisted: true,
-    features: [],
-    screenshots: [],
+    features: [
+      'Suggests up to three plants for each photo, with common and scientific names and how sure the match is',
+      'Calls a weak match weak, so you know when it’s only a guess',
+      'Keeps every photo in a journal by month, with your own notes and search',
+      'Shows light, water and soil notes for about 290 common plants, from North Carolina State University’s plant guide',
+      'Reminds you to water, feed, turn or repot the plants you own, on the days you pick',
+      'Shows you how to take a photo that can be identified, and tells you if one looks dark, washed out or blurry',
+      'Saves photos for later when you’re offline. The journal, notes and reminders work without the internet',
+      'Gives you 10 identifications every 24 hours. A photo with no match doesn’t use one up',
+    ],
+    goodToKnow: [
+      'Matches can be wrong, even strong ones. Never use them to decide if a plant is safe to eat, touch or give to pets.',
+      'Identifying needs the internet. The photo goes to my server and to Pl@ntNet, a plant identification service. You’re asked before the first one.',
+      'Everyone shares a daily limit. On a busy day it can run out. The app tells you when it opens again and keeps your photo for later.',
+    ],
+    front: ['2.jpg', '1.jpg', '3.jpg'],
+    screenshots: [
+      { file: '1.jpg', alt: 'The Identify screen, with a garden at the top and buttons to take or choose a photo' },
+      { file: '2.jpg', alt: 'A result: Swiss cheese plant, a strong match at 91 percent, with weaker matches below it' },
+      { file: '3.jpg', alt: 'My Plants, with one thing to do today and a card for each plant' },
+      { file: '4.jpg', alt: 'Care notes for a plant: light, water, soil, temperature and where it grows outdoors' },
+      { file: '5.jpg', alt: 'The journal, with plant photos grouped by month' },
+      { file: '6.jpg', alt: 'The photo guide, with good and bad examples side by side' },
+      { file: '7.jpg', alt: 'The page shown before the first photo is sent, saying what is sent, where it goes and what is kept' },
+      { file: '8.jpg', alt: 'The Identify screen in dark mode, with the Earth at night behind it' },
+    ],
     policyDate: 'January 1, 2027',
     saves: '',
     ownPolicy: {

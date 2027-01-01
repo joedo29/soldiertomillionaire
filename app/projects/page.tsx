@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import Image from 'next/image'
 import Link from 'next/link'
-import { listedApps, appStatus, fanOf } from '@/lib/apps'
+import { apps, appStatus, fanOf } from '@/lib/apps'
 import { websites } from '@/lib/projects'
 import FanIn from '@/components/FanIn'
 import RevealGroup from '@/components/RevealGroup'
@@ -18,7 +18,7 @@ export const metadata: Metadata = {
 }
 
 export default function ProjectsPage() {
-  const [featured, ...others] = listedApps()
+  const [featured, ...others] = apps
 
   return (
     <main className="rx">
@@ -38,7 +38,7 @@ export default function ProjectsPage() {
       <section className="pj-section" id="apps">
         <div className="pj-head">
           <h2>Apps</h2>
-          <p>They collect no personal data and need no account. Everything you do in them stays on your device.</p>
+          <p>No accounts, ads or tracking. Everything you do in them stays on your device, except that Plant Muster sends a plant photo to be identified, after you agree.</p>
         </div>
         <Link href={`/apps/${featured.slug}`} className="pj-feature rx-army">
           <div className="pj-feature-copy">

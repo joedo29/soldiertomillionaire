@@ -74,6 +74,13 @@ export default async function AppPage({ params }: Props) {
         </section>
       )}
 
+      {app.goodToKnow && (
+        <section className="ap-section">
+          <h2>Good to know</h2>
+          <div className="prose" style={{ marginTop: 12 }}>{app.goodToKnow.map((text) => <p key={text}>{text}</p>)}</div>
+        </section>
+      )}
+
       <section className="ap-section" id="support">
         <div className="ap-support">
           <h2>Support</h2>
