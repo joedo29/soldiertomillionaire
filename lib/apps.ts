@@ -281,6 +281,7 @@ export const apps: AppInfo[] = [
     audience: 'For everyone',
     devices: 'iPhone',
     price: 'Free',
+    appStoreUrl: 'https://apps.apple.com/app/scan-muster/id6854331324',
     features: [
       'Scans several pages in a row. The camera finds the edges and takes each picture by itself',
       'Turns photos and PDFs you already have into documents too',
